@@ -1,0 +1,299 @@
+/* ==========================================================================
+   RESPONSIVE LAYOUT: IPHONE 12 PRO (390x844 PORTRAIT & 844x390 LANDSCAPE)
+   Tự động chuyển đổi sang bố cục 2 cột ngang (Dashboard Car-Mode) khi xoay
+   ngang trên taplo để không bao giờ bị tràn hoặc cắt chữ.
+   ========================================================================== */
+
+@media (orientation: landscape) {
+  :root {
+    --status-bar-h: 40px;
+    --nav-dots-h: 24px;
+  }
+
+  /* Tối ưu thanh trạng thái gọn trên chiều cao 390px */
+  .status-bar {
+    padding-top: 4px;
+    padding-bottom: 4px;
+  }
+
+  .status-pill {
+    font-size: 11px;
+    padding: 3px 8px;
+  }
+
+  .icon-btn {
+    width: 32px;
+    height: 32px;
+    font-size: 14px;
+  }
+
+  /* Simulation drawer gọn thành 1 hàng ngang khi ở landscape */
+  .sim-drawer {
+    padding: 8px 12px;
+  }
+
+  .sim-header {
+    margin-bottom: 6px;
+  }
+
+  .sim-slider-row {
+    margin-bottom: 8px;
+  }
+
+  .sim-grid {
+    grid-template-columns: repeat(6, 1fr);
+    gap: 6px;
+  }
+
+  .sim-btn {
+    min-height: 38px;
+    font-size: 11px;
+    padding: 4px;
+  }
+
+  .deck-screen {
+    padding: 6px calc(14px + var(--safe-right)) 6px calc(14px + var(--safe-left));
+  }
+
+  /* ------------------------------------------------------------------------
+     SCREEN 1 (LANDSCAPE): ROBOT BÊN TRÁI - HỘI THOẠI & NÚT BÊN PHẢI
+     ------------------------------------------------------------------------ */
+  .screen-robot {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .robot-stage {
+    flex: 0 0 44%;
+    height: 100%;
+  }
+
+  .robot-interaction {
+    flex: 1;
+    min-width: 0;
+    justify-content: space-between;
+  }
+
+  .speech-bubble {
+    flex: 1;
+    min-height: 0;
+    font-size: 15px;
+    overflow-y: auto;
+  }
+
+  .quiz-card {
+    padding: 8px 10px;
+  }
+
+  .quiz-question {
+    font-size: 13px;
+    margin-bottom: 6px;
+  }
+
+  .quiz-opt-btn {
+    min-height: 38px;
+    font-size: 12px;
+  }
+
+  .action-bar-3 .action-btn {
+    min-height: 46px;
+    flex-direction: row;
+    font-size: 13px;
+    padding: 6px 8px;
+  }
+
+  /* ------------------------------------------------------------------------
+     SCREEN 2 (LANDSCAPE): TỐC ĐỘ & G-FORCE BÊN TRÁI - LY NƯỚC & NÚT BÊN PHẢI
+     ------------------------------------------------------------------------ */
+  .screen-cockpit {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 16px;
+  }
+
+  .cockpit-telemetry {
+    flex: 0 0 50%;
+    justify-content: center;
+    gap: 12px;
+  }
+
+  .speed-digits {
+    font-size: 92px;
+  }
+
+  .tele-card {
+    padding: 8px 6px;
+  }
+
+  .cockpit-cup-zone {
+    flex: 1;
+    height: 100%;
+    justify-content: space-between;
+  }
+
+  .cockpit-controls .action-btn {
+    min-height: 44px;
+    font-size: 13px;
+  }
+
+  /* ------------------------------------------------------------------------
+     SCREEN 3 (LANDSCAPE): SÓNG NHẠC RỘNG BÊN TRÁI - BẢNG CHỌN MODE BÊN PHẢI
+     ------------------------------------------------------------------------ */
+  .screen-viz {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 14px;
+  }
+
+  .viz-header {
+    display: none;
+  }
+
+  .viz-canvas-wrap {
+    flex: 1;
+    height: 100%;
+  }
+
+  .viz-controls {
+    flex: 0 0 210px;
+    justify-content: space-between;
+  }
+
+  .viz-modes {
+    grid-template-columns: 1fr;
+    gap: 8px;
+  }
+
+  .viz-mode-btn {
+    min-height: 44px;
+  }
+
+  /* ------------------------------------------------------------------------
+     SCREEN 4 (LANDSCAPE): 2 CỘT SONG SONG (THÔNG SỐ/ĐỖ XE | GAS/LỊCH SỬ)
+     ------------------------------------------------------------------------ */
+  .screen-trip {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .trip-col-left,
+  .trip-col-right {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .trip-col-left::-webkit-scrollbar,
+  .trip-col-right::-webkit-scrollbar {
+    display: none;
+  }
+
+  .trip-stats-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .stat-box {
+    padding: 7px 8px;
+  }
+
+  .stat-num {
+    font-size: 14px;
+  }
+
+  .parking-btn-row .action-btn {
+    min-height: 42px;
+    font-size: 12px;
+    padding: 6px 8px;
+  }
+
+  .history-list {
+    max-height: 130px;
+  }
+
+  /* ------------------------------------------------------------------------
+     SCREEN 5 (LANDSCAPE): LỊCH & TỬ VI BÊN TRÁI - BẢNG LED & SOS BÊN PHẢI
+     ------------------------------------------------------------------------ */
+  .screen-daily {
+    flex-direction: row;
+    align-items: stretch;
+    gap: 12px;
+    overflow: hidden;
+  }
+
+  .daily-col-left,
+  .daily-col-right {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding-bottom: 6px;
+  }
+
+  .daily-col-left::-webkit-scrollbar,
+  .daily-col-right::-webkit-scrollbar {
+    display: none;
+  }
+
+  .safety-btn-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .safety-btn-grid .action-btn {
+    min-height: 46px;
+    font-size: 12px;
+  }
+
+  /* Start Overlay gọn trên màn hình ngang */
+  .start-card {
+    width: min(86vw, 560px);
+    padding: 16px 22px;
+  }
+
+  .start-logo img {
+    width: 56px;
+    height: 56px;
+    margin-bottom: 4px;
+  }
+
+  .start-title {
+    font-size: 22px;
+  }
+
+  .start-subtitle {
+    margin: 4px 0 12px 0;
+  }
+
+  .start-actions {
+    flex-direction: row;
+  }
+
+  .btn-primary-giant {
+    flex: 1.4;
+    min-height: 52px;
+    font-size: 15px;
+  }
+
+  .btn-secondary-large {
+    flex: 1;
+    min-height: 52px;
+  }
+}
+
+/* Màn hình dọc cực nhỏ (ví dụ khi mở bàn phím ảo trên iOS) */
+@media (orientation: portrait) and (max-height: 700px) {
+  .speed-digits {
+    font-size: 68px;
+  }
+
+  .speech-bubble {
+    min-height: 50px;
+    font-size: 14px;
+    padding: 10px 12px;
+  }
+}

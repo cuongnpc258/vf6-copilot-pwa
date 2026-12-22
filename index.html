@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="VF6 Copilot AI">
+  <meta name="theme-color" content="#000000">
+  <meta name="format-detection" content="telephone=no">
+  <title>VF6 Copilot AI</title>
+
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
+  <link rel="apple-touch-icon" href="icons/icon.svg">
+
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/responsive.css">
+</head>
+<body>
+  <!-- Start Engine Overlay (Bắt buộc tương tác người dùng để mở khóa AudioContext & DeviceMotion trên iOS Safari) -->
+  <div id="start-overlay" class="overlay-screen start-overlay" role="dialog" aria-modal="true">
+    <div class="start-card">
+      <div class="start-logo">
+        <img src="icons/icon.svg" alt="VF6 Copilot AI" width="84" height="84">
+      </div>
+      <h1 class="start-title">VF6 COPILOT AI</h1>
+      <p class="start-subtitle">Trợ lý lái xe thông minh &amp; Mochi AI Companion</p>
+
+      <div class="start-actions">
+        <button id="btn-start-engine" class="btn-primary-giant" type="button">
+          <span class="btn-pulse-dot"></span>
+          BẮT ĐẦU HÀNH TRÌNH
+        </button>
+        <button id="btn-demo-mode" class="btn-secondary-large" type="button">
+          Chạy thử không cần cảm biến
+        </button>
+      </div>
+
+      <p id="perm-status" class="perm-status-text">
+        Chạm để kích hoạt GPS, Gia tốc kế &amp; Giọng nói AI
+      </p>
+    </div>
+  </div>
+
+  <!-- Top Status Bar (Chống lưu ảnh màn hình OLED với class .oled-shift) -->
+  <header class="status-bar oled-shift" id="top-status-bar">
+    <div class="status-left">
+      <span id="status-clock" class="status-pill clock-pill">00:00</span>
+      <span id="status-gps" class="status-pill gps-pill gps-off">GPS: Đang tìm</span>
+    </div>
+
+    <div class="status-center">
+      <span id="status-speed-mini" class="status-speed-mini">0 <small>km/h</small></span>
+    </div>
+
+    <div class="status-right">
+      <span id="status-xp" class="status-pill xp-pill">0 XP</span>
+      <button id="btn-mute-tts" class="icon-btn" type="button" aria-label="Bật hoặc tắt giọng nói" title="Giọng nói AI">
+        🔊
+      </button>
+      <button id="btn-sim-toggle" class="icon-btn sim-trigger" type="button" aria-label="Mở bảng giả lập" title="Giả lập cảm biến">
+        🎛️
+      </button>
+    </div>
+  </header>
+
+  <!-- Simulation Drawer (Ngăn kéo giả lập cảm biến để test tại chỗ) -->
+  <section id="sim-drawer" class="sim-drawer hidden" aria-label="Bảng điều khiển giả lập">
+    <div class="sim-header">
+      <span class="sim-title">⚡ GIẢ LẬP CẢM BIẾN &amp; TÌNH HUỐNG</span>
+      <span id="sim-speed-readout" class="sim-readout">0 km/h</span>
+    </div>
+
+    <div class="sim-slider-row">
+      <label for="sim-speed-slider" class="sr-only">Tốc độ giả lập</label>
+      <span class="slider-bound">0</span>
+      <input id="sim-speed-slider" type="range" min="0" max="120" step="1" value="0">
+      <span class="slider-bound">120 km/h</span>
+    </div>
+
+    <div class="sim-grid">
+      <button id="sim-brake" class="sim-btn sim-danger" type="button">🛑 Phanh gấp</button>
+      <button id="sim-turn-left" class="sim-btn" type="button">↰ Cua trái</button>
+      <button id="sim-turn-right" class="sim-btn" type="button">↱ Cua phải</button>
+      <button id="sim-overspeed" class="sim-btn sim-warn" type="button">⚡ Quá tốc độ</button>
+      <button id="sim-redlight" class="sim-btn sim-warn" type="button">🚦 Đèn đỏ</button>
+      <button id="sim-antisleep" class="sim-btn sim-info" type="button">☕ Đánh thức</button>
+    </div>
+  </section>
+
+  <!-- Main 5-Screen Horizontal Swipe Deck -->
+  <main id="app-deck" class="app-deck">
+    <!-- SCREEN 1: ROBOT MOCHI AI -->
+    <section id="screen-1" class="deck-screen" data-index="0" aria-label="Robot Mochi AI">
+      <div class="screen-inner screen-robot">
+        <div class="robot-stage">
+          <div id="robot-mood-badge" class="mood-badge">CHẾ ĐỘ: SẴN SÀNG</div>
+          <div class="robot-canvas-wrap">
+            <canvas id="robot-canvas" width="320" height="220"></canvas>
+          </div>
+        </div>
+
+        <div class="robot-interaction">
+          <div id="robot-speech-bubble" class="speech-bubble" role="status" aria-live="polite">
+            Chào bác tài! VF6 đã sẵn sàng lăn bánh. Hôm nay mình đi đâu đây?
+          </div>
+
+          <div id="quiz-card" class="quiz-card hidden">
+            <p id="quiz-question" class="quiz-question">Câu hỏi đố vui giao thông sẽ hiện ở đây?</p>
+            <div class="quiz-options">
+              <button id="quiz-opt-a" class="quiz-opt-btn" type="button">A. Phương án 1</button>
+              <button id="quiz-opt-b" class="quiz-opt-btn" type="button">B. Phương án 2</button>
+            </div>
+            <p id="quiz-feedback" class="quiz-feedback"></p>
+          </div>
+
+          <div class="action-bar-3">
+            <button id="btn-robot-pet" class="action-btn btn-cyan" type="button">
+              <span class="btn-ico">🤍</span>
+              <span>Nựng Robot</span>
+            </button>
+            <button id="btn-robot-quiz" class="action-btn btn-purple" type="button">
+              <span class="btn-ico">🧠</span>
+              <span>Đố vui</span>
+            </button>
+            <button id="btn-robot-sync" class="action-btn btn-emerald" type="button">
+              <span class="btn-ico">☁️</span>
+              <span>Nạp não AI</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 2: COCKPIT & LY NƯỚC (INITIAL D CUP CHALLENGE) -->
+    <section id="screen-2" class="deck-screen" data-index="1" aria-label="Cockpit và Ly nước">
+      <div class="screen-inner screen-cockpit">
+        <div class="cockpit-telemetry">
+          <div class="speed-hero">
+            <span id="cockpit-speed" class="speed-digits">0</span>
+            <span id="cockpit-unit" class="speed-unit">KM/H</span>
+          </div>
+
+          <div class="telemetry-pills">
+            <div class="tele-card">
+              <span class="tele-label">LỰC G-FORCE</span>
+              <span id="cockpit-gforce" class="tele-val">0.00 G</span>
+            </div>
+            <div class="tele-card">
+              <span class="tele-label">ĐỘ ÊM ÁI</span>
+              <span id="cockpit-smooth-score" class="tele-val text-cyan">100%</span>
+            </div>
+            <div class="tele-card">
+              <span class="tele-label">THƯỞNG LÁI ÊM</span>
+              <span id="cockpit-xp-gain" class="tele-val text-emerald">+0 XP</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="cockpit-cup-zone">
+          <div class="water-canvas-wrap">
+            <canvas id="water-canvas" width="240" height="240"></canvas>
+          </div>
+          <div class="cockpit-controls">
+            <button id="btn-hud-mirror" class="action-btn btn-outline-cyan" type="button">
+              🪞 Lật gương HUD
+            </button>
+            <button id="btn-reset-cup" class="action-btn btn-outline-light" type="button">
+              💧 Đổ đầy ly
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: CHILL & SÓNG NHẠC -->
+    <section id="screen-3" class="deck-screen" data-index="2" aria-label="Chill và Sóng nhạc">
+      <div class="screen-inner screen-viz">
+        <div class="viz-header">
+          <span class="viz-title">AUDIO AMBIENT VISUALIZER</span>
+          <span id="viz-status" class="viz-status">Chế độ sóng tự động (Chạm Bật Mic để bắt nhạc xe)</span>
+        </div>
+
+        <div class="viz-canvas-wrap">
+          <canvas id="viz-canvas" width="350" height="260"></canvas>
+        </div>
+
+        <div class="viz-controls">
+          <div class="viz-modes" role="group" aria-label="Chọn giao diện sóng nhạc">
+            <button class="viz-mode-btn active" data-mode="neon" type="button">⚡ Neon</button>
+            <button class="viz-mode-btn" data-mode="vinyl" type="button">💿 Đĩa than</button>
+            <button class="viz-mode-btn" data-mode="road" type="button">🛣️ Cung đường</button>
+          </div>
+          <button id="btn-mic-toggle" class="action-btn btn-cyan full-width-mobile" type="button">
+            🎙️ Bật/Tắt Mic
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: HÀNH TRÌNH & ĐỖ XE -->
+    <section id="screen-4" class="deck-screen" data-index="3" aria-label="Hành trình và Đỗ xe">
+      <div class="screen-inner screen-trip scrollable-panel">
+        <div class="trip-col-left">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>HÀNH TRÌNH HIỆN TẠI</h2>
+              <div class="panel-actions-inline">
+                <button id="btn-trip-toggle" class="chip-btn chip-active" type="button">⏸ Tạm dừng</button>
+                <button id="btn-sync-trips" class="chip-btn" type="button">☁️ Đồng bộ</button>
+              </div>
+            </div>
+
+            <div class="trip-stats-grid">
+              <div class="stat-box">
+                <span class="stat-lbl">QUÃNG ĐƯỜNG</span>
+                <span id="trip-distance" class="stat-num">0.00 km</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">THỜI GIAN</span>
+                <span id="trip-duration" class="stat-num">00:00</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">TỐC ĐỘ TỐI ĐA</span>
+                <span id="trip-max-speed" class="stat-num">0 km/h</span>
+              </div>
+              <div class="stat-box">
+                <span class="stat-lbl">ĐỘ CAO</span>
+                <span id="trip-altitude" class="stat-num">-- m</span>
+              </div>
+              <div class="stat-box span-2-landscape">
+                <span class="stat-lbl">ĐỘ DỐC ĐƯỜNG</span>
+                <span id="trip-slope" class="stat-num">0.0%</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="panel-card parking-card">
+            <div class="panel-header">
+              <h2>VỊ TRÍ ĐỖ XE VF6</h2>
+              <span id="parking-timer" class="parking-badge">Chưa lưu bãi đỗ</span>
+            </div>
+            <p id="parking-coords" class="coords-text">Tọa độ: Chưa ghi nhận vị trí đỗ</p>
+            <div class="parking-btn-row">
+              <button id="btn-park-save" class="action-btn btn-emerald" type="button">📍 Lưu vị trí đỗ</button>
+              <button id="btn-park-waze" class="action-btn btn-dark" type="button">🚙 Waze</button>
+              <button id="btn-park-gmaps" class="action-btn btn-dark" type="button">🗺️ Google Maps</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="trip-col-right">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>KẾT NỐI GOOGLE SHEETS (GAS)</h2>
+            </div>
+            <div class="gas-input-row">
+              <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
+              <button id="btn-save-gas-url" class="action-btn btn-cyan" type="button">Lưu</button>
+            </div>
+          </div>
+
+          <div class="panel-card history-card">
+            <div class="panel-header">
+              <h2>LỊCH SỬ CHUYẾN ĐI</h2>
+            </div>
+            <div id="trip-history-list" class="history-list">
+              <p class="empty-hint">Chưa có chuyến đi nào được lưu.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 5: DAILY & CAR DECK -->
+    <section id="screen-5" class="deck-screen" data-index="4" aria-label="Tiện ích hàng ngày và Bảng LED">
+      <div class="screen-inner screen-daily scrollable-panel">
+        <div class="daily-col-left">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>LỊCH TUẦN &amp; NĂNG LƯỢNG LÁI XE</h2>
+              <span id="daily-lucky-number" class="lucky-badge">Số may mắn: 68</span>
+            </div>
+            <div id="week-calendar" class="week-calendar"></div>
+            <p id="daily-horoscope-text" class="horoscope-text">
+              Hôm nay vận trình hanh thông, giữ vững tay lái và tận hưởng từng cung đường cùng VF6.
+            </p>
+          </div>
+        </div>
+
+        <div class="daily-col-right">
+          <div class="panel-card">
+            <div class="panel-header">
+              <h2>BẢNG LED SỐ ĐIỆN THOẠI ĐỖ XE</h2>
+            </div>
+            <div class="led-input-group">
+              <input id="led-text-input" type="text" maxlength="48" value="XE DO TAM - LH: 0909 686 868" placeholder="Nhập SĐT hoặc lời nhắn hiển thị trên kính lái">
+              <button id="btn-led-fullscreen" class="action-btn btn-amber full-width-btn" type="button">
+                📟 PHÓNG TO BẢNG LED TOÀN MÀN HÌNH
+              </button>
+            </div>
+          </div>
+
+          <div class="panel-card safety-tools-card">
+            <div class="panel-header">
+              <h2>TIỆN ÍCH AN TOÀN &amp; MÀN HÌNH</h2>
+            </div>
+            <div class="safety-btn-grid">
+              <button id="btn-oled-dim" class="action-btn btn-dark" type="button">
+                🌙 Giảm sáng OLED (Chống chói đêm)
+              </button>
+              <button id="btn-sos-toggle" class="action-btn btn-danger-solid" type="button">
+                🚨 ĐÈN CẢNH BÁO SOS
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Bottom Navigation Dots -->
+  <nav class="nav-dots" aria-label="Chuyển màn hình">
+    <button class="nav-dot active" data-screen="0" type="button" aria-label="Màn hình Robot Mochi"></button>
+    <button class="nav-dot" data-screen="1" type="button" aria-label="Màn hình Cockpit Ly nước"></button>
+    <button class="nav-dot" data-screen="2" type="button" aria-label="Màn hình Sóng nhạc"></button>
+    <button class="nav-dot" data-screen="3" type="button" aria-label="Màn hình Hành trình và Đỗ xe"></button>
+    <button class="nav-dot" data-screen="4" type="button" aria-label="Màn hình Tiện ích và LED"></button>
+  </nav>
+
+  <!-- Fullscreen LED Marquee Overlay -->
+  <div id="led-overlay" class="overlay-screen led-overlay hidden" role="dialog" aria-modal="true">
+    <button id="btn-led-close" class="overlay-close-btn" type="button" aria-label="Đóng bảng LED">✕ ĐÓNG</button>
+    <div class="led-marquee-track">
+      <div id="led-marquee-text" class="led-marquee-text">XE DO TAM - LH: 0909 686 868</div>
+    </div>
+  </div>
+
+  <!-- Fullscreen SOS Strobe Overlay -->
+  <div id="sos-overlay" class="overlay-screen sos-overlay hidden" role="dialog" aria-modal="true">
+    <div class="sos-content">
+      <div class="sos-warning-icon">⚠️</div>
+      <div class="sos-code">S . O . S</div>
+      <p class="sos-sub">XE ĐANG GẶP SỰ CỐ - XIN GIỮ KHOẢNG CÁCH AN TOÀN</p>
+      <button id="btn-sos-close" class="btn-sos-stop" type="button">TẮT ĐÈN SOS</button>
+    </div>
+  </div>
+
+  <!-- OLED Night Dimmer Overlay (Chạm vào bất kỳ đâu để tắt lớp phủ tối) -->
+  <div id="dim-overlay" class="overlay-screen dim-overlay hidden" role="button" tabindex="0" aria-label="Chạm để khôi phục độ sáng màn hình">
+    <div class="dim-hint">
+      <span>🌙 Chế độ chống chói ban đêm đang bật</span>
+      <small>Chạm vào màn hình để sáng lại</small>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Scripts (Đúng thứ tự kiến trúc) -->
+  <script src="js/app.js"></script>
+  <script src="js/tracker.js"></script>
+  <script src="js/sync.js"></script>
+  <script src="js/robot.js"></script>
+  <script src="js/cockpit.js"></script>
+  <script src="js/visualizer.js"></script>
+</body>
+</html>

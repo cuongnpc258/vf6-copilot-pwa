@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <filter id="cyanGlow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="10" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <linearGradient id="visorGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#071318"/>
+      <stop offset="100%" stop-color="#020608"/>
+    </linearGradient>
+    <linearGradient id="borderGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#00F5FF"/>
+      <stop offset="50%" stop-color="#0099FF"/>
+      <stop offset="100%" stop-color="#00F5FF"/>
+    </linearGradient>
+  </defs>
+
+  <!-- Nền đen thuần OLED -->
+  <rect width="512" height="512" rx="112" fill="#000000"/>
+
+  <!-- Khung viền ngoài Neon Cyan -->
+  <rect x="24" y="24" width="464" height="464" rx="96" fill="none" stroke="url(#borderGrad)" stroke-width="12" filter="url(#cyanGlow)"/>
+
+  <!-- Ăng-ten Mochi trên đỉnh đầu -->
+  <line x1="256" y1="62" x2="256" y2="108" stroke="#00F5FF" stroke-width="12" stroke-linecap="round" filter="url(#cyanGlow)"/>
+  <circle cx="256" cy="54" r="14" fill="#00F5FF" filter="url(#cyanGlow)"/>
+
+  <!-- Tai phụ 2 bên -->
+  <rect x="52" y="216" width="22" height="88" rx="11" fill="#00F5FF" opacity="0.85"/>
+  <rect x="438" y="216" width="22" height="88" rx="11" fill="#00F5FF" opacity="0.85"/>
+
+  <!-- Khung đầu Robot Mochi -->
+  <rect x="82" y="108" width="348" height="296" rx="76" fill="url(#visorGrad)" stroke="#00F5FF" stroke-width="10"/>
+
+  <!-- Lưới pixel nhẹ tạo chiều sâu màn hình -->
+  <g fill="#00F5FF" opacity="0.08">
+    <rect x="112" y="140" width="288" height="4"/>
+    <rect x="112" y="164" width="288" height="4"/>
+    <rect x="112" y="188" width="288" height="4"/>
+    <rect x="112" y="212" width="288" height="4"/>
+    <rect x="112" y="236" width="288" height="4"/>
+    <rect x="112" y="260" width="288" height="4"/>
+    <rect x="112" y="284" width="288" height="4"/>
+    <rect x="112" y="308" width="288" height="4"/>
+    <rect x="112" y="332" width="288" height="4"/>
+    <rect x="112" y="356" width="288" height="4"/>
+  </g>
+
+  <!-- Mắt trái Pixel vui vẻ (hình vòm ^) -->
+  <g fill="#00F5FF" filter="url(#cyanGlow)">
+    <rect x="140" y="228" width="16" height="16" rx="3"/>
+    <rect x="156" y="212" width="16" height="16" rx="3"/>
+    <rect x="172" y="196" width="24" height="16" rx="3"/>
+    <rect x="196" y="212" width="16" height="16" rx="3"/>
+    <rect x="212" y="228" width="16" height="16" rx="3"/>
+  </g>
+
+  <!-- Mắt phải Pixel vui vẻ (hình vòm ^) -->
+  <g fill="#00F5FF" filter="url(#cyanGlow)">
+    <rect x="284" y="228" width="16" height="16" rx="3"/>
+    <rect x="300" y="212" width="16" height="16" rx="3"/>
+    <rect x="316" y="196" width="24" height="16" rx="3"/>
+    <rect x="340" y="212" width="16" height="16" rx="3"/>
+    <rect x="356" y="228" width="16" height="16" rx="3"/>
+  </g>
+
+  <!-- Má hồng Pixel -->
+  <g fill="#FF4D8D" opacity="0.9">
+    <rect x="128" y="264" width="12" height="12" rx="2"/>
+    <rect x="144" y="264" width="12" height="12" rx="2"/>
+    <rect x="356" y="264" width="12" height="12" rx="2"/>
+    <rect x="372" y="264" width="12" height="12" rx="2"/>
+  </g>
+
+  <!-- Miệng cười Pixel -->
+  <g fill="#00F5FF" filter="url(#cyanGlow)">
+    <rect x="216" y="292" width="14" height="14" rx="3"/>
+    <rect x="230" y="306" width="52" height="14" rx="3"/>
+    <rect x="282" y="292" width="14" height="14" rx="3"/>
+  </g>
+
+  <!-- Huy hiệu VF6 nhỏ dưới cằm -->
+  <text x="256" y="376" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-weight="800" font-size="24" letter-spacing="4" fill="#00F5FF" opacity="0.9">VF6 AI</text>
+</svg>
