@@ -1,4 +1,21 @@
-# VF6 Copilot AI v6.2 — PWA cho iPhone 12 Pro
+# VF6 Copilot AI v6 — PWA cho iPhone 12 Pro
+
+## Bản v6.3.0 — Phân quyền, cập nhật, Đọc Báo, giao diện sáng, lịch vạn niên
+
+- **Màn chào mừng — kiểm tra phân quyền**: từng mục Cảm biến chuyển động / GPS / Camera Mắt thần / Micro / Âm thanh & giọng nói / Giữ sáng màn hình hiện trạng thái Đã bật / Chưa bật / Bị chặn / Không hỗ trợ, nút **Bật** riêng từng mục + **Bật tất cả** theo thứ tự trong cú chạm của bạn. Mục bị chặn có hướng dẫn mở Cài đặt iPhone → Safari. App không tự bật camera/mic khi mở, và không chặn nút Bắt đầu nếu bạn bỏ qua.
+- **Nút tắt full màn hình làm mờ**: Đồng hồ, Chill, LED chữ và LED neon khi toàn màn hình chỉ còn nút **✕ Thoát** nhỏ gọn ở góc dưới, hiện rõ vài giây đầu rồi tự mờ xuống rất thấp để không vướng hình; chạm màn hình là hiện lại, vùng chạm vẫn lớn.
+- **Mắt thần ban đêm**: tự đo độ sáng khoang lái, tăng sáng/contrast khung hình trước khi nhận diện (chế độ Tự động/Bật/Tắt trong Cài đặt), hạ FPS để mát máy, độ tin cậy trừ điểm tối minh bạch thay vì thổi phồng %. Quá tối kéo dài app gợi ý tăng sáng taplo/đưa máy gần mặt hơn. Hiệu quả thật cần test trong xe ban đêm.
+- **Cập nhật phiên bản ở màn chào**: hiện bản hiện tại + trạng thái, nút **Cập nhật thủ công** và tùy chọn **Tự động cập nhật** (mặc định bật) kiểm tra khi mở app/có mạng/quay lại app, có bản mới thì cập nhật và tải lại đúng 1 lần, không mất cài đặt. Offline thì báo rõ và dùng bản hiện tại.
+- **Đọc Báo** cạnh nút Nạp não AI: nguồn RSS Tuổi Trẻ (trang chủ + sức khỏe) và VnExpress (xem nhiều + spotlight), chỉ đọc tiêu đề + mô tả, ghi rõ nguồn. App tự quét/nạp gói báo mỗi ngày khi có mạng, ghi đè gói ngày mới, chưa có data mới thì đọc gói cũ offline. Bài cũ bị lọc theo ngày đăng (mặc định 48 giờ, Spotlight tối đa 7 ngày), khử trùng lặp. Mỗi lô đọc 2 bài, nghỉ 30 giây giữa 2 bài, hết thì ngưng; có Tạm dừng/Tiếp tục/Bài tiếp theo/Dừng. Setup trong Cài đặt: nguồn, tự nạp, số bài mỗi lô, giây nghỉ, tuổi bài tối đa, đọc tiêu đề hay chỉ mô tả. RSS thường chặn CORS từ GitHub Pages nên app dự phòng qua Apps Script proxy allowlist đúng 4 nguồn — **cần deploy lại Apps Script bản v6.3** (new version, giữ nguyên URL).
+- **Chill offline + 10 chủ đề mới**: nhạc Chill là âm thanh tổng hợp WebAudio ngay trong code, không cần file nhạc trên GitHub, tắt mạng vẫn nghe được sau lần tải đầu. Thêm: Suối trong rừng, Lửa trại đêm, Chuông gió hiên nhà, Mưa mái tôn quê, Gió biển sớm, Lo-fi quán nhỏ, Piano điện đêm, Sóng Alpha thư giãn, Đêm côn trùng quê, Gió qua rừng tre. Cảnh báo Mắt thần tự giảm/tắt nhạc Chill.
+- **Giao diện Sáng / Tối / Auto**: thêm giao diện sáng ban ngày đọc rõ ngoài trời, giữ tối OLED ban đêm, Auto sáng 6h–18h / tối 18h–6h. Chọn trong Cài đặt, lưu + đồng bộ theo passcode.
+- **Lịch vạn niên chi tiết**: bấm vào 1 ngày trong lịch âm tháng để xem chi tiết như lịch bloc: Gợi ý trong ngày, ngày hành gì + điểm số, thẻ Trực (ví dụ Trực Phá), Công việc/Tài chính/Học tập/Di chuyển/Gia đạo, Nên làm/Nên tránh, Nên ưu tiên/Nên hạn chế, Can Chi ngày/tháng/năm, nạp âm, giờ hoàng đạo, hướng Hỷ thần/Tài thần. Tính offline giờ Việt Nam, có ngày trước/sau và nút Mochi đọc tóm tắt. Nội dung tham khảo.
+- **LED full màn hình**: LED neon nhạc và LED chữ chạy (ngang + dọc) đều có toàn màn hình với nút tắt mờ thống nhất kiểu Chill/Đồng hồ.
+- **Đồng hồ +10 theme trending** (tổng 28): Matcha sữa đá, Hoàng hôn neon, Kem vani tối giản, Cyberpunk 2077, Oải hương mơ, Vàng hồng sang, Rừng thông sớm, Bong bóng kẹo, Mực tàu thư pháp, Cầu vồng pastel.
+- **Đọc Tử Vi** cạnh nút Đọc Báo: Mochi đọc tử vi cá nhân đầy đủ của 1 ngày theo hồ sơ đang chọn (tổng quan, công việc, tài chính, sức khỏe, gia đạo, di chuyển, nên làm/nên tránh, màu/số/giờ may mắn, lời khuyên lái xe), sinh offline theo hồ sơ + ngày nên trong ngày nhất quán. Có ô giờ sinh tùy chọn trong Cài đặt. App **không cào trực tiếp** trang lá số bên ngoài vì trang đó sinh nội dung bằng JavaScript, thường chặn CORS và link chứa thông tin cá nhân; bạn có thể dán link lá số riêng trong Cài đặt để mở ngoài — link chỉ lưu trên máy, không đồng bộ, đừng đưa lên GitHub.
+- File mới: `css/v6_3.css`, `js/v6_3.js`. Cache service worker: `vf6-copilot-v6.3.0`. **Cần deploy lại Apps Script** (`gas/Code.gs` v6.3, tạo new version của deployment cũ để giữ URL) để proxy Đọc Báo hoạt động khi RSS chặn CORS.
+
+---
 
 ## Bản v6.2.0 — Phiên bản rõ ràng, Mochi theo tốc độ, lịch âm, LED dọc
 

@@ -372,6 +372,10 @@ function doGet(e) {
     return jsonResponse(getFallbackOfflinePack());
   }
 
+  if (action === 'news') {
+    return jsonResponse(fetchNewsRss_(e.parameter.sources));
+  }
+
   if (action === 'ping') {
     const sheet = getOrCreateTripsSheet();
     return jsonResponse({
@@ -387,8 +391,101 @@ function doGet(e) {
     ok: true,
     service: 'VF6 Copilot GAS Backend',
     spreadsheetId: SPREADSHEET_ID,
-    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'POST JSON trip', 'POST saveUiConfig/getUiConfig', 'POST saveUserSettings/getUserSettings (v5, passcodeHash SHA-256)']
+    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'GET ?action=news (v6.3 RSS proxy allowlist)', 'POST JSON trip', 'POST saveUiConfig/getUiConfig', 'POST saveUserSettings/getUserSettings (v5, passcodeHash SHA-256)']
   });
+}
+
+/**
+ * v6.3 Đọc Báo: proxy RSS qua Apps Script vì RSS thường chặn CORS từ
+ * GitHub Pages. ALLOWLIST cố định đúng 4 nguồn, KHÔNG nhận URL tùy ý
+ * từ client (chống SSRF). Chỉ trả title/description/link/pubDate/source,
+ * không cào toàn văn. Cache 30 phút bằng CacheService.
+ */
+var NEWS_RSS_SOURCES_ = {
+  'tuoitre-home': { name: 'Tuổi Trẻ', url: 'https://tuoitre.vn/home.rss' },
+  'tuoitre-suckhoe': { name: 'Tuổi Trẻ Sức khỏe', url: 'https://tuoitre.vn/suc-khoe.rss' },
+  'vnexpress-xemnhieu': { name: 'VnExpress Xem nhiều', url: 'https://vnexpress.net/rss/tin-xem-nhieu.rss' },
+  'vnexpress-spotlight': { name: 'VnExpress Spotlight', url: 'https://vnexpress.net/rss/spotlight.rss' }
+};
+
+function stripHtmlGas_(s) {
+  return String(s || '')
+    .replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1')
+    .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+    .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+    .replace(/<[^>]+>/g, ' ')
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"')
+    .replace(/&#0?39;|&apos;/g, "'").replace(/&nbsp;/g, ' ')
+    .replace(/&#(\d+);/g, function (_, n) { return String.fromCharCode(Number(n)); })
+    .replace(/&amp;/g, '&')
+    .replace(/\s+/g, ' ').trim();
+}
+
+function rssTagText_(block, tag) {
+  var re = new RegExp('<' + tag + '(?:\\s[^>]*)?>([\\s\\S]*?)</' + tag + '>', 'i');
+  var m = String(block).match(re);
+  return m ? stripHtmlGas_(m[1]) : '';
+}
+
+function fetchNewsRss_(sourcesParam) {
+  var wanted = String(sourcesParam || '').split(',')
+    .map(function (s) { return s.trim(); })
+    .filter(function (s) { return NEWS_RSS_SOURCES_.hasOwnProperty(s); });
+  if (!wanted.length) wanted = Object.keys(NEWS_RSS_SOURCES_);
+  var cache = CacheService.getScriptCache();
+  var cacheKey = 'vf6_news_' + wanted.slice().sort().join('_');
+  var cached = cache.get(cacheKey);
+  if (cached) {
+    try {
+      var parsed = JSON.parse(cached);
+      parsed.cached = true;
+      return parsed;
+    } catch (e) {}
+  }
+  var items = [];
+  var errors = [];
+  wanted.forEach(function (id) {
+    var src = NEWS_RSS_SOURCES_[id];
+    try {
+      var resp = UrlFetchApp.fetch(src.url, {
+        muteHttpExceptions: true,
+        followRedirects: true,
+        headers: { 'User-Agent': 'VF6Copilot/6.3 (+RSS reader)' }
+      });
+      if (resp.getResponseCode() !== 200) {
+        errors.push(id + ':HTTP' + resp.getResponseCode());
+        return;
+      }
+      var xml = resp.getContentText('UTF-8');
+      var blocks = xml.match(/<item(?:\s[^>]*)?>[\s\S]*?<\/item>/gi) || [];
+      blocks.slice(0, 30).forEach(function (b) {
+        var title = rssTagText_(b, 'title');
+        var desc = rssTagText_(b, 'description');
+        if (!title && !desc) return;
+        items.push({
+          title: title,
+          description: desc,
+          link: rssTagText_(b, 'link'),
+          pubDate: rssTagText_(b, 'pubDate'),
+          source: src.name,
+          sourceId: id
+        });
+      });
+    } catch (err) {
+      errors.push(id + ':' + String(err && err.message ? err.message : err));
+    }
+  });
+  var out = {
+    ok: items.length > 0,
+    action: 'news',
+    fetchedAt: new Date().toISOString(),
+    items: items,
+    errors: errors
+  };
+  if (items.length) {
+    try { cache.put(cacheKey, JSON.stringify(out), 1800); } catch (e) {}
+  }
+  return out;
 }
 
 /**

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vf6-copilot-v6.2.0';
+const CACHE_NAME = 'vf6-copilot-v6.3.0';
 const MEDIAPIPE_CACHE = 'vf6-mediapipe-v1';
 
 const STATIC_ASSETS = [
@@ -10,6 +10,7 @@ const STATIC_ASSETS = [
   './css/v6.css',
   './css/v6_1.css',
   './css/v6_2.css',
+  './css/v6_3.css',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -25,6 +26,7 @@ const STATIC_ASSETS = [
   './js/v6.js',
   './js/v6_1.js',
   './js/v6_2.js',
+  './js/v6_3.js',
   './data/offline-pack.json'
 ];
 
@@ -40,6 +42,10 @@ self.addEventListener('install', (event) => {
       );
     }).then(() => self.skipWaiting())
   );
+});
+
+self.addEventListener('message', (event) => {
+  if (event.data && event.data.type === 'SKIP_WAITING') self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {

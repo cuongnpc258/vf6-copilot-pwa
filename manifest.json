@@ -1,7 +1,7 @@
 {
   "name": "VF6 Copilot — Mochi AI",
   "short_name": "VF6 Copilot",
-  "description": "Trợ lý lái xe Mochi AI v6.2: Mắt thần 2 chế độ Tập trung/Buồn ngủ, Hành trình + đỗ xe, Chill, Hôm nay & Tử vi, LED neon và Đồng hồ nhiều theme cho iPhone 12 Pro.",
+  "description": "Trợ lý lái xe Mochi AI v6.3: Mắt thần 2 chế độ Tập trung/Buồn ngủ, Hành trình + đỗ xe, Chill, Hôm nay & Tử vi, LED neon và Đồng hồ nhiều theme cho iPhone 12 Pro.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",

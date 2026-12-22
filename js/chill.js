@@ -20,7 +20,18 @@
     { id: 'zen', name: 'Vườn Zen tĩnh tâm', sound: 'pad' },
     { id: 'focusroad', name: 'Đường đêm tập trung', sound: 'pad' },
     { id: 'city', name: 'Phố đêm neon', sound: 'lofi' },
-    { id: 'coffee', name: 'Quán cà phê mưa', sound: 'rain' }
+    { id: 'coffee', name: 'Quán cà phê mưa', sound: 'rain' },
+    /* v6.3: 10 chủ đề mới, âm thanh tổng hợp WebAudio offline */
+    { id: 'stream', name: 'Suối trong rừng', sound: 'stream' },
+    { id: 'campfire', name: 'Lửa trại đêm', sound: 'fire' },
+    { id: 'windchime', name: 'Chuông gió hiên nhà', sound: 'chime' },
+    { id: 'rainroof', name: 'Mưa mái tôn quê', sound: 'rain' },
+    { id: 'seabreeze', name: 'Gió biển sớm', sound: 'ocean' },
+    { id: 'loficafe', name: 'Lo-fi quán nhỏ', sound: 'lofi' },
+    { id: 'pianonight', name: 'Piano điện đêm', sound: 'piano' },
+    { id: 'alphawave', name: 'Sóng Alpha thư giãn', sound: 'alpha' },
+    { id: 'cricket', name: 'Đêm côn trùng quê', sound: 'cricket' },
+    { id: 'bamboowind', name: 'Gió qua rừng tre', sound: 'stream' }
   ];
 
   const SCENE_MAP = Object.create(null);
@@ -1174,11 +1185,130 @@
     };
   }
 
+  /* v6.3: engine ambient tổng hợp thêm (suối/lửa/chuông/piano/alpha/dế)
+     — 100% WebAudio trong code, không file nhạc, nghe offline. */
+  function createSynthAmbient(ctx, kind) {
+    const out = ctx.createGain();
+    out.gain.value = 0;
+    const nodes = [];
+    let stopped = false;
+    let timer = null;
+    function noiseLayer(buffer, filterType, freq, q, gainVal, lfoFreq, lfoDepth) {
+      const src = makeLoopSource(ctx, buffer);
+      const f = ctx.createBiquadFilter();
+      f.type = filterType; f.frequency.value = freq; f.Q.value = q || 0.6;
+      const g = ctx.createGain(); g.gain.value = gainVal;
+      src.connect(f); f.connect(g); g.connect(out);
+      nodes.push(src, f, g);
+      if (lfoFreq) {
+        const lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        lfo.frequency.value = lfoFreq; lg.gain.value = lfoDepth || gainVal * 0.35;
+        lfo.connect(lg); lg.connect(g.gain); lfo.start();
+        nodes.push(lfo, lg);
+      }
+      return g;
+    }
+    function tone(freq, dur, gainVal, type, when) {
+      const now = ctx.currentTime + (when || 0);
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = type || 'sine'; osc.frequency.value = freq;
+      g.gain.setValueAtTime(0.0001, now);
+      g.gain.linearRampToValueAtTime(gainVal, now + 0.03);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + dur);
+      osc.connect(g); g.connect(out);
+      osc.start(now); osc.stop(now + dur + 0.1);
+    }
+    function pop(gainVal, freq) {
+      const src = ctx.createBufferSource();
+      src.buffer = noiseBuffers.white;
+      const bp = ctx.createBiquadFilter();
+      bp.type = 'bandpass'; bp.frequency.value = freq; bp.Q.value = 2.2;
+      const g = ctx.createGain();
+      const now = ctx.currentTime;
+      g.gain.setValueAtTime(gainVal, now);
+      g.gain.exponentialRampToValueAtTime(0.0001, now + 0.07);
+      src.connect(bp); bp.connect(g); g.connect(out);
+      src.start(now, Math.random() * 0.5, 0.09);
+    }
+    const penta = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+    if (kind === 'stream') {
+      noiseLayer(noiseBuffers.pink, 'bandpass', 900, 0.45, 0.34, 0.21, 0.1);
+      noiseLayer(noiseBuffers.white, 'highpass', 2600, 0.5, 0.07, 0.37, 0.03);
+      noiseLayer(noiseBuffers.brown, 'lowpass', 420, 0.5, 0.2);
+    } else if (kind === 'fire') {
+      noiseLayer(noiseBuffers.brown, 'lowpass', 520, 0.5, 0.4, 0.13, 0.12);
+      noiseLayer(noiseBuffers.pink, 'bandpass', 1600, 0.4, 0.08);
+      timer = setInterval(function () {
+        if (!stopped && Math.random() < 0.75) pop(0.05 + Math.random() * 0.1, 900 + Math.random() * 2200);
+      }, 420);
+    } else if (kind === 'chime') {
+      noiseLayer(noiseBuffers.pink, 'lowpass', 700, 0.5, 0.1, 0.09, 0.05);
+      timer = setInterval(function () {
+        if (stopped || Math.random() < 0.35) return;
+        const f = penta[Math.floor(Math.random() * penta.length)];
+        tone(f, 2.8, 0.09, 'sine');
+        tone(f * 2.76, 1.4, 0.025, 'sine', 0.01);
+      }, 1900);
+    } else if (kind === 'piano') {
+      const chords = [[261.63, 329.63, 392.0], [220.0, 261.63, 329.63],
+        [174.61, 220.0, 261.63], [196.0, 246.94, 293.66]];
+      let ci = 0;
+      const playChord = function () {
+        if (stopped) return;
+        chords[ci % chords.length].forEach(function (f, i) {
+          tone(f, 3.6, 0.075, 'triangle', i * 0.22);
+          tone(f * 2, 2.2, 0.02, 'sine', i * 0.22);
+        });
+        ci += 1;
+      };
+      playChord();
+      timer = setInterval(playChord, 4200);
+      noiseLayer(noiseBuffers.pink, 'lowpass', 500, 0.5, 0.035);
+    } else if (kind === 'alpha') {
+      /* Pad trầm + nhịp alpha 10Hz rất nhẹ qua LFO gain (mức an toàn) */
+      [110, 164.81, 220].forEach(function (f) {
+        const osc = ctx.createOscillator();
+        const g = ctx.createGain();
+        osc.type = 'sine'; osc.frequency.value = f;
+        g.gain.value = 0.045;
+        const lfo = ctx.createOscillator();
+        const lg = ctx.createGain();
+        lfo.frequency.value = 10; lg.gain.value = 0.012;
+        lfo.connect(lg); lg.connect(g.gain);
+        osc.connect(g); g.connect(out);
+        osc.start(); lfo.start();
+        nodes.push(osc, g, lfo, lg);
+      });
+      noiseLayer(noiseBuffers.brown, 'lowpass', 380, 0.5, 0.12, 0.07, 0.04);
+    } else if (kind === 'cricket') {
+      noiseLayer(noiseBuffers.brown, 'lowpass', 460, 0.5, 0.16);
+      timer = setInterval(function () {
+        if (stopped) return;
+        const base = 4200 + Math.random() * 700;
+        for (let i = 0; i < 4; i++) tone(base, 0.09, 0.018, 'sine', i * 0.14);
+      }, 1500);
+    }
+    return {
+      gain: out,
+      stop: function () {
+        stopped = true;
+        if (timer) { clearInterval(timer); timer = null; }
+        for (let i = 0; i < nodes.length; i++) safeStopNode(nodes[i]);
+        safeStopNode(out);
+      }
+    };
+  }
+
   function createEngineByType(ctx, type) {
     if (type === 'rain') return createRainEngine(ctx);
     if (type === 'ocean') return createOceanEngine(ctx);
     if (type === 'night') return createNightEngine(ctx);
     if (type === 'pad') return createPadEngine(ctx);
+    if (['stream', 'fire', 'chime', 'piano', 'alpha', 'cricket'].indexOf(type) >= 0) {
+      return createSynthAmbient(ctx, type);
+    }
     return createLofiEngine(ctx);
   }
 
@@ -2662,6 +2792,125 @@
     floatingParticles(ctx, w, h, t, 70, '#93c5fd', 0.028, 1.15);
   }
 
+  /* v6.3: renderer cho 10 chủ đề mới */
+  function makeSceneRenderer(cfg) {
+    return function (ctx, w, h, t) {
+      skyGradient(ctx, w, h, cfg.sky);
+      if (cfg.stars) drawStars(ctx, w, h, t, cfg.stars, 0.8);
+      const cx = w * 0.5;
+      if (cfg.orb) {
+        const oy = h * cfg.orbY + Math.sin(t * 0.6) * 6;
+        const glow = ctx.createRadialGradient(cx, oy, 6, cx, oy, Math.min(w, h) * 0.42);
+        glow.addColorStop(0, cfg.orbGlow); glow.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = cfg.orb;
+        ctx.beginPath(); ctx.arc(cx, oy, Math.min(w, h) * 0.11, 0, Math.PI * 2); ctx.fill();
+      }
+      if (cfg.waves) {
+        for (let layer = 0; layer < 3; layer++) {
+          ctx.beginPath();
+          const base = h * (0.62 + layer * 0.11);
+          ctx.moveTo(0, h);
+          for (let x = 0; x <= w; x += 8) {
+            ctx.lineTo(x, base + Math.sin(x * 0.02 + t * (1 + layer * 0.4) + layer * 2) * (7 + layer * 3));
+          }
+          ctx.lineTo(w, h); ctx.closePath();
+          ctx.fillStyle = cfg.waves[layer];
+          ctx.globalAlpha = 0.55 + layer * 0.18;
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (cfg.bars) {
+        for (let i = 0; i < 15; i++) {
+          const x = (i / 14) * w + Math.sin(i * 3.1) * 5;
+          const bw = 5 + seeded(i, cfg.seed) * 7;
+          ctx.fillStyle = cfg.bars;
+          ctx.globalAlpha = 0.5 + seeded(i, cfg.seed + 1) * 0.5;
+          ctx.fillRect(x, h * 0.16, bw, h * 0.84);
+          ctx.globalAlpha = 0.75;
+          for (let j = 0; j < 4; j++) ctx.fillRect(x - 1, h * (0.3 + j * 0.18), bw + 2, 3);
+        }
+        ctx.globalAlpha = 1;
+      }
+      if (cfg.flames) {
+        for (let i = 0; i < 26; i++) {
+          const fx = cx + (seeded(i, 41) - 0.5) * w * 0.42;
+          const fh = (0.1 + seeded(i, 42) * 0.2) * h * (0.85 + Math.sin(t * 5 + i * 1.7) * 0.18);
+          const fy = h * 0.82;
+          const grad = ctx.createLinearGradient(0, fy, 0, fy - fh);
+          grad.addColorStop(0, 'rgba(249,115,22,.9)');
+          grad.addColorStop(0.6, 'rgba(251,191,36,.75)');
+          grad.addColorStop(1, 'rgba(254,240,138,0)');
+          ctx.fillStyle = grad;
+          ctx.beginPath();
+          ctx.moveTo(fx - 13, fy);
+          ctx.quadraticCurveTo(fx + Math.sin(t * 4 + i) * 9, fy - fh * 0.6, fx, fy - fh);
+          ctx.quadraticCurveTo(fx + 13, fy - fh * 0.4, fx + 13, fy);
+          ctx.closePath(); ctx.fill();
+        }
+        ctx.fillStyle = '#451a03';
+        ctx.save(); ctx.translate(cx, h * 0.84); ctx.rotate(0.16);
+        ctx.fillRect(-w * 0.22, -7, w * 0.44, 14); ctx.restore();
+        ctx.save(); ctx.translate(cx, h * 0.86); ctx.rotate(-0.13);
+        ctx.fillRect(-w * 0.2, -7, w * 0.4, 14); ctx.restore();
+      }
+      if (cfg.keys) {
+        const kw = w / 10;
+        for (let i = 0; i < 10; i++) {
+          const press = Math.max(0, Math.sin(t * 1.6 + i * 1.13)) * 7;
+          ctx.fillStyle = i % 2 ? '#e7e5e4' : '#fafaf9';
+          ctx.fillRect(i * kw + 2, h * 0.66 + press, kw - 4, h * 0.3);
+        }
+        for (let i = 0; i < 9; i++) {
+          if (i % 7 === 2 || i % 7 === 6) continue;
+          ctx.fillStyle = '#111827';
+          ctx.fillRect((i + 1) * kw - kw * 0.28, h * 0.66, kw * 0.56, h * 0.18);
+        }
+      }
+      if (cfg.rings) {
+        for (let i = 0; i < 6; i++) {
+          const r = ((t * 26 + i * 34) % 210) + 12;
+          ctx.strokeStyle = cfg.rings;
+          ctx.globalAlpha = Math.max(0, 0.55 - r / 420);
+          ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.arc(cx, h * 0.48, r, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.globalAlpha = 1;
+      }
+      floatingParticles(ctx, w, h, t, cfg.particles || 44, cfg.particleColor || '#bae6fd',
+        cfg.particleSpeed || 0.012, 1.7);
+    };
+  }
+  const RENDERERS_63 = {
+    stream: makeSceneRenderer({ sky: [[0, '#022c22'], [0.6, '#065f46'], [1, '#022c22']],
+      waves: ['#0ea5e9', '#0284c7', '#075985'], particles: 60, particleColor: '#a5f3fc', seed: 51 }),
+    campfire: makeSceneRenderer({ sky: [[0, '#0c0a09'], [0.65, '#292524'], [1, '#1c0a00']],
+      stars: 0.5, flames: true, particles: 70, particleColor: '#fdba74', particleSpeed: 0.03, seed: 52 }),
+    windchime: makeSceneRenderer({ sky: [[0, '#1e1b4b'], [0.6, '#4338ca'], [1, '#312e81']],
+      stars: 0.4, orb: '#fde68a', orbGlow: 'rgba(253,230,138,.4)', orbY: 0.3,
+      particles: 40, particleColor: '#ddd6fe', seed: 53 }),
+    rainroof: makeSceneRenderer({ sky: [[0, '#111827'], [0.6, '#1f2937'], [1, '#0f172a']],
+      waves: ['#334155', '#1e293b', '#0f172a'], particles: 150, particleColor: '#93c5fd',
+      particleSpeed: 0.045, seed: 54 }),
+    seabreeze: makeSceneRenderer({ sky: [[0, '#0c4a6e'], [0.55, '#0284c7'], [1, '#164e63']],
+      orb: '#fef9c3', orbGlow: 'rgba(254,249,195,.45)', orbY: 0.34,
+      waves: ['#38bdf8', '#0ea5e9', '#0369a1'], particles: 46, particleColor: '#e0f2fe', seed: 55 }),
+    loficafe: makeSceneRenderer({ sky: [[0, '#2a1503'], [0.6, '#572d0c'], [1, '#1c0d02']],
+      orb: '#fdba74', orbGlow: 'rgba(253,186,116,.4)', orbY: 0.36,
+      particles: 52, particleColor: '#fed7aa', seed: 56 }),
+    pianonight: makeSceneRenderer({ sky: [[0, '#090014'], [0.6, '#1e1b4b'], [1, '#0f172a']],
+      stars: 0.55, keys: true, particles: 42, particleColor: '#c4b5fd', seed: 57 }),
+    alphawave: makeSceneRenderer({ sky: [[0, '#042f2e'], [0.6, '#134e4a'], [1, '#022c22']],
+      rings: '#5eead4', orb: '#99f6e4', orbGlow: 'rgba(94,234,212,.35)', orbY: 0.48,
+      particles: 36, particleColor: '#99f6e4', seed: 58 }),
+    cricket: makeSceneRenderer({ sky: [[0, '#052e16'], [0.6, '#14532d'], [1, '#052e16']],
+      stars: 0.6, orb: '#fef08a', orbGlow: 'rgba(254,240,138,.35)', orbY: 0.26,
+      bars: '#166534', particles: 66, particleColor: '#bef264', seed: 59 }),
+    bamboowind: makeSceneRenderer({ sky: [[0, '#022c22'], [0.6, '#064e3b'], [1, '#022c22']],
+      bars: '#10b981', particles: 58, particleColor: '#a7f3d0', particleSpeed: 0.02, seed: 60 })
+  };
+
   const RENDERERS = {
     rain: renderRain,
     ocean: renderOcean,
@@ -2678,7 +2927,12 @@
     zen: renderZen,
     focusroad: renderFocusRoad,
     city: renderCity,
-    coffee: renderCoffee
+    coffee: renderCoffee,
+    stream: RENDERERS_63.stream, campfire: RENDERERS_63.campfire,
+    windchime: RENDERERS_63.windchime, rainroof: RENDERERS_63.rainroof,
+    seabreeze: RENDERERS_63.seabreeze, loficafe: RENDERERS_63.loficafe,
+    pianonight: RENDERERS_63.pianonight, alphawave: RENDERERS_63.alphawave,
+    cricket: RENDERERS_63.cricket, bamboowind: RENDERERS_63.bamboowind
   };
 
   // ---- Sizing & render loop ----
@@ -2802,6 +3056,7 @@
     if (!Object.prototype.hasOwnProperty.call(SCENE_MAP, id)) return false;
     const nextIdx = SCENE_MAP[id];
     sceneIndex = nextIdx;
+    try { localStorage.setItem('vf6_v63_chill_scene', id); } catch (e) {}
     updateSceneUI();
 
     if (soundEnabled && !micActive && !document.hidden) {
@@ -2821,6 +3076,7 @@
   function stepScene(delta, showUI) {
     const len = SCENES.length;
     sceneIndex = (sceneIndex + delta + len) % len;
+    try { localStorage.setItem('vf6_v63_chill_scene', SCENES[sceneIndex].id); } catch (e) {}
     updateSceneUI();
     if (soundEnabled && !micActive && !document.hidden) {
       switchAmbientEngine(SCENES[sceneIndex].sound);
@@ -3130,6 +3386,13 @@
     });
 
     if (VF6.bus && typeof VF6.bus.on === 'function') {
+      VF6.bus.on('attention', function (ev) {
+        const lvl = Number(ev && ev.level) || 0;
+        if (masterGain && audioCtx) {
+          setGainTarget(masterGain.gain,
+            lvl >= 2 ? 0 : (soundEnabled && !micActive ? targetVolume : 0), 0.08);
+        }
+      });
       VF6.bus.on('screen', function (arg) {
         if (typeof arg === 'number') {
           currentScreen = arg;
@@ -3159,6 +3422,12 @@
 
     targetVolume = readVolumeSlider();
     buildSprites();
+    try {
+      const savedScene = localStorage.getItem('vf6_v63_chill_scene');
+      if (savedScene && Object.prototype.hasOwnProperty.call(SCENE_MAP, savedScene)) {
+        sceneIndex = SCENE_MAP[savedScene];
+      }
+    } catch (e) {}
     updateSceneUI();
     updateSoundUI();
     updateMicUI();

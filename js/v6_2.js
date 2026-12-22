@@ -9,7 +9,7 @@
 
   /* ================= Phần thuần (test được) ================= */
   var APP_NAME = 'VF6 Copilot';
-  var VERSION = '6.2.0';
+  var VERSION = '6.3.0';
   function versionLabel() { return APP_NAME + ' · v' + VERSION; }
 
   var BAR_LABELS = { confidence: 'Tin cậy', focus: 'Tập trung' };

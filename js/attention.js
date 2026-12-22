@@ -186,6 +186,93 @@
   let nodLatchUntil = 0;
   let phoneDownDur = 0;
   let lastMetrics = { perclos: 0, blinkRate: 0, gaze: '--', quality: 0, score: 0 };
+  /* v6.3 ban đêm: đo sáng khung hình, tăng sáng trước FaceLandmarker */
+  let nightLum = null;
+  let nightActive = false;
+  let nightTooDarkSince = 0;
+  let nightHintAt = 0;
+  let nightSampleAt = 0;
+  let nightCanvas = null;
+  let nightCtx = null;
+  let sampleCanvas = null;
+  let sampleCtx = null;
+  function nightApi() { return (VF6 && VF6.v63night) || null; }
+  function sampleLuminance(nowMs) {
+    if (nowMs - nightSampleAt < 900) return;
+    nightSampleAt = nowMs;
+    try {
+      if (!sampleCanvas) {
+        sampleCanvas = document.createElement('canvas');
+        sampleCanvas.width = 64; sampleCanvas.height = 48;
+        sampleCtx = sampleCanvas.getContext('2d', { willReadFrequently: true });
+      }
+      if (!sampleCtx || !elVideo || elVideo.readyState < 2) return;
+      sampleCtx.drawImage(elVideo, 0, 0, 64, 48);
+      const data = sampleCtx.getImageData(0, 0, 64, 48).data;
+      const api = nightApi();
+      const lum = api && api.luminance ? api.luminance(data, 4) : null;
+      if (typeof lum === 'number') {
+        nightLum = nightLum === null ? lum : nightLum * 0.6 + lum * 0.4;
+      }
+    } catch (_) {}
+  }
+  /* Trả nguồn hình đưa vào detect: video gốc, hoặc canvas đã tăng sáng
+     (brightness/contrast/gamma xấp xỉ) khi khoang lái tối. */
+  function detectSource(nowMs) {
+    sampleLuminance(nowMs);
+    const api = nightApi();
+    if (!api || !api.decision) { nightActive = false; return elVideo; }
+    const dec = api.decision(api.mode ? api.mode() : 'auto', nightLum);
+    nightActive = !!dec.active;
+    if (dec.tooDark) {
+      if (!nightTooDarkSince) nightTooDarkSince = nowMs;
+      if (nowMs - nightTooDarkSince > 10000 && nowMs - nightHintAt > 60000) {
+        nightHintAt = nowMs;
+        if (api.setStatus) api.setStatus('Khoang lái đang quá tối cho camera. Hãy tăng sáng taplo/màn hình, đặt máy gần mặt hơn và tránh kính râm ban đêm.');
+        if (VF6.toast) VF6.toast('Quá tối cho Mắt thần: tăng sáng taplo hoặc đưa máy gần mặt hơn nhé.');
+      }
+    } else {
+      nightTooDarkSince = 0;
+    }
+    if (!dec.active) return elVideo;
+    try {
+      const vw = elVideo.videoWidth || 640;
+      const vh = elVideo.videoHeight || 480;
+      const w = Math.min(480, vw);
+      const h = Math.round(w * vh / vw);
+      if (!nightCanvas) {
+        nightCanvas = document.createElement('canvas');
+        nightCtx = nightCanvas.getContext('2d');
+      }
+      if (!nightCtx) return elVideo;
+      if (nightCanvas.width !== w || nightCanvas.height !== h) {
+        nightCanvas.width = w; nightCanvas.height = h;
+      }
+      const gain = dec.gain || 1.6;
+      const contrast = 1 + (1 - (dec.gamma || 0.75)) * 0.55;
+      if ('filter' in nightCtx) {
+        nightCtx.filter = 'brightness(' + gain.toFixed(2) + ') contrast(' +
+          contrast.toFixed(2) + ') saturate(0.85)';
+        nightCtx.globalCompositeOperation = 'source-over';
+        nightCtx.globalAlpha = 1;
+        nightCtx.drawImage(elVideo, 0, 0, w, h);
+        nightCtx.filter = 'none';
+      } else {
+        /* Safari cũ không có ctx.filter: chồng lớp screen để nâng sáng */
+        nightCtx.globalCompositeOperation = 'source-over';
+        nightCtx.globalAlpha = 1;
+        nightCtx.drawImage(elVideo, 0, 0, w, h);
+        nightCtx.globalCompositeOperation = 'screen';
+        nightCtx.globalAlpha = Math.min(0.72, (gain - 1) * 0.42);
+        nightCtx.drawImage(elVideo, 0, 0, w, h);
+        nightCtx.globalAlpha = 1;
+        nightCtx.globalCompositeOperation = 'source-over';
+      }
+      return nightCanvas;
+    } catch (_) {
+      return elVideo;
+    }
+  }
 
   // Trạng thái phát sự kiện & chống lặp
   let lastEmittedState = '';
@@ -1187,6 +1274,8 @@
        microsleep), đứng yên 5fps cho mát máy; nhiệt vẫn thắng tất cả. */
     let base = isFastFpsMode() ? 10 : 5;
     if (isFastFpsMode() && (eyeClosedHyst || lastQualityGate !== 'good')) base = 12;
+    /* v6.3 đêm: tăng sáng tốn CPU nên hạ trần FPS, trừ khi mắt đang nhắm */
+    if (nightActive && !eyeClosedHyst) base = Math.min(base, 8);
     if (thermalThrottleLevel >= 2) return 2;
     if (thermalThrottleLevel === 1) return Math.min(base, 4);
     return base;
@@ -1263,7 +1352,7 @@
     let result = null;
     try {
       const t0 = performance.now();
-      result = landmarker.detectForVideo(elVideo, detectTs);
+      result = landmarker.detectForVideo(detectSource(tickStart), detectTs);
       const inferMs = performance.now() - t0;
       updateThermalStats(inferMs);
       runtimeInferErrors = 0;
@@ -1436,7 +1525,11 @@
       }) : Math.round(clamp((area / 0.16) * 72 + (1 - clamp(centerDist / 0.42, 0, 1)) * 28, 0, 100));
     } catch (_) {}
     lastQuality = faceQuality;
-    lastQualityGate = P62 ? P62.qualityGate(faceQuality) : (faceQuality >= 55 ? 'good' : (faceQuality >= 35 ? 'fair' : 'poor'));
+    /* v6.3: độ tin cậy hiển thị/gating đã trừ điểm tối minh bạch */
+    const nightApiNow = nightApi();
+    const displayQuality = nightApiNow && nightApiNow.confidence
+      ? nightApiNow.confidence(faceQuality, nightLum, nightActive) : faceQuality;
+    lastQualityGate = P62 ? P62.qualityGate(displayQuality) : (displayQuality >= 55 ? 'good' : (displayQuality >= 35 ? 'fair' : 'poor'));
     const qualityWeight = lastQualityGate === 'good' ? 1 : (lastQualityGate === 'fair' ? 0.5 : 0);
     if (lastQualityGate === 'poor') poorQualityDur += dtSec; else poorQualityDur = 0;
 
@@ -1501,8 +1594,9 @@
     else if (!isPhoneDownPose) phoneDownDur = 0;
 
     const gazeLabel = isPhoneDownPose ? 'Cúi xuống' : (Math.abs(dYaw) > Math.abs(dPitch) && Math.abs(dYaw) > 12 ? (dYaw > 0 ? 'Lệch phải' : 'Lệch trái') : (dPitch > 12 ? 'Ngẩng lên' : 'Thẳng'));
-    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: faceQuality,
-      confidence: faceQuality, qualityGate: lastQualityGate,
+    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: displayQuality,
+      confidence: displayQuality, qualityGate: lastQualityGate,
+      night: nightActive, luminance: nightLum,
       camWidth: elVideo ? elVideo.videoWidth : 0, camHeight: elVideo ? elVideo.videoHeight : 0,
       fps: targetFps, delegate: activeDelegate, score: Math.round(sFocusScore) };
     updateStatsDom();
