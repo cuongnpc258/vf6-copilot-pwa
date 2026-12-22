@@ -201,9 +201,10 @@
     mochi: ['Mochi', '', 'sparkles'],
     trip: ['Hành trình', 'Ghi chuyến đi, vị trí đỗ xe và lịch sử di chuyển.', 'route'],
     chill: ['Chill', 'Cảnh thư giãn và âm thanh dịu cho hành khách.', 'music'],
-    today: ['Hôm nay & Tử vi', 'Lịch tuần ở trên, tử vi của bạn ở dưới.', 'calendar'],
+    today: ['Hôm nay & Tử vi', 'Lịch vạn niên chuẩn LunarV và tử vi của bạn.', 'calendar'],
     led: ['LED', 'LED neon theo nhạc và bảng chữ chạy kính xe.', 'led'],
-    flip: ['Đồng hồ', 'Flip Clock lớn và LED điện tử nhiều theme.', 'flip']
+    flip: ['Đồng hồ', 'Flip Clock lớn và LED điện tử nhiều theme.', 'flip'],
+    settings: ['Cài đặt', 'Tài khoản, giao diện, Mochi, Mắt thần, báo & menu.', 'settings']
   };
   function injectHeads() {
     document.querySelectorAll('#deck .screen[data-screen-id]').forEach(function (sec) {
@@ -226,11 +227,12 @@
     mochi: { label: 'Mochi', desc: 'Mắt thần, chuyện cười, đố vui', icon: 'sparkles' },
     trip: { label: 'Hành trình', desc: 'Ghi chuyến, đỗ xe, lịch sử', icon: 'route' },
     chill: { label: 'Chill', desc: 'Cảnh + âm thanh thư giãn', icon: 'music' },
-    today: { label: 'Hôm nay', desc: 'Lịch tuần + tử vi của bạn', icon: 'calendar' },
+    today: { label: 'Hôm nay', desc: 'Lịch vạn niên + tử vi của bạn', icon: 'calendar' },
     led: { label: 'LED', desc: 'Neon theo nhạc, chữ chạy', icon: 'led' },
-    flip: { label: 'Đồng hồ', desc: 'Flip Clock + LED nhiều theme', icon: 'flip' }
+    flip: { label: 'Đồng hồ', desc: 'Flip Clock + LED nhiều theme', icon: 'flip' },
+    settings: { label: 'Cài đặt', desc: 'Chữ, giọng nói, đồng bộ', icon: 'settings' }
   };
-  var DEFAULT_ORDER = ['mochi', 'trip', 'chill', 'today', 'led', 'flip'];
+  var DEFAULT_ORDER = ['mochi', 'trip', 'chill', 'today', 'led', 'flip', 'settings'];
   function menuOrder() {
     var order = [];
     try {
@@ -323,19 +325,11 @@
           '<span class="ic" data-icon="' + s.icon + '"></span><span>' + s.label + '</span>' +
           '<span class="card-subtitle">' + s.desc + '</span></button>';
       }).join('') +
-      '<button type="button" class="v5-more-btn" id="v5-more-settings">' +
-      '<span class="ic" data-icon="settings"></span><span>Cài đặt</span>' +
-      '<span class="card-subtitle">Chữ, giọng nói, đồng bộ</span></button>' +
       '</div>';
     document.body.appendChild(sheet);
     $('v5-more-close').addEventListener('click', function () { openMore(false); });
     sheet.querySelectorAll('[data-v5-go]').forEach(function (b) {
       b.addEventListener('click', function () { openMore(false); goTo(b.getAttribute('data-v5-go')); });
-    });
-    $('v5-more-settings').addEventListener('click', function () {
-      openMore(false);
-      var btn = $('btn-settings');
-      if (btn) btn.click();
     });
     if (typeof VF6.renderIcons === 'function') { VF6.renderIcons(nav); VF6.renderIcons(sheet); }
     updateNav();
@@ -424,7 +418,7 @@
         try { out[key] = JSON.parse(raw); } catch (_) { out[key] = raw; }
       } catch (_) {}
     });
-    out._v5 = { version: '6.3.0', savedAt: new Date().toISOString() };
+    out._v5 = { version: '6.4.0', savedAt: new Date().toISOString() };
     return out;
   }
 
@@ -499,7 +493,7 @@
   }
 
   VF6.v5 = {
-    version: '6.3.0',
+    version: '6.4.0',
     refreshNav: refreshNav,
     sha256Hex: sha256Hex,
     syncSettings: syncSettings,

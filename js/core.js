@@ -180,7 +180,9 @@
     'refresh': '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
     'chat': '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22Z"/>',
     'target': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/>',
-    'shuffle': '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>'
+    'shuffle': '<path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22"/><path d="m18 2 4 4-4 4"/><path d="M2 6h1.9c1.5 0 2.9.9 3.6 2.2"/><path d="M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/><path d="m18 14 4 4-4 4"/>',
+    'log-out': '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/>',
+    'battery': '<rect x="2" y="7" width="16" height="10" rx="2"/><line x1="22" y1="11" x2="22" y2="13"/><path d="m10 9-2 3h4l-2 3"/>'
   };
 
   // ---- Tiện ích ----
@@ -1395,10 +1397,9 @@
     const overlay = $('start-overlay');
     if (overlay) overlay.classList.remove('open');
 
-    const sheet = $('settings-sheet');
-    if (sheet) {
-      syncSettingsControls();
-      sheet.classList.add('open');
+    syncSettingsControls();
+    if (VF6.v4 && typeof VF6.v4.goToScreenId === 'function') {
+      VF6.v4.goToScreenId('settings');
     }
 
     state.started = true;
@@ -1411,6 +1412,56 @@
     bus.emit('engine:start', { demo: true });
     speak(buildGreeting(true), { priority: 3, mood: 'cool' });
   }
+
+  function endJourney() {
+    clearSpeakQueue();
+    stopSpeakingNow();
+    if (gpsWatchId !== null && navigator.geolocation) {
+      try { navigator.geolocation.clearWatch(gpsWatchId); } catch (_) {}
+      gpsWatchId = null;
+    }
+    if (demoGpsTimer) {
+      window.clearInterval(demoGpsTimer);
+      demoGpsTimer = null;
+    }
+    if (wakeLockSentinel && typeof wakeLockSentinel.release === 'function') {
+      try { wakeLockSentinel.release(); } catch (_) {}
+      wakeLockSentinel = null;
+    }
+    if (window.__vf6WakeLock && typeof window.__vf6WakeLock.release === 'function') {
+      try { window.__vf6WakeLock.release(); } catch (_) {}
+      window.__vf6WakeLock = null;
+    }
+    if (VF6.attention && typeof VF6.attention.stop === 'function') {
+      try { VF6.attention.stop({ keepPref: true }); } catch (_) {}
+    }
+    if (VF6.tracker && typeof VF6.tracker.stopTrip === 'function') {
+      try { VF6.tracker.stopTrip(); } catch (_) {}
+    }
+    document.body.classList.remove('v61-clock-full', 'v62-clock-full', 'v63-led-neon-full');
+    ['chill-full', 'led-overlay', 'dim-overlay', 'v5-more-sheet'].forEach(function (id) {
+      const el = $(id);
+      if (el) el.classList.remove('open');
+    });
+    const alertBox = $('mochi-alert');
+    if (alertBox) alertBox.classList.remove('show', 'lv1', 'lv2', 'lv3');
+
+    state.started = false;
+    state.demo = false;
+    state.speedKmh = 0;
+    isStarting = false;
+    isMovingState = false;
+    state.stoppedSince = null;
+    updateStatusSpeed(0);
+
+    const overlay = $('start-overlay');
+    if (overlay) overlay.classList.add('open');
+
+    sfx('tick');
+    bus.emit('engine:stop', {});
+    toast('Đã kết thúc hành trình — nghỉ ngơi nhé bác tài!');
+  }
+  VF6.endJourney = endJourney;
 
   // ---- Điều hướng deck ngang (scroll-snap) ----
   let scrollRafId = 0;
@@ -1550,20 +1601,67 @@
     const btnOpen = $('btn-settings');
     const btnClose = $('btn-settings-close');
     const btnMute = $('btn-mute');
+    let prevScreenBeforeSettings = 'mochi';
 
-    if (btnOpen && sheet) {
+    function openSettingsScreen() {
+      syncSettingsControls();
+      const cur = state.activeScreenId || 'mochi';
+      if (cur === 'settings') {
+        const backTarget = prevScreenBeforeSettings && prevScreenBeforeSettings !== 'settings' ? prevScreenBeforeSettings : 'mochi';
+        if (VF6.v4 && typeof VF6.v4.goToScreenId === 'function') {
+          if (!VF6.v4.goToScreenId(backTarget)) goScreen(0);
+        } else {
+          goScreen(0);
+        }
+        return;
+      }
+      prevScreenBeforeSettings = cur;
+      if (VF6.v4 && typeof VF6.v4.goToScreenId === 'function') {
+        if (!VF6.v4.goToScreenId('settings')) {
+          const fav = $('v4-fav-only');
+          if (fav && fav.checked) { fav.checked = false; fav.dispatchEvent(new Event('change')); }
+          const focus = $('v4-focus-preset');
+          if (focus && focus.classList.contains('on')) focus.click();
+          window.setTimeout(function () { VF6.v4.goToScreenId('settings'); }, 60);
+        }
+      } else if (sheet) {
+        sheet.classList.toggle('open');
+      }
+    }
+    function closeSettingsScreen() {
+      const backTarget = prevScreenBeforeSettings && prevScreenBeforeSettings !== 'settings' ? prevScreenBeforeSettings : 'mochi';
+      if (VF6.v4 && typeof VF6.v4.goToScreenId === 'function') {
+        if (!VF6.v4.goToScreenId(backTarget)) goScreen(0);
+      } else if (sheet) {
+        sheet.classList.remove('open');
+      }
+    }
+    VF6.openSettings = openSettingsScreen;
+    VF6.closeSettings = closeSettingsScreen;
+
+    if (btnOpen) {
       btnOpen.addEventListener('click', function () {
         sfx('tick');
-        syncSettingsControls();
-        sheet.classList.toggle('open');
+        openSettingsScreen();
       });
     }
-    if (btnClose && sheet) {
+    if (btnClose) {
       btnClose.addEventListener('click', function () {
         sfx('tick');
-        sheet.classList.remove('open');
+        closeSettingsScreen();
       });
     }
+    const btnBack = $('v64-settings-back');
+    if (btnBack) {
+      btnBack.addEventListener('click', function () {
+        sfx('tick');
+        closeSettingsScreen();
+      });
+    }
+    bus.on('screen', function (ev) {
+      if (ev && ev.id && ev.id !== 'settings') prevScreenBeforeSettings = ev.id;
+      if (btnOpen) btnOpen.classList.toggle('on', Boolean(ev && ev.id === 'settings'));
+    });
     if (btnMute) {
       btnMute.addEventListener('click', function () {
         state.ttsEnabled = !state.ttsEnabled;

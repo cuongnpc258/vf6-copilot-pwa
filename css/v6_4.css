@@ -1,0 +1,207 @@
+/* VF6 Copilot v6.4.0 — Màn hình Cài đặt riêng, nút Kết thúc Hành trình &
+   Tiết kiệm pin trên hàng nút chính, Auto Trip Today dưới Mắt thần,
+   và Lịch âm / Lịch vạn niên chuẩn LunarV. Nạp sau css/v6_3.css. */
+
+/* ---- (a) Màn hình Cài đặt riêng (#scr-settings) ---- */
+#scr-settings.v64-settings-screen{gap:12px}
+.v64-settings-bar{
+  position:sticky;top:-14px;z-index:12;
+  display:flex;align-items:center;gap:8px;
+  padding:8px 0 10px;margin:-4px 0 0;
+  background:rgba(15,23,42,.92);
+  backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);
+  border-bottom:1px solid rgba(148,163,184,.18)
+}
+.v64-back-btn{
+  flex:0 0 auto;min-height:48px;padding:8px 14px;border-radius:999px;
+  font-size:calc(13.5px*var(--fs,1));font-weight:900;gap:4px;
+  background:rgba(51,65,85,.72);border:1px solid rgba(148,163,184,.3);color:#F8FAFC
+}
+.v64-quick-tabs{
+  flex:1 1 auto;display:flex;align-items:center;gap:6px;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:2px 0
+}
+.v64-quick-tabs::-webkit-scrollbar{display:none}
+.v64-quick-tab{
+  flex:0 0 auto;min-height:44px;padding:8px 13px;border-radius:999px;
+  font-size:calc(13px*var(--fs,1));font-weight:850;white-space:nowrap;
+  color:var(--v5-muted,#A7B4C8);background:rgba(30,41,59,.78);
+  border:1px solid rgba(148,163,184,.22)
+}
+.v64-quick-tab.active{
+  color:#04211C;border-color:transparent;
+  background:linear-gradient(135deg,var(--mint,#5EEAD4),var(--sky,#7DD3FC))
+}
+
+/* Hủy toàn bộ style popup/modal cũ của #settings-sheet khi nằm trong #scr-settings */
+#scr-settings #settings-sheet{
+  position:static!important;inset:auto!important;
+  width:100%!important;max-width:none!important;max-height:none!important;
+  transform:none!important;opacity:1!important;pointer-events:auto!important;
+  z-index:auto!important;overflow:visible!important;
+  background:transparent!important;border:none!important;border-radius:0!important;
+  box-shadow:none!important;padding:0!important
+}
+#scr-settings .v64-hide-sheet-header{display:none!important}
+#scr-settings #settings-sheet .sheet-body{
+  display:flex;flex-direction:column;gap:12px;overflow:visible!important;padding:0!important
+}
+#scr-settings #settings-sheet .setting-group{
+  background:linear-gradient(165deg,rgba(51,65,85,.52),rgba(30,41,59,.72));
+  border:1px solid rgba(148,163,184,.22);border-radius:22px;
+  padding:16px;margin:0;box-shadow:0 10px 26px rgba(0,0,0,.28);
+  scroll-margin-top:78px
+}
+#scr-settings #v63-settings{display:flex;flex-direction:column;gap:12px;scroll-margin-top:78px}
+
+/* ---- (c + d) Nút Kết thúc Hành trình & Tiết kiệm pin trên hàng nút chính ---- */
+.action-btn.v64-end-btn{
+  border-color:rgba(251,113,133,.65)!important;
+  background:linear-gradient(155deg,rgba(190,18,60,.34),rgba(127,29,29,.42))!important;
+  color:#FFE4E6!important
+}
+.action-btn.v64-end-btn .ic{color:#FDA4AF}
+.action-btn.v64-eco-btn{
+  margin-left:0!important;border-radius:18px!important;min-height:68px!important;
+  padding:10px 6px!important;flex-direction:column!important;gap:5px!important;
+  font-size:calc(14px*var(--fs,1))!important;font-weight:850!important;
+  color:#FCA5A5!important;background:rgba(220,38,38,.16)!important;
+  border:1px solid rgba(248,113,113,.55)!important
+}
+.action-btn.v64-eco-btn.on{
+  color:#04211C!important;border-color:transparent!important;
+  background:linear-gradient(135deg,#34D399,#38BDF8)!important
+}
+
+/* ---- (e) Auto Trip Today: dưới 4 chỉ số Mắt thần, trên hàng Chế độ ---- */
+.attn-stats .v64-auto-trip{
+  grid-column:1 / -1;
+  display:flex;flex-direction:column;gap:8px;
+  padding:11px 12px;border-radius:16px;
+  background:linear-gradient(145deg,rgba(14,116,144,.22),rgba(15,23,42,.62));
+  border:1px solid rgba(56,189,248,.38)
+}
+.v64-trip-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v64-trip-title{
+  font-size:calc(13px*var(--fs,1));font-weight:950;letter-spacing:.02em;color:#7DD3FC
+}
+.v64-trip-date{
+  font-size:calc(11.5px*var(--fs,1));font-weight:750;color:var(--v5-muted,#A7B4C8);
+  font-variant-numeric:tabular-nums
+}
+.v64-trip-metrics{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.v64-trip-stat{
+  padding:8px 10px;border-radius:12px;
+  background:rgba(2,6,23,.48);border:1px solid rgba(148,163,184,.18);
+  display:flex;flex-direction:column;gap:2px
+}
+.v64-trip-stat small{font-size:calc(11.5px*var(--fs,1));color:var(--v5-muted,#A7B4C8);font-weight:750}
+.v64-trip-stat strong{
+  font-size:calc(17.5px*var(--fs,1));font-weight:950;color:#ECFDF5;
+  font-variant-numeric:tabular-nums;line-height:1.15
+}
+.attn-stats .v64-modes-tile{
+  grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;gap:8px
+}
+
+/* ---- (b) Lịch âm & Lịch vạn niên chuẩn LunarV ---- */
+.v64-lunar-legend{
+  display:flex;flex-wrap:wrap;gap:8px 12px;margin:8px 0 4px;
+  font-size:calc(12px*var(--fs,1));font-weight:800;color:var(--v5-muted,#A7B4C8)
+}
+.v64-lunar-legend span{display:inline-flex;align-items:center;gap:5px}
+.v64-lunar-legend i,.v64-cell-dots i{
+  display:inline-block;width:7px;height:7px;border-radius:50%;font-style:normal
+}
+.dot-hd{background:#34D399}
+.dot-pub{background:#F43F5E}
+.dot-lun{background:#F59E0B}
+.dot-tk{background:#38BDF8}
+.dot-sp{background:#FDE68A;border:1px solid rgba(251,191,36,.9)}
+.v64-cell-dots{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-height:8px;margin-top:2px}
+.v62-lunar-cell.v64-pub-hol{border-color:rgba(244,63,94,.7);background:rgba(244,63,94,.14)}
+.v62-lunar-cell.v64-pub-hol b{color:#FDA4AF}
+.v62-lunar-cell.v64-has-term{box-shadow:inset 0 -2px 0 rgba(56,189,248,.85)}
+
+.v64-lunar-converter{
+  margin-top:12px;padding-top:12px;border-top:1px solid rgba(148,163,184,.2);
+  display:flex;flex-direction:column;gap:8px
+}
+.v64-conv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.v64-source-tag{
+  font-size:calc(11.5px*var(--fs,1));font-weight:850;padding:4px 9px;border-radius:999px;
+  color:#6EE7B7;background:rgba(16,185,129,.16);border:1px solid rgba(52,211,153,.4)
+}
+.v64-conv-row{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:center}
+.v64-conv-row input[type="date"]{
+  min-height:50px;border-radius:14px;padding:8px 12px;
+  background:rgba(2,6,23,.55);border:1px solid rgba(148,163,184,.32);color:#F8FAFC
+}
+
+/* Chi tiết Lịch vạn niên v6.4 */
+.v64-vn-pills{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px}
+.v64-vn-pill{
+  font-size:calc(12.5px*var(--fs,1));font-weight:900;padding:5px 11px;border-radius:999px
+}
+.v64-vn-pill.public{background:#FFE4E6;color:#BE123C}
+.v64-vn-pill.lunar{background:#FEF3C7;color:#B45309}
+.v64-hd-badge{
+  display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;
+  font-size:calc(12.5px*var(--fs,1));font-weight:950;margin-bottom:4px
+}
+.v64-hd-badge.good{background:#DCFCE7;color:#15803D}
+.v64-hd-badge.bad{background:#FEE2E2;color:#B91C1C}
+.v64-vn-term{
+  margin:10px 0;padding:11px 13px;border-radius:14px;
+  background:#E0F2FE;border-left:5px solid #0284C7;color:#0C4A6E
+}
+.v64-vn-term span{display:block;font-size:calc(11.5px*var(--fs,1));font-weight:950;text-transform:uppercase;letter-spacing:.08em;color:#0369A1}
+.v64-vn-term p{margin-top:4px;line-height:1.5}
+.v64-vn-warn-box{
+  margin:10px 0;padding:11px 13px;border-radius:14px;
+  background:#FEF2F2;border-left:5px solid #DC2626;color:#7F1D1D
+}
+.v64-vn-warn-box p{margin-top:4px;line-height:1.5}
+.v64-vn-ok-line{margin:8px 0;font-weight:800;color:#047857;font-size:calc(13.5px*var(--fs,1))}
+.v64-vn-conflict-line{margin:6px 0 10px;color:#334155;line-height:1.5}
+
+/* ---- Giao diện SÁNG (body.v63-light) ---- */
+body.v63-light .v64-settings-bar{
+  background:rgba(247,250,252,.94);border-bottom:1px solid rgba(15,23,42,.12)
+}
+body.v63-light .v64-back-btn{
+  background:#FFFFFF;color:#0F172A;border-color:rgba(15,23,42,.18)
+}
+body.v63-light .v64-quick-tab{
+  background:#FFFFFF;color:#475569;border-color:rgba(15,23,42,.14)
+}
+body.v63-light .v64-quick-tab.active{color:#04211C;border-color:transparent}
+body.v63-light #scr-settings #settings-sheet .setting-group{
+  background:rgba(255,255,255,.95);border:1px solid rgba(15,23,42,.1);
+  box-shadow:0 8px 22px rgba(15,23,42,.07);color:#0F172A
+}
+body.v63-light .action-btn.v64-end-btn{
+  background:linear-gradient(155deg,#FFE4E6,#FECDD3)!important;
+  color:#9F1239!important;border-color:rgba(225,29,72,.45)!important
+}
+body.v63-light .action-btn.v64-end-btn .ic{color:#BE123C}
+body.v63-light .action-btn.v64-eco-btn{
+  background:#FEF2F2!important;color:#B91C1C!important;border-color:rgba(220,38,38,.35)!important
+}
+body.v63-light .action-btn.v64-eco-btn.on{
+  background:linear-gradient(135deg,#34D399,#38BDF8)!important;color:#04211C!important
+}
+body.v63-light .attn-stats .v64-auto-trip{
+  background:linear-gradient(145deg,#E0F2FE,#F0FDF4);border-color:rgba(2,132,199,.3)
+}
+body.v63-light .v64-trip-title{color:#0369A1}
+body.v63-light .v64-trip-date{color:#475569}
+body.v63-light .v64-trip-stat{background:rgba(255,255,255,.9);border-color:rgba(15,23,42,.1)}
+body.v63-light .v64-trip-stat small{color:#52637A}
+body.v63-light .v64-trip-stat strong{color:#0F172A}
+body.v63-light .v64-conv-row input[type="date"]{
+  background:#FFFFFF;color:#0F172A;border-color:rgba(15,23,42,.2)
+}
+body.v63-light .v64-source-tag{color:#047857;background:#D1FAE5;border-color:#6EE7B7}
+body.v63-light .v62-lunar-cell.v64-pub-hol{background:#FFE4E6;border-color:#FB7185}
+body.v63-light .v62-lunar-cell.v64-pub-hol b{color:#BE123C}

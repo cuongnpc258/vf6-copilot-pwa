@@ -9,7 +9,7 @@
 
   /* ================= Phần thuần (test được) ================= */
   var APP_NAME = 'VF6 Copilot';
-  var VERSION = '6.3.0';
+  var VERSION = '6.4.0';
   function versionLabel() { return APP_NAME + ' · v' + VERSION; }
 
   var BAR_LABELS = { confidence: 'Tin cậy', focus: 'Tập trung' };
@@ -796,7 +796,9 @@
     var btn = $('v62-eco-toggle');
     if (!btn) return;
     var st = ecoToggleState(ecoEnabled());
-    btn.textContent = st.label;
+    var lbl = btn.querySelector('.lbl');
+    if (lbl) lbl.textContent = st.label;
+    else btn.textContent = st.label;
     btn.setAttribute('aria-pressed', st.ariaPressed);
     btn.classList.toggle('on', st.enabled);
   }
@@ -816,8 +818,28 @@
     renderEcoToggle();
   }
   function buildEcoToggle() {
+    var existing = $('v62-eco-toggle');
+    if (existing) {
+      if (!existing.dataset.v62Bound) {
+        existing.dataset.v62Bound = '1';
+        existing.addEventListener('click', function () {
+          var next = !ecoEnabled();
+          setEcoEnabled(next);
+          toast(next
+            ? 'Đã BẬT tiết kiệm pin: xe dừng 1 phút Mắt thần tự nghỉ, chạy lại tự bật.'
+            : 'Đã TẮT tiết kiệm pin: Mắt thần chạy liên tục khi bạn bật.');
+        });
+      }
+      var box0 = $('v61-eco-on');
+      if (box0 && !box0.dataset.v62Sync) {
+        box0.dataset.v62Sync = '1';
+        box0.addEventListener('change', renderEcoToggle);
+      }
+      renderEcoToggle();
+      return;
+    }
     var modes = $('attn-modes');
-    if (!modes || $('v62-eco-toggle')) { renderEcoToggle(); return; }
+    if (!modes) { renderEcoToggle(); return; }
     var host = modes.closest('span') || modes.parentNode;
     if (!host || !host.parentNode) return;
     /* Sắp lại hàng: "Chế độ" + nút Tiết kiệm pin cùng dòng, tên chế độ dòng dưới. */

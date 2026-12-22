@@ -26,7 +26,7 @@
     { id: 'flip-sakura', label: 'Sakura Nhật', kind: 'flip' }
   ];
   var LEGACY_SCREEN_MAP = { daily: 'today', horoscope: 'today' };
-  var SCREEN_IDS = ['mochi', 'trip', 'chill', 'today', 'led', 'flip'];
+  var SCREEN_IDS = ['mochi', 'trip', 'chill', 'today', 'led', 'flip', 'settings'];
 
   function mapScreenId(id) { return LEGACY_SCREEN_MAP[id] || id; }
   function normalizeOrder(raw) {

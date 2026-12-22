@@ -6,7 +6,7 @@
   'use strict';
 
   /* ================= Phần thuần (test được) ================= */
-  var VERSION = '6.3.0';
+  var VERSION = '6.4.0';
   function clamp(v, lo, hi) { v = Number(v); if (!isFinite(v)) v = lo; return v < lo ? lo : (v > hi ? hi : v); }
 
   /* ---- 1) Phân quyền ---- */
@@ -1382,6 +1382,11 @@
   /* ---------- 8) Lịch vạn niên chi tiết ---------- */
   var detailDate = null;
   function renderDayDetail(date) {
+    if (VF6.v64 && typeof VF6.v64.renderDayDetail === 'function') {
+      detailDate = new Date(date.getFullYear(), date.getMonth(), date.getDate());
+      VF6.v64.renderDayDetail(detailDate);
+      return;
+    }
     var info = lunarOf(date);
     var box = $('v63-day-detail-body');
     if (!info || !box) return;

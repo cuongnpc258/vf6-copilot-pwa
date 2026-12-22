@@ -12,7 +12,8 @@
     { id: 'chill', name: 'Chill', short: 'Chill', icon: 'music' },
     { id: 'today', name: 'Hôm nay & Tử vi', short: 'Hôm nay', icon: 'calendar' },
     { id: 'led', name: 'LED', short: 'LED', icon: 'led' },
-    { id: 'flip', name: 'Đồng hồ', short: 'Đồng hồ', icon: 'flip' }
+    { id: 'flip', name: 'Đồng hồ', short: 'Đồng hồ', icon: 'flip' },
+    { id: 'settings', name: 'Cài đặt', short: 'Cài đặt', icon: 'settings' }
   ];
   /* v6: config cũ -> màn mới (daily+horoscope gộp thành today;
      cockpit/garage đã xóa nên bị loại bỏ). */

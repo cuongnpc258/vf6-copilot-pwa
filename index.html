@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VF6 Copilot">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="VF6 Copilot v6.3 — Mochi AI, Mắt thần 2 chế độ Tập trung/Buồn ngủ, Hành trình + đỗ xe, Chill, Hôm nay &amp; Tử vi, LED neon và Đồng hồ nhiều theme cho iPhone 12 Pro.">
+  <meta name="description" content="VF6 Copilot v6.4 — Mochi AI, Mắt thần 2 chế độ Tập trung/Buồn ngủ, Auto Trip Today, Cài đặt toàn màn hình, Lịch vạn niên chuẩn LunarV, Hành trình + đỗ xe, Chill, LED neon và Đồng hồ nhiều theme cho iPhone 12 Pro.">
   <title>VF6 Copilot</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -19,6 +19,7 @@
   <link rel="stylesheet" href="css/v6_1.css">
   <link rel="stylesheet" href="css/v6_2.css">
   <link rel="stylesheet" href="css/v6_3.css">
+  <link rel="stylesheet" href="css/v6_4.css">
 </head>
 <body>
   <div id="start-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="start-title">
@@ -75,6 +76,8 @@
           <button id="btn-brain-sync" type="button" class="action-btn"><span class="ic" data-icon="cloud"></span><span class="lbl">Nạp não AI</span></button>
           <button id="btn-news-read" type="button" class="action-btn v63-news-btn"><span class="ic" data-icon="chat"></span><span class="lbl">Đọc Báo</span></button>
           <button id="btn-horo-read" type="button" class="action-btn v63-horo-btn"><span class="ic" data-icon="sparkles"></span><span class="lbl">Đọc Tử Vi</span></button>
+          <button id="btn-end-journey" type="button" class="action-btn v64-end-btn"><span class="ic" data-icon="log-out"></span><span class="lbl">Kết thúc Hành trình</span></button>
+          <button id="v62-eco-toggle" type="button" class="action-btn v64-eco-btn" aria-label="Bật hoặc tắt tiết kiệm pin theo GPS" aria-pressed="true"><span class="ic" data-icon="battery"></span><span class="lbl">Tiết kiệm pin: BẬT</span></button>
         </div>
         <div id="attn-panel" class="card">
           <div class="attn-header">
@@ -90,7 +93,23 @@
             <span>Chớp mắt <strong id="attn-blink-rate">--/phút</strong></span>
             <span>Hướng nhìn <strong id="attn-gaze">--</strong></span>
             <span>Chất lượng mặt <strong id="attn-quality">--%</strong></span>
-            <span>Chế độ <strong id="attn-modes">Tập trung · Buồn ngủ</strong></span>
+            <div id="v64-auto-trip-today" class="v64-auto-trip" role="region" aria-label="Auto Trip Today">
+              <div class="v64-trip-head">
+                <span class="v64-trip-title">Auto Trip Today</span>
+                <span id="v64-trip-date" class="v64-trip-date">Hôm nay · tự xóa qua ngày</span>
+              </div>
+              <div class="v64-trip-metrics">
+                <div class="v64-trip-stat">
+                  <small>Quãng đường hôm nay</small>
+                  <strong id="v64-trip-km">0.0 km</strong>
+                </div>
+                <div class="v64-trip-stat">
+                  <small>Tốc độ trung bình</small>
+                  <strong id="v64-trip-avg">0 km/h</strong>
+                </div>
+              </div>
+            </div>
+            <span class="v64-modes-tile">Chế độ <strong id="attn-modes">Tập trung · Buồn ngủ</strong></span>
           </div>
           <div id="attn-cam-preview">
             <video id="attn-video" playsinline muted autoplay></video>
@@ -362,6 +381,163 @@
         </div>
       </div>
     </section>
+
+    <section id="scr-settings" data-screen-id="settings" class="screen v64-settings-screen" aria-label="Cài đặt">
+      <div class="v64-settings-bar">
+        <button id="v64-settings-back" type="button" class="v64-back-btn" aria-label="Quay lại màn hình trước"><span class="ic" data-icon="chevron-left"></span><span>Quay lại</span></button>
+        <div id="v64-settings-tabs" class="v64-quick-tabs" role="tablist" aria-label="Đi nhanh mục cài đặt"></div>
+      </div>
+      <div id="settings-sheet" class="v64-settings-host" aria-label="Cài đặt">
+        <div class="sheet-header v64-hide-sheet-header">
+          <h2>Cài đặt</h2>
+          <button id="btn-settings-close" type="button" class="icon-btn" aria-label="Đóng cài đặt"><span class="ic" data-icon="x"></span></button>
+        </div>
+        <div class="sheet-body">
+          <div class="setting-group">
+            <label for="set-chat-level">Mức độ tự trò chuyện</label>
+            <select id="set-chat-level">
+              <option value="off">Tắt</option>
+              <option value="low">Thấp</option>
+              <option value="medium" selected>Vừa</option>
+              <option value="high">Cao</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label for="set-speed-limit">Giới hạn tốc độ cảnh báo (km/h)</label>
+            <select id="set-speed-limit">
+              <option value="60">60</option>
+              <option value="80" selected>80</option>
+              <option value="90">90</option>
+              <option value="100">100</option>
+              <option value="120">120</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label for="set-attn-sensitivity">Độ nhạy Mắt thần</label>
+            <select id="set-attn-sensitivity">
+              <option value="low">Thấp</option>
+              <option value="medium" selected>Trung bình</option>
+              <option value="high">Cao</option>
+            </select>
+          </div>
+
+          <div class="setting-group">
+            <label for="set-voice-rate">Tốc độ giọng nói</label>
+            <input id="set-voice-rate" type="range" min="0.8" max="1.3" step="0.05" value="1">
+          </div>
+
+          <div class="setting-group setting-check">
+            <label for="set-show-cam">Hiển thị khung xem trước camera</label>
+            <input id="set-show-cam" type="checkbox">
+          </div>
+
+          <div class="setting-group setting-install">
+            <label>Cài VF6 Copilot lên iPhone</label>
+            <p class="setting-help">Khi đã đẩy lên GitHub Pages, mở link bằng Safari rồi thêm vào Màn hình chính. App sẽ chạy toàn màn hình, giữ quyền camera/GPS và dùng offline sau lần tải đầu.</p>
+            <button id="btn-install-app-settings" type="button" class="btn-install wide"><span class="install-ic" aria-hidden="true">⬇</span><span>Cài app / xem hướng dẫn</span></button>
+          </div>
+          <div class="setting-group">
+            <label for="set-theme">Theme giao diện &amp; màu Mochi</label>
+            <select id="set-theme">
+              <option value="mint" selected>Mint Ngọc — tỉnh táo</option>
+              <option value="sakura">Sakura Hồng — dễ thương</option>
+              <option value="galaxy">Galaxy Tím — sang, huyền ảo</option>
+              <option value="sunset">Sunset Cam — ấm, nổi bật</option>
+              <option value="ocean">Ocean Xanh — mát mắt</option>
+              <option value="matcha">Matcha — dịu, thư giãn</option>
+              <option value="luxury">Luxury Đen Vàng — sang trọng</option>
+            </select>
+            <div class="theme-swatches" aria-hidden="true"><span data-swatch="mint"></span><span data-swatch="sakura"></span><span data-swatch="galaxy"></span><span data-swatch="sunset"></span><span data-swatch="ocean"></span><span data-swatch="matcha"></span><span data-swatch="luxury"></span></div>
+          </div>
+          <div class="setting-group">
+            <label for="set-voice-style">Giọng Mochi</label>
+            <select id="set-voice-style">
+              <option value="cute" selected>Nữ dễ thương (ưu tiên giọng Linh)</option>
+              <option value="natural">Nữ tự nhiên</option>
+              <option value="soft">Nữ nhẹ nhàng, chậm rãi</option>
+            </select>
+            <button id="btn-voice-test" type="button" class="mini-btn voice-test">Nghe thử giọng Mochi</button>
+          </div>
+
+          <div class="setting-group v4-setting-group">
+            <label>Mochi nói tử vi offline</label>
+            <div class="setting-check v4-inline-check">
+              <label for="v4-set-horo-voice">Tự nói thưa khi xe đang chạy</label>
+              <input id="v4-set-horo-voice" type="checkbox" checked>
+            </div>
+            <select id="v4-set-horo-freq" aria-label="Tần suất Mochi nói tử vi">
+              <option value="0">Tắt tự nói</option>
+              <option value="10">Khoảng 10 phút / câu</option>
+              <option value="15" selected>Khoảng 15 phút / câu</option>
+              <option value="25">Khoảng 25 phút / câu</option>
+            </select>
+            <p class="setting-help">Tối đa 4 câu/giờ, mỗi lần 1 câu ngắn, không nói khi Mắt thần đang cảnh báo.</p>
+          </div>
+          <div class="setting-group v4-setting-group">
+            <label>Tiện ích lái xe</label>
+            <div class="setting-check v4-inline-check">
+              <label for="v4-fav-only">Chỉ lướt qua màn yêu thích ★</label>
+              <input id="v4-fav-only" type="checkbox">
+            </div>
+            <button id="v4-focus-preset" type="button" class="btn-secondary v4-wide-btn"><span class="lbl">Preset Tập trung lái</span></button>
+            <div class="setting-check v4-inline-check">
+              <label for="v4-set-break">Nhắc nghỉ khi lái liên tục</label>
+              <input id="v4-set-break" type="checkbox" checked>
+            </div>
+            <select id="v4-set-break-after" aria-label="Nhắc nghỉ sau bao lâu">
+              <option value="45">Sau 45 phút lái liên tục</option>
+              <option value="60" selected>Sau 60 phút lái liên tục</option>
+              <option value="90">Sau 90 phút lái liên tục</option>
+            </select>
+            <div class="setting-check v4-inline-check">
+              <label for="v4-set-auto-dim">Tự giảm sáng buổi tối (19h–6h)</label>
+              <input id="v4-set-auto-dim" type="checkbox">
+            </div>
+          </div>
+          <div class="setting-group v4-setting-group v4-admin-group">
+            <label>Sắp xếp &amp; yêu thích màn hình (menu)</label>
+            <p class="setting-help">Đăng nhập bằng passcode ở mục trên cùng để sửa menu. Thay đổi lưu ngay trên máy, trang chính cập nhật tức thì và tự đồng bộ lên Google Sheet khi có mạng.</p>
+            <div id="v4-admin-panel" hidden>
+              <div id="v4-admin-list" class="v4-admin-list"></div>
+              <div class="v4-admin-actions">
+                <button id="v4-admin-reset" type="button" class="btn-secondary">Khôi phục thứ tự mặc định</button>
+              </div>
+              <p class="setting-help">4 màn đầu trong thứ tự này hiện ở thanh dưới cùng, các màn còn lại nằm trong nút Thêm.</p>
+            </div>
+            <p id="v4-admin-status" class="card-subtitle v4-status" aria-live="polite"></p>
+          </div>
+          <div class="setting-group v4-setting-group">
+            <label>Ý tưởng sáng tạo cho bản sau</label>
+            <ul class="v4-ideas">
+              <li>Nhật ký chuyến đi bằng giọng nói khi dừng xe.</li>
+              <li>Chế độ “Đèn đỏ thư giãn”: đếm ngược + bài tập cổ vai 30 giây.</li>
+              <li>Cảnh báo mưa/nắng gắt theo cảm biến ánh sáng + nhắc kính mát.</li>
+              <li>Thẻ đỗ xe thông minh: ảnh vị trí + ghi chú tầng/khu.</li>
+              <li>Playlist Chill tự đổi cảnh theo nhịp nhạc và tốc độ.</li>
+              <li>Thử thách lái êm theo tuần, huy hiệu XP cho Mochi.</li>
+              <li>Chế độ hành khách: trò chơi đố vui cho người ngồi cạnh.</li>
+              <li>Nhắc bảo dưỡng theo quãng đường tích lũy.</li>
+            </ul>
+          </div>
+          <div class="setting-group sim-section">
+            <h3>Giả lập sự kiện</h3>
+            <div class="sim-grid">
+              <button id="sim-brake" type="button" class="sim-btn">Phanh gấp</button>
+              <button id="sim-left" type="button" class="sim-btn">Cua trái</button>
+              <button id="sim-right" type="button" class="sim-btn">Cua phải</button>
+              <button id="sim-overspeed" type="button" class="sim-btn">Quá tốc độ</button>
+              <button id="sim-redlight" type="button" class="sim-btn">Dừng đèn đỏ</button>
+              <button id="sim-distract" type="button" class="sim-btn">Mất tập trung</button>
+              <button id="sim-drowsy" type="button" class="sim-btn">Buồn ngủ</button>
+            </div>
+            <label for="sim-speed">Tốc độ giả lập (km/h)</label>
+            <input id="sim-speed" type="range" min="0" max="130" value="0">
+          </div>
+        </div>
+      </div>
+    </section>
   </main>
 
   <nav class="nav-dots v4-nav" aria-label="Chuyển màn hình">
@@ -395,157 +571,6 @@
 
   <div id="dim-overlay" aria-label="Chế độ màn hình tối OLED"><button id="btn-dim-close" type="button">Chạm để sáng lại</button></div>
 
-  <aside id="settings-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt">
-    <div class="sheet-header">
-      <h2>Cài đặt</h2>
-      <button id="btn-settings-close" type="button" class="icon-btn" aria-label="Đóng cài đặt"><span class="ic" data-icon="x"></span></button>
-    </div>
-    <div class="sheet-body">
-      <div class="setting-group">
-        <label for="set-chat-level">Mức độ tự trò chuyện</label>
-        <select id="set-chat-level">
-          <option value="off">Tắt</option>
-          <option value="low">Thấp</option>
-          <option value="medium" selected>Vừa</option>
-          <option value="high">Cao</option>
-        </select>
-      </div>
-
-      <div class="setting-group">
-        <label for="set-speed-limit">Giới hạn tốc độ cảnh báo (km/h)</label>
-        <select id="set-speed-limit">
-          <option value="60">60</option>
-          <option value="80" selected>80</option>
-          <option value="90">90</option>
-          <option value="100">100</option>
-          <option value="120">120</option>
-        </select>
-      </div>
-
-      <div class="setting-group">
-        <label for="set-attn-sensitivity">Độ nhạy Mắt thần</label>
-        <select id="set-attn-sensitivity">
-          <option value="low">Thấp</option>
-          <option value="medium" selected>Trung bình</option>
-          <option value="high">Cao</option>
-        </select>
-      </div>
-
-      <div class="setting-group">
-        <label for="set-voice-rate">Tốc độ giọng nói</label>
-        <input id="set-voice-rate" type="range" min="0.8" max="1.3" step="0.05" value="1">
-      </div>
-
-      <div class="setting-group setting-check">
-        <label for="set-show-cam">Hiển thị khung xem trước camera</label>
-        <input id="set-show-cam" type="checkbox">
-      </div>
-
-      <div class="setting-group setting-install">
-        <label>Cài VF6 Copilot lên iPhone</label>
-        <p class="setting-help">Khi đã đẩy lên GitHub Pages, mở link bằng Safari rồi thêm vào Màn hình chính. App sẽ chạy toàn màn hình, giữ quyền camera/GPS và dùng offline sau lần tải đầu.</p>
-        <button id="btn-install-app-settings" type="button" class="btn-install wide"><span class="install-ic" aria-hidden="true">⬇</span><span>Cài app / xem hướng dẫn</span></button>
-      </div>
-      <div class="setting-group">
-        <label for="set-theme">Theme giao diện &amp; màu Mochi</label>
-        <select id="set-theme">
-          <option value="mint" selected>Mint Ngọc — tỉnh táo</option>
-          <option value="sakura">Sakura Hồng — dễ thương</option>
-          <option value="galaxy">Galaxy Tím — sang, huyền ảo</option>
-          <option value="sunset">Sunset Cam — ấm, nổi bật</option>
-          <option value="ocean">Ocean Xanh — mát mắt</option>
-          <option value="matcha">Matcha — dịu, thư giãn</option>
-          <option value="luxury">Luxury Đen Vàng — sang trọng</option>
-        </select>
-        <div class="theme-swatches" aria-hidden="true"><span data-swatch="mint"></span><span data-swatch="sakura"></span><span data-swatch="galaxy"></span><span data-swatch="sunset"></span><span data-swatch="ocean"></span><span data-swatch="matcha"></span><span data-swatch="luxury"></span></div>
-      </div>
-      <div class="setting-group">
-        <label for="set-voice-style">Giọng Mochi</label>
-        <select id="set-voice-style">
-          <option value="cute" selected>Nữ dễ thương (ưu tiên giọng Linh)</option>
-          <option value="natural">Nữ tự nhiên</option>
-          <option value="soft">Nữ nhẹ nhàng, chậm rãi</option>
-        </select>
-        <button id="btn-voice-test" type="button" class="mini-btn voice-test">Nghe thử giọng Mochi</button>
-      </div>
-
-      <div class="setting-group v4-setting-group">
-        <label>Mochi nói tử vi offline</label>
-        <div class="setting-check v4-inline-check">
-          <label for="v4-set-horo-voice">Tự nói thưa khi xe đang chạy</label>
-          <input id="v4-set-horo-voice" type="checkbox" checked>
-        </div>
-        <select id="v4-set-horo-freq" aria-label="Tần suất Mochi nói tử vi">
-          <option value="0">Tắt tự nói</option>
-          <option value="10">Khoảng 10 phút / câu</option>
-          <option value="15" selected>Khoảng 15 phút / câu</option>
-          <option value="25">Khoảng 25 phút / câu</option>
-        </select>
-        <p class="setting-help">Tối đa 4 câu/giờ, mỗi lần 1 câu ngắn, không nói khi Mắt thần đang cảnh báo.</p>
-      </div>
-      <div class="setting-group v4-setting-group">
-        <label>Tiện ích lái xe</label>
-        <div class="setting-check v4-inline-check">
-          <label for="v4-fav-only">Chỉ lướt qua màn yêu thích ★</label>
-          <input id="v4-fav-only" type="checkbox">
-        </div>
-        <button id="v4-focus-preset" type="button" class="btn-secondary v4-wide-btn"><span class="lbl">Preset Tập trung lái</span></button>
-        <div class="setting-check v4-inline-check">
-          <label for="v4-set-break">Nhắc nghỉ khi lái liên tục</label>
-          <input id="v4-set-break" type="checkbox" checked>
-        </div>
-        <select id="v4-set-break-after" aria-label="Nhắc nghỉ sau bao lâu">
-          <option value="45">Sau 45 phút lái liên tục</option>
-          <option value="60" selected>Sau 60 phút lái liên tục</option>
-          <option value="90">Sau 90 phút lái liên tục</option>
-        </select>
-        <div class="setting-check v4-inline-check">
-          <label for="v4-set-auto-dim">Tự giảm sáng buổi tối (19h–6h)</label>
-          <input id="v4-set-auto-dim" type="checkbox">
-        </div>
-      </div>
-      <div class="setting-group v4-setting-group v4-admin-group">
-        <label>Sắp xếp &amp; yêu thích màn hình (menu)</label>
-        <p class="setting-help">Đăng nhập bằng passcode ở mục trên cùng để sửa menu. Thay đổi lưu ngay trên máy, trang chính cập nhật tức thì và tự đồng bộ lên Google Sheet khi có mạng.</p>
-        <div id="v4-admin-panel" hidden>
-          <div id="v4-admin-list" class="v4-admin-list"></div>
-          <div class="v4-admin-actions">
-            <button id="v4-admin-reset" type="button" class="btn-secondary">Khôi phục thứ tự mặc định</button>
-          </div>
-          <p class="setting-help">4 màn đầu trong thứ tự này hiện ở thanh dưới cùng, các màn còn lại nằm trong nút Thêm.</p>
-        </div>
-        <p id="v4-admin-status" class="card-subtitle v4-status" aria-live="polite"></p>
-      </div>
-      <div class="setting-group v4-setting-group">
-        <label>Ý tưởng sáng tạo cho bản sau</label>
-        <ul class="v4-ideas">
-          <li>Nhật ký chuyến đi bằng giọng nói khi dừng xe.</li>
-          <li>Chế độ “Đèn đỏ thư giãn”: đếm ngược + bài tập cổ vai 30 giây.</li>
-          <li>Cảnh báo mưa/nắng gắt theo cảm biến ánh sáng + nhắc kính mát.</li>
-          <li>Thẻ đỗ xe thông minh: ảnh vị trí + ghi chú tầng/khu.</li>
-          <li>Playlist Chill tự đổi cảnh theo nhịp nhạc và tốc độ.</li>
-          <li>Thử thách lái êm theo tuần, huy hiệu XP cho Mochi.</li>
-          <li>Chế độ hành khách: trò chơi đố vui cho người ngồi cạnh.</li>
-          <li>Nhắc bảo dưỡng theo quãng đường tích lũy.</li>
-        </ul>
-      </div>
-      <div class="setting-group sim-section">
-        <h3>Giả lập sự kiện</h3>
-        <div class="sim-grid">
-          <button id="sim-brake" type="button" class="sim-btn">Phanh gấp</button>
-          <button id="sim-left" type="button" class="sim-btn">Cua trái</button>
-          <button id="sim-right" type="button" class="sim-btn">Cua phải</button>
-          <button id="sim-overspeed" type="button" class="sim-btn">Quá tốc độ</button>
-          <button id="sim-redlight" type="button" class="sim-btn">Dừng đèn đỏ</button>
-          <button id="sim-distract" type="button" class="sim-btn">Mất tập trung</button>
-          <button id="sim-drowsy" type="button" class="sim-btn">Buồn ngủ</button>
-        </div>
-        <label for="sim-speed">Tốc độ giả lập (km/h)</label>
-        <input id="sim-speed" type="range" min="0" max="130" value="0">
-      </div>
-    </div>
-  </aside>
-
   <div id="edge-glow" aria-hidden="true"></div>
 
   <div id="mochi-alert" role="alert" aria-live="assertive">
@@ -573,5 +598,6 @@
   <script src="js/v6_1.js"></script>
   <script src="js/v6_2.js"></script>
   <script src="js/v6_3.js"></script>
+  <script src="js/v6_4.js"></script>
 </body>
 </html>
