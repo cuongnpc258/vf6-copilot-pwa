@@ -715,7 +715,7 @@
     var period = manual ? horoPeriod : periods[horoSpeakCount % periods.length];
     var data = seededHoroscope(readProfile(), period, new Date());
     var line = data.speakLine;
-    if (typeof VF6.speak === 'function') VF6.speak(line, { priority: manual ? 2 : 1, mood: 'happy' });
+    if (typeof VF6.speak === 'function') VF6.speak(line, { priority: manual ? 2 : 1, mood: 'dreamy' });
     var bubble = $('mochi-bubble');
     if (bubble) bubble.textContent = line;
     horoSpeakCount += 1;

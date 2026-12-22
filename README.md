@@ -1,5 +1,18 @@
 # VF6 Copilot AI v6 — PWA cho iPhone 12 Pro
 
+## Bản v6.1.0 — Đồng hồ full màn hình, cột dọc 2 bên Mochi, tiết kiệm pin, ảnh đỗ xe
+
+- **Đồng hồ toàn màn hình dọc**: nút *Toàn màn hình dọc* trong màn Đồng hồ (Fullscreen API nếu iOS hỗ trợ, kèm lớp phủ toàn màn hình trong app), nút **✕ Thoát toàn màn hình** đỏ lớn ở góc trên. Đã sửa chữ/ngày/theme chồng lắp nhau ở cả 6 theme Flip/LED, thường và full.
+- **Hai cột dọc 2 bên linh vật**: bên **trái xanh dương** là *% Độ tin cậy Mắt thần*, bên **phải xanh lá** là *% Độ tập trung* — thanh dọc + số % lớn, cập nhật liên tục, Mắt thần tắt hiện `--%`. Chữ độ tin cậy cũ che linh vật đã bỏ.
+- **Mochi thêm 12 biểu cảm** (tổng 28): Ngạc nhiên, Tự hào, Xấu hổ, Lo lắng, Quyết tâm, Nghịch ngợm, Mơ mộng, Hát vu vơ, Đang nghĩ, Ăn mừng, Biết ơn, Tò mò — gắn vào khen tập trung, đố vui, điều thú vị, đọc tử vi, lưu đỗ xe/ảnh, chạm nựng và biểu cảm ngẫu nhiên khi rảnh.
+- **Tiết kiệm điện & mát máy theo GPS** (Cài đặt → Mắt thần, **mặc định BẬT**): xe chạy GPS ≥ 5 km/h (xác nhận 3 giây chống nhiễu) Mắt thần tự bật; xe dừng 1 chỗ 60 giây tự tắt camera; chạy lại tự bật. Bạn tắt Mắt thần thủ công thì app không tự bật lại; đang cảnh báo buồn ngủ nặng không tự tắt; không có GPS giữ nguyên như cũ. Chỉ tự bật khi bạn đã từng bật Mắt thần (không tự mở camera bất ngờ). Trạng thái hiện trong thẻ Mắt thần.
+- **Ảnh vị trí đỗ xe** (màn Hành trình): chụp/chọn ảnh, app tự nén tối đa 1280px JPEG, xem lại + chia sẻ ảnh kèm link vị trí (share sheet iOS, fallback tải ảnh/sao chép link). Ảnh **chỉ lưu trên máy, không đồng bộ Google Sheet** (giới hạn dung lượng cài đặt). Xóa vị trí đỗ xe thì xóa cả ảnh.
+- **Hôm nay & Tử vi**: mặc định sẵn 2 hồ sơ theo yêu cầu (chỉ điền khi chưa có hồ sơ nào, không ghi đè hồ sơ đã sửa), chạm chip tên để chuyển tử vi giữa 2 người, sửa tên/ngày sinh/giới tính lưu cho người đang chọn, đồng bộ theo passcode.
+- **Phong cách giọng mới** (Cài đặt → Giọng Mochi): Dễ thương / Trong trẻo / Ấm áp / Vui nhộn / Điềm đạm / Tự nhiên / Nhẹ nhàng, chạm chip để nghe thử từng phong cách. Vẫn chọn được giọng cụ thể trên máy; giọng gốc phụ thuộc giọng tiếng Việt iOS cài sẵn.
+- File mới: `css/v6_1.css`, `js/v6_1.js`. Cache service worker: `vf6-copilot-v6.1.0`. Không cần deploy lại Apps Script cho bản này.
+
+---
+
 ## Bản v6.0.0 — Đăng nhập 1 lần, Mắt thần 2 chế độ, gọn menu
 
 - **Đăng nhập passcode 1 lần duy nhất** (Cài đặt → Tài khoản passcode): chỉ còn MỘT ô nhập passcode trong toàn app (đã bỏ ô Admin riêng và ô đồng bộ cũ). App chỉ lưu bản băm SHA-256 trên máy, mở app tự đăng nhập lại; chỉ khi bấm **Đăng xuất** mới phải nhập lại. Đăng nhập xong tự khôi phục cài đặt từ Google Sheet, thay đổi cài đặt/menu/vị trí đỗ xe tự lưu lên Sheet khi có mạng (gộp chờ ~45 giây, không đồng bộ dồn dập).

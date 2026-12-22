@@ -25,7 +25,19 @@
     sad: 'Hơi buồn',
     cool: 'Ngầu lòi',
     lookLeft: 'Liếc trái',
-    lookRight: 'Liếc phải'
+    lookRight: 'Liếc phải',
+    surprised: 'Ngạc nhiên',
+    proud: 'Tự hào',
+    shy: 'Xấu hổ',
+    worried: 'Lo lắng',
+    determined: 'Quyết tâm',
+    playful: 'Nghịch ngợm',
+    dreamy: 'Mơ mộng',
+    singing: 'Hát vu vơ',
+    thinking: 'Đang nghĩ',
+    celebrating: 'Ăn mừng',
+    grateful: 'Biết ơn',
+    curious: 'Tò mò'
   };
 
   const VALID_MOODS = Object.keys(MOOD_LABELS);
@@ -89,7 +101,7 @@
     }
   ];
 
-  /* Numeric morph profile for smooth ~250ms transitions across all 16 moods */
+  /* Numeric morph profile for smooth ~250ms transitions across all moods (16 cũ + 12 mới v6.1) */
   const BASE_PARAMS = {
     eyeOpen: 1.0,
     eyeScaleX: 1.0,
@@ -211,6 +223,61 @@
     lookRight: makeMoodParams({
       eyeOpen: 1.04, mouthCurve: 0.38, mouthWidth: 0.72, mouthO: 0.18,
       lookBiasX: 0.82, tilt: 0.13, blushAlpha: 0.44, bounceAmp: 2.0, bounceFreq: 2.4
+    }),
+    surprised: makeMoodParams({
+      eyeOpen: 1.28, pupilScale: 0.8, browA: 0.9, browY: -8.0, mouthO: 0.85,
+      mouthWidth: 0.6, blushAlpha: 0.5, bounceAmp: 4.6, bounceFreq: 7.5, glowBoost: 0.4
+    }),
+    proud: makeMoodParams({
+      happyArcA: 0.7, starsA: 1.0, mouthCurve: 0.85, mouthSkew: 0.35, tilt: -0.06,
+      blushAlpha: 0.6, bounceAmp: 3.4, bounceFreq: 3.6, glowBoost: 0.5
+    }),
+    shy: makeMoodParams({
+      eyeOpen: 0.5, eyeSquint: 0.55, mouthCurve: 0.45, mouthWidth: 0.6,
+      blushAlpha: 0.95, blushRed: 0.55, tilt: 0.1, lookBiasY: 0.3,
+      bounceAmp: 1.4, bounceFreq: 2.0
+    }),
+    worried: makeMoodParams({
+      eyeOpen: 1.12, browA: 1.0, browAngle: -0.55, browY: -4.0, mouthWavy: 0.8,
+      mouthCurve: -0.35, mouthWidth: 0.7, blushAlpha: 0.25, shakeAmp: 0.7,
+      bounceAmp: 1.6, bounceFreq: 4.2
+    }),
+    determined: makeMoodParams({
+      eyeOpen: 0.82, eyeSquint: 0.35, browA: 1.0, browAngle: 0.55, browY: 2.0,
+      mouthCurve: 0.25, mouthWidth: 0.8, blushAlpha: 0.4, bounceAmp: 2.6,
+      bounceFreq: 4.6, glowBoost: 0.35
+    }),
+    playful: makeMoodParams({
+      winkA: 0.8, tongueOut: 0.9, mouthCurve: 0.95, mouthWidth: 1.12, tilt: 0.12,
+      blushAlpha: 0.7, bounceAmp: 4.4, bounceFreq: 6.5, squashX: 0.04, squashY: -0.04
+    }),
+    dreamy: makeMoodParams({
+      eyeOpen: 0.42, eyeSquint: 0.4, heartA: 0.45, starsA: 0.8, mouthCurve: 0.6,
+      mouthWidth: 0.72, blushAlpha: 0.65, tilt: -0.08, bounceAmp: 1.1,
+      bounceFreq: 1.3, breathFreq: 1.2, glowBoost: 0.3
+    }),
+    singing: makeMoodParams({
+      happyArcA: 0.85, mouthOpen: 0.8, mouthO: 0.45, mouthCurve: 0.9, tilt: 0.09,
+      blushAlpha: 0.68, bounceAmp: 3.8, bounceFreq: 5.2, breathFreq: 3.4, glowBoost: 0.35
+    }),
+    thinking: makeMoodParams({
+      eyeOpen: 0.78, browA: 0.9, browAsym: 0.7, browY: -3.0, mouthSkew: 0.7,
+      mouthCurve: 0.05, mouthWidth: 0.66, lookBiasX: 0.45, lookBiasY: -0.35,
+      tilt: -0.07, bounceAmp: 1.2, bounceFreq: 1.7
+    }),
+    celebrating: makeMoodParams({
+      laughA: 0.9, starsA: 1.0, mouthOpen: 0.95, mouthCurve: 1.0, mouthWidth: 1.2,
+      tongueOut: 0.4, blushAlpha: 0.8, bounceAmp: 6.4, bounceFreq: 9.5,
+      breathFreq: 4.2, glowBoost: 0.65
+    }),
+    grateful: makeMoodParams({
+      heartA: 0.8, happyArcA: 0.6, mouthCurve: 0.8, mouthWidth: 0.85,
+      blushAlpha: 0.75, tilt: 0.05, bounceAmp: 2.4, bounceFreq: 2.6, glowBoost: 0.4
+    }),
+    curious: makeMoodParams({
+      eyeOpen: 1.18, pupilScale: 1.12, browA: 0.8, browY: -6.0, mouthO: 0.4,
+      mouthWidth: 0.62, tilt: 0.14, lookBiasX: 0.3, blushAlpha: 0.5,
+      bounceAmp: 2.8, bounceFreq: 3.8
     })
   };
 
@@ -1568,8 +1635,8 @@
     };
 
     const qText = 'Đố bác tài nè: ' + item.q + ' … A: ' + item.a + '. Hay B: ' + item.b + '?';
-    setMood('suspicious', 12000);
-    const speakPromise = safeSpeak(qText, { priority: 2, mood: 'suspicious' });
+    setMood('thinking', 12000);
+    const speakPromise = safeSpeak(qText, { priority: 2, mood: 'thinking' });
 
     return waitForSpeakFinish(speakPromise, stillValid, 20000).then(function (ok) {
       if (!ok || !stillValid()) return;
@@ -1679,7 +1746,10 @@
   const PLAYFUL_ACTIONS = [
     { mood:'wink', ms:2400 }, { mood:'tongue', ms:2200 }, { mood:'lookLeft', ms:2000 },
     { mood:'lookRight', ms:2000 }, { mood:'cool', ms:2800 }, { mood:'love', ms:2600 },
-    { mood:'laugh', ms:2400 }, { mood:'happy', ms:2600 }
+    { mood:'laugh', ms:2400 }, { mood:'happy', ms:2600 }, { mood:'playful', ms:2600 },
+    { mood:'shy', ms:2400 }, { mood:'singing', ms:3000 }, { mood:'curious', ms:2400 },
+    { mood:'dreamy', ms:3000 }, { mood:'proud', ms:2600 }, { mood:'surprised', ms:2000 },
+    { mood:'thinking', ms:2600 }, { mood:'celebrating', ms:2800 }, { mood:'grateful', ms:2600 }
   ];
   function schedulePlayfulAction() {
     setTimeout(function () {
@@ -1733,8 +1803,8 @@
         : FALLBACK_FACTS;
       const fact = pickOne(facts);
       if (fact) {
-        setMood('cool', 6000);
-        p = safeSpeak('Mochi biết một điều thú vị nè: ' + fact, { priority: 1, mood: 'cool' });
+        setMood('curious', 6000);
+        p = safeSpeak('Mochi biết một điều thú vị nè: ' + fact, { priority: 1, mood: 'curious' });
       }
     } else if (r < 0.75) {
       p = riddle();
@@ -1954,10 +2024,10 @@
     if (level <= 0) {
       if (prevAttnLevel >= 2) {
         clearAlertUI();
-        setMood('love', 2000);
+        setMood('proud', 2400);
         if (talkMode() === 'frequent' && now - lastFocusBackSpeakTs >= 30000) {
           lastFocusBackSpeakTs = now;
-          say('focusBack', { priority: 2, mood: 'love', ms: 2000 });
+          say('focusBack', { priority: 2, mood: 'proud', ms: 2400 });
         }
         addXP(1);
       } else if (prevAttnLevel === 1) {
@@ -2142,7 +2212,7 @@
   }
 
   function handlePet(withParticles) {
-    const mood = pickOne(['love', 'laugh', 'tongue']) || 'love';
+    const mood = pickOne(['love', 'laugh', 'tongue', 'shy', 'playful', 'grateful', 'celebrating']) || 'love';
     setMood(mood, 2500);
     playSfx('pop');
     if (withParticles) spawnHearts(7);

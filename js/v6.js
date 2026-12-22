@@ -536,7 +536,7 @@
   }
 
   VF6.v6 = {
-    version: '6.0.0',
+    version: '6.1.0',
     pure: PURE,
     isLoggedIn: function () { return !!auth; },
     login: login, logout: logout,

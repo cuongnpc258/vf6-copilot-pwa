@@ -275,7 +275,7 @@
       return Number.isFinite(r) ? Math.min(1.3, Math.max(0.8, r)) : 1.0;
     })(),
     showCam: Boolean(saved.showCam),
-    voiceStyle: ['cute', 'natural', 'soft'].indexOf(saved.voiceStyle) >= 0 ? saved.voiceStyle : 'cute',
+    voiceStyle: ['cute', 'clear', 'warm', 'fun', 'calm', 'natural', 'soft'].indexOf(saved.voiceStyle) >= 0 ? saved.voiceStyle : 'cute',
     voiceName: typeof saved.voiceName === 'string' ? saved.voiceName : '',
     attention: 'off',
     lastGps: null
@@ -754,8 +754,15 @@
         if (voice) u.voice = voice;
         u.lang = voice && voice.lang ? voice.lang : 'vi-VN';
         const style = state.voiceStyle || 'cute';
-        u.rate = style === 'soft' ? Math.max(0.8, rate * 0.92) : (style === 'cute' ? Math.min(1.15, rate * 1.02) : rate);
-        u.pitch = style === 'cute' ? 1.3 : (style === 'soft' ? 1.15 : 1.08);
+        const VOICE_STYLE_PARAMS = {
+          cute: { pitch: 1.30, rateMul: 1.02 }, clear: { pitch: 1.48, rateMul: 1.07 },
+          warm: { pitch: 0.94, rateMul: 0.94 }, fun: { pitch: 1.58, rateMul: 1.13 },
+          calm: { pitch: 1.00, rateMul: 0.87 }, natural: { pitch: 1.08, rateMul: 1.00 },
+          soft: { pitch: 1.16, rateMul: 0.91 }
+        };
+        const vsp = VOICE_STYLE_PARAMS[style] || VOICE_STYLE_PARAMS.cute;
+        u.rate = Math.max(0.75, Math.min(1.25, rate * vsp.rateMul));
+        u.pitch = vsp.pitch;
         u.volume = 1.0;
         u.onend = function () { finish(false); };
         u.onerror = function () { finish(false); };

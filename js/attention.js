@@ -1652,19 +1652,20 @@
     return startingPromise;
   }
 
-  function stop() {
+  function stop(opts) {
     runGen += 1;
     startingPromise = null;
     running = false;
     waitingOnline = false;
     teardownStream();
-    safeSetLS(LS_ATTN_ON, '0');
+    /* v6.1 tiết kiệm pin: nghỉ tạm thì giữ nguyên lựa chọn bật của người dùng */
+    if (!(opts && opts.keepPref)) safeSetLS(LS_ATTN_ON, '0');
     resetTransientTimers();
     sFocusScore = 0;
     syncToggleBtn(false);
     publishGaze(0, 0, false, Date.now());
     emitAttention('off', 0, 0, true);
-    updateUI('off', 0, 0, 0, 'Mắt thần đang tắt');
+    updateUI('off', 0, 0, 0, (opts && opts.keepPref) ? 'Mắt thần nghỉ tiết kiệm pin' : 'Mắt thần đang tắt');
   }
 
   function isRunning() {

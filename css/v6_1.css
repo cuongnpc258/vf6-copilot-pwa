@@ -1,0 +1,84 @@
+/* VF6 Copilot v6.1.0 — cột dọc 2 bên linh vật, đồng hồ full màn hình +
+   chống chồng chữ, ảnh đỗ xe, chip hồ sơ/giọng, trạng thái tiết kiệm pin. */
+
+/* Pill độ tin cậy cũ che linh vật: thay bằng 2 cột dọc */
+.v6-confidence{display:none!important}
+#mochi-bubble{top:54px!important}
+
+.v61-col{position:absolute;top:44px;bottom:8px;width:48px;z-index:6;
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:8px 4px;border-radius:18px;background:rgba(2,6,23,.55);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+.v61-col-left{left:8px;border:1px solid rgba(56,189,248,.55)}
+.v61-col-right{right:8px;border:1px solid rgba(74,222,128,.55)}
+.v61-col-label{writing-mode:vertical-rl;transform:rotate(180deg);
+  font-size:calc(10px*var(--fs));font-weight:900;letter-spacing:.02em;white-space:nowrap;
+  flex:0 1 auto;overflow:hidden;line-height:1.15}
+.v61-col-left .v61-col-label{color:#7DD3FC}
+.v61-col-right .v61-col-label{color:#86EFAC}
+.v61-col-track{position:relative;flex:1 1 auto;width:12px;min-height:26px;border-radius:999px;
+  background:rgba(148,163,184,.25);overflow:hidden}
+.v61-col-fill{position:absolute;left:0;right:0;bottom:0;height:0;border-radius:999px;
+  transition:height .5s ease}
+.v61-col-left .v61-col-fill{background:linear-gradient(180deg,#38BDF8,#2563EB);
+  box-shadow:0 0 12px rgba(56,189,248,.8)}
+.v61-col-right .v61-col-fill{background:linear-gradient(180deg,#4ADE80,#16A34A);
+  box-shadow:0 0 12px rgba(74,222,128,.8)}
+.v61-col-val{flex:0 0 auto;font-size:calc(15px*var(--fs));font-weight:950;font-variant-numeric:tabular-nums}
+.v61-col-left .v61-col-val{color:#BAE6FD}
+.v61-col-right .v61-col-val{color:#BBF7D0}
+.v61-col.dim{opacity:.55}
+.v61-col.dim .v61-col-val{color:#94A3B8}
+
+/* Đồng hồ: hết chồng chữ — cuộn được, mọi khối xếp dọc tĩnh */
+.v4-flip-screen{overflow-y:auto!important}
+.v4-flip-wrap{justify-content:flex-start!important;gap:12px;padding:14px 6px 20px;width:100%}
+.v4-flip-date,.v4-flip-sub,.v4-flip-hint{position:static!important;margin:0}
+.v6-led-clock{font-size:clamp(44px,13.5vw,84px);white-space:nowrap;overflow:hidden}
+.v4-flip-clock{flex-wrap:nowrap}
+.v6-clock-picker{position:static}
+.v4-flip-actions{grid-template-columns:1fr 1fr!important}
+.v4-flip-actions .action-btn{min-height:60px}
+
+/* Đồng hồ full màn hình dọc (phủ toàn màn hình trong app + Fullscreen API) */
+#v61-clock-exit{display:none}
+body.v61-clock-full #status-bar,
+body.v61-clock-full .nav-dots{display:none!important}
+body.v61-clock-full [data-screen-id="flip"]{position:fixed!important;inset:0;z-index:900;
+  width:100vw;height:100dvh;background:#000;overflow:hidden!important}
+body.v61-clock-full .v4-flip-wrap{height:100%;justify-content:center!important;padding:24px 10px}
+body.v61-clock-full .v5-screen-head,
+body.v61-clock-full .v6-clock-picker,
+body.v61-clock-full .v4-flip-actions,
+body.v61-clock-full .v4-flip-hint,
+body.v61-clock-full .v4-flip-sub{display:none!important}
+body.v61-clock-full .v4-flip-digit{width:clamp(52px,15vw,96px);height:clamp(78px,22vw,144px)}
+body.v61-clock-full .v4-flip-val{font-size:clamp(54px,16vw,104px)}
+body.v61-clock-full .v4-flip-sec .v4-flip-digit{width:clamp(42px,12vw,76px);height:clamp(64px,18vw,116px)}
+body.v61-clock-full .v4-flip-sec .v4-flip-val{font-size:clamp(44px,13vw,84px)}
+body.v61-clock-full .v6-led-clock{font-size:clamp(52px,15.5vw,110px);padding:28px 8px}
+body.v61-clock-full .v4-flip-date{font-size:calc(26px*var(--fs))}
+body.v61-clock-full #v61-clock-exit{display:block;position:fixed;top:calc(14px + env(safe-area-inset-top));
+  right:14px;z-index:1000;min-height:56px;padding:12px 18px;border-radius:999px;
+  font-size:calc(15px*var(--fs));font-weight:900;color:#F8FAFC;
+  background:rgba(220,38,38,.85);border:1px solid rgba(254,202,202,.7);
+  box-shadow:0 10px 28px rgba(0,0,0,.55)}
+
+/* Ảnh vị trí đỗ xe */
+.v61-park-photo-box{margin-top:14px;display:flex;flex-direction:column;gap:10px}
+#v61-park-photo-img{width:100%;max-height:320px;object-fit:cover;border-radius:18px;
+  border:1px solid rgba(148,163,184,.35)}
+.v61-park-photo-box .parking-actions .action-btn{min-height:60px}
+
+/* Chip chọn hồ sơ tử vi + phong cách giọng */
+.v61-profile-chips,.v61-voice-chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.v61-profile-chip,.v61-voice-chip{min-height:52px;padding:10px 16px;border-radius:999px;
+  font-size:calc(14px*var(--fs));font-weight:850;color:#E2E8F0;
+  background:rgba(30,41,59,.85);border:1px solid rgba(148,163,184,.4)}
+.v61-profile-chip.on,.v61-voice-chip.on{color:#04211C;border-color:transparent;
+  background:linear-gradient(135deg,var(--mint,#5EEAD4),var(--sky,#38BDF8))}
+.v61-voice-chips .setting-help{flex:1 1 100%}
+
+.v61-eco-panel-status{margin:10px 2px 2px;font-size:calc(13px*var(--fs));font-weight:800;color:#7DD3FC}
+
+.sim-btn{min-height:44px}

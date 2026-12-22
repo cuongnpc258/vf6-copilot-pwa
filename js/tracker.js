@@ -611,7 +611,7 @@
       if (window.VF6.bus) window.VF6.bus.emit('settings', {});
 
       if (window.VF6.toast) window.VF6.toast('Đã ghim vị trí đỗ xe VF6!');
-      if (window.VF6.speak) window.VF6.speak('Đã lưu tọa độ đỗ xe của bạn.');
+      if (window.VF6.speak) window.VF6.speak('Đã lưu tọa độ đỗ xe của bạn.', { priority: 2, mood: 'grateful' });
     } catch (err) {
       console.error('[VF6 Parking] Không lấy được GPS:', err);
       if (window.VF6.toast) {

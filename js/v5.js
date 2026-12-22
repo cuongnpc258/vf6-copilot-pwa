@@ -10,7 +10,7 @@
   var SYNC_KEYS = [
     'vf6_settings', 'vf6_theme', 'vf6_profile', 'vf6_v4_ui', 'vf6_v4_settings',
     'vf6_led', 'vf6_led_history', 'vf6_v5_prefs', 'vf6_v6_attn', 'vf6_v6_clock',
-    'vf6_parking', 'vf6_gas_url', 'vf6_xp'
+    'vf6_parking', 'vf6_profiles', 'vf6_v6_eco', 'vf6_gas_url', 'vf6_xp'
   ];
 
   function normalizeTalkMode(m) { return TALK_MODES.indexOf(m) >= 0 ? m : 'default'; }
@@ -423,7 +423,7 @@
         try { out[key] = JSON.parse(raw); } catch (_) { out[key] = raw; }
       } catch (_) {}
     });
-    out._v5 = { version: '6.0.0', savedAt: new Date().toISOString() };
+    out._v5 = { version: '6.1.0', savedAt: new Date().toISOString() };
     return out;
   }
 
@@ -498,7 +498,7 @@
   }
 
   VF6.v5 = {
-    version: '6.0.0',
+    version: '6.1.0',
     refreshNav: refreshNav,
     sha256Hex: sha256Hex,
     syncSettings: syncSettings,
