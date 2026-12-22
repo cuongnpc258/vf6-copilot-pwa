@@ -817,7 +817,8 @@
     goScreen: goScreen,
     attention: null,
     mochi: null,
-    chill: null
+    chill: null,
+    stopSpeaking: function () { clearSpeakQueue(); stopSpeakingNow(); }
   };
   window.VF6 = VF6;
 
@@ -1176,35 +1177,54 @@
     });
   }
 
+  let gpsDeniedToastAt = 0;
   function handleRealGpsError(err) {
     if (err && err.code === 1) {
       setPermStatus('gps', false);
-      setGpsChip('off', 'GPS tắt');
-      toast('Bạn đã từ chối quyền định vị GPS');
+      setGpsChip('off', 'Bật GPS');
+      if (Date.now() - gpsDeniedToastAt > 12000) {
+        gpsDeniedToastAt = Date.now();
+        toast('GPS chưa được cấp quyền. Chạm “Bật GPS”, hoặc vào Cài đặt iPhone → Safari → Vị trí → Cho phép.');
+      }
+    } else if (err && err.code === 3) {
+      setGpsChip('wait', 'Đang dò GPS…');
     } else {
-      setGpsChip('wait', 'Đang dò GPS');
+      setGpsChip('off', 'Bật GPS');
     }
   }
 
   function startRealGps() {
+    if (window.location.protocol !== 'https:' && window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1') {
+      setPermStatus('gps', false);
+      setGpsChip('off', 'GPS cần HTTPS');
+      toast('GPS chỉ hoạt động khi mở app qua HTTPS (GitHub Pages) hoặc bản đã cài.');
+      return false;
+    }
     if (!navigator.geolocation || typeof navigator.geolocation.watchPosition !== 'function') {
       setPermStatus('gps', false);
-      setGpsChip('off', 'GPS tắt');
-      return;
+      setGpsChip('off', 'GPS không hỗ trợ');
+      return false;
     }
-    setGpsChip('wait', 'Đang dò GPS');
+    setGpsChip('wait', 'Xin quyền GPS…');
     try {
+      // getCurrentPosition triggers the iOS permission prompt immediately in the tap gesture.
+      navigator.geolocation.getCurrentPosition(handleRealGpsPosition, handleRealGpsError, {
+        enableHighAccuracy: true, maximumAge: 0, timeout: 15000
+      });
       if (gpsWatchId !== null) navigator.geolocation.clearWatch(gpsWatchId);
       gpsWatchId = navigator.geolocation.watchPosition(
         handleRealGpsPosition,
         handleRealGpsError,
-        { enableHighAccuracy: true, maximumAge: 1000, timeout: 15000 }
+        { enableHighAccuracy: true, maximumAge: 1000, timeout: 20000 }
       );
+      return true;
     } catch (_) {
       setPermStatus('gps', false);
-      setGpsChip('off', 'GPS tắt');
+      setGpsChip('off', 'Bật GPS');
+      return false;
     }
   }
+  VF6.requestGps = startRealGps;
 
   function startDemoGpsLoop() {
     if (demoGpsTimer) return;
@@ -1275,7 +1295,15 @@
     if (isStarting || state.started) return;
     isStarting = true;
 
-    // a) Xin quyền cảm biến chuyển động (phải await ngay trong user gesture trên iOS)
+    // iOS: xin GPS + camera + mở khóa âm thanh NGAY trong cú chạm, trước mọi await.
+    // Nếu await quyền chuyển động trước, Safari có thể nuốt mất prompt GPS/camera.
+    startRealGps();
+    startAttentionAsync();
+    const ttsOkEarly = unlockTTS();
+    setPermStatus('voice', ttsOkEarly);
+    ensureAudio();
+
+    // a) Xin quyền cảm biến chuyển động
     try {
       if (typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
         const perm = await DeviceMotionEvent.requestPermission();
@@ -1295,19 +1323,7 @@
       setPermStatus('motion', false);
     }
 
-    // b) Mở khoá TTS
-    const ttsOk = unlockTTS();
-    setPermStatus('voice', ttsOk);
-
-    // c) Tạo & resume AudioContext
-    ensureAudio();
-
-    // d) Gọi attention.start() KHÔNG await để xin quyền camera trong ngữ cảnh gesture
-    startAttentionAsync();
-
-    // e) Định vị GPS
-    startRealGps();
-
+    // GPS/camera/TTS đã được xin đồng bộ ở đầu hàm để giữ user-gesture trên iOS.
     // f) Giữ sáng màn hình WakeLock
     requestWakeLock();
 
@@ -1777,7 +1793,7 @@
     const t = $('daily-horoscope-title');
     const body = $('daily-horoscope-text');
     const lucky = $('daily-lucky-number');
-    if (t) t.textContent = firstName ? ('Lời chúc cho ' + firstName + ' hôm nay') : (item.title || 'Thông điệp hôm nay');
+    if (t) t.textContent = firstName ? ('Lời chúc cho ' + firstName + ' hôm nay') : 'Thông điệp hôm nay';
     if (body) {
       body.textContent = (z ? ('Tuổi ' + z.canChi + ', mệnh ' + z.element + ', cung ' + z.sign + '. ') : '') + (item.advice || '');
     }
@@ -2003,6 +2019,11 @@
 
     const btnStart = $('btn-start');
     const btnDemo = $('btn-demo');
+    const gpsChip = $('st-gps');
+    if (gpsChip) gpsChip.addEventListener('click', function () {
+      sfx('tick');
+      startRealGps();
+    });
     if (btnStart) btnStart.addEventListener('click', handleStartClick);
     if (btnDemo) btnDemo.addEventListener('click', handleDemoClick);
 

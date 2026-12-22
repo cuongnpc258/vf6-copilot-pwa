@@ -41,3 +41,11 @@ Web App PWA thuần **HTML5 + CSS3 + Vanilla JavaScript**, thiết kế riêng c
 - Chill Studio có 16 chủ đề theo nhóm Thư giãn / Tập trung lái / Ru ngủ nhẹ / Theo nhạc.
 - Màn Hành trình được làm lại theo dạng thẻ hiện đại; màn Daily có hồ sơ họ tên + ngày sinh để cá nhân hóa tử vi, nội dung LED tự lưu và có lịch sử chọn nhanh.
 - Mắt thần v3 bổ sung PERCLOS, tốc độ chớp mắt, phát hiện microsleep, gật đầu, cúi nhìn điện thoại, hướng nhìn và chất lượng khuôn mặt. Toàn bộ xử lý camera vẫn diễn ra trên thiết bị.
+
+## Bản sửa v3.1 (theo ảnh iPhone thật)
+
+- Sửa chồng lấn ở màn Hành trình/Daily và cắt nội dung màn Mochi khi mở bằng Safari.
+- GPS được xin quyền ngay trong cú chạm Bắt đầu; chạm chip GPS để xin lại quyền.
+- Mochi có nơ, hào quang sao, đổi màu theo theme, hành động lém lỉnh ngẫu nhiên và câu thoại theo ngữ cảnh tốc độ/GPS/độ tập trung.
+- Cảnh báo Mắt thần mức cao hiển thị nền đỏ-cam rõ ràng, có nút **Tôi đã tỉnh** và **Tắt chuông 60 giây** (Mắt thần vẫn tiếp tục canh).
+- Thêm 7 theme giao diện/màu Mochi trong Cài đặt, tự lưu lựa chọn.

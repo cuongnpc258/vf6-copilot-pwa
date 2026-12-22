@@ -1689,3 +1689,74 @@ body{background:radial-gradient(120% 70% at 50% -10%,rgba(94,234,212,.13),transp
   #chill-grid{grid-template-columns:repeat(4,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+
+/* ============================================================
+   VF6 Copilot v3.1 — Safari portrait overlap fix, themes, alert
+   ============================================================ */
+body[data-theme="sakura"]{--mint:#F9A8D4;--sky:#FBCFE8;--lavender:#F0ABFC;--peach:#FDA4AF}
+body[data-theme="galaxy"]{--mint:#C4B5FD;--sky:#818CF8;--lavender:#E879F9;--peach:#F9A8D4}
+body[data-theme="sunset"]{--mint:#FDBA74;--sky:#FB7185;--lavender:#FCA5A5;--peach:#FDE68A}
+body[data-theme="ocean"]{--mint:#38BDF8;--sky:#22D3EE;--lavender:#93C5FD;--peach:#A5F3FC}
+body[data-theme="matcha"]{--mint:#A3E635;--sky:#86EFAC;--lavender:#D9F99D;--peach:#FDE68A}
+body[data-theme="luxury"]{--mint:#FACC15;--sky:#F59E0B;--lavender:#FDE68A;--peach:#FBBF24;--card:#100E08}
+.theme-swatches{display:flex;gap:8px;margin-top:11px}
+.theme-swatches span{width:30px;height:30px;border-radius:50%;border:2px solid rgba(255,255,255,.22)}
+.theme-swatches span[data-swatch="mint"]{background:linear-gradient(135deg,#5EEAD4,#0F766E)}
+.theme-swatches span[data-swatch="sakura"]{background:linear-gradient(135deg,#FBCFE8,#EC4899)}
+.theme-swatches span[data-swatch="galaxy"]{background:linear-gradient(135deg,#C4B5FD,#7C3AED)}
+.theme-swatches span[data-swatch="sunset"]{background:linear-gradient(135deg,#FDE68A,#F97316)}
+.theme-swatches span[data-swatch="ocean"]{background:linear-gradient(135deg,#7DD3FC,#0369A1)}
+.theme-swatches span[data-swatch="matcha"]{background:linear-gradient(135deg,#D9F99D,#65A30D)}
+.theme-swatches span[data-swatch="luxury"]{background:linear-gradient(135deg,#FEF08A,#92400E)}
+button#st-gps{min-height:30px;font-family:inherit;cursor:pointer}
+button#st-gps.off{color:#FDBA74;border-color:rgba(253,186,116,.5);background:rgba(253,186,116,.13);opacity:1}
+/* Cards inside scrolling columns must never shrink into each other */
+.trip-left>*,.trip-right>*,.daily-left>*,.daily-right>*,.mochi-controls>*,.chill-controls>*{flex:0 0 auto}
+.trip-left,.trip-right,.daily-left,.daily-right{overflow-y:auto!important;overscroll-behavior:contain}
+#scr-3,#scr-4{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+.card-head{align-items:flex-start}
+.card-head h2{flex:1;min-width:0}
+.card-actions{flex:0 0 auto}
+.card-actions button{min-height:42px;min-width:76px;padding:8px 11px;border-radius:999px;white-space:nowrap;font-size:13px}
+.card-actions button .lbl{white-space:nowrap}
+#week-calendar{flex:0 0 auto}
+.profile-card,.horoscope-card,.led-card{overflow:visible}
+.trip-history-item .badge{white-space:nowrap}
+/* Alert: never a black void; always readable with explicit actions */
+#mochi-alert{color:#fff}
+#mochi-alert.show.lv2{flex-direction:column;text-align:center;padding:18px}
+#mochi-alert.show.lv3{background:radial-gradient(circle at 50% 34%,rgba(251,191,36,.92),rgba(220,38,38,.96) 48%,rgba(69,10,10,.99) 100%)!important;color:#fff}
+#mochi-alert-canvas{width:132px;height:132px;flex:0 0 auto;filter:drop-shadow(0 16px 34px rgba(0,0,0,.42))}
+#mochi-alert.show.lv3 #mochi-alert-canvas{width:min(46vw,190px);height:min(46vw,190px)}
+#mochi-alert-text{font-size:clamp(22px,6vw,34px);line-height:1.18;font-weight:950;text-shadow:0 3px 18px rgba(0,0,0,.45)}
+#mochi-alert-sub{display:none;max-width:330px;font-size:15px;line-height:1.45;font-weight:700}
+#mochi-alert.show.lv3 #mochi-alert-sub{display:block}
+.alert-actions{display:none;gap:10px;flex-wrap:wrap;justify-content:center;margin-top:6px}
+#mochi-alert.show .alert-actions{display:flex}
+.alert-actions button{min-height:56px;padding:12px 18px;border-radius:999px;font-size:16px;font-weight:900;border:2px solid rgba(255,255,255,.72);background:#fff;color:#7F1D1D;box-shadow:0 14px 34px rgba(0,0,0,.36)}
+.alert-actions #btn-alert-snooze{background:rgba(0,0,0,.42);color:#fff}
+#dim-overlay.open{display:grid;place-items:end center;padding-bottom:calc(34px + env(safe-area-inset-bottom))}
+#btn-dim-close{min-height:48px;border-radius:999px;background:rgba(255,255,255,.10);border-color:rgba(255,255,255,.24);color:rgba(255,255,255,.78)}
+@media (orientation:portrait){
+  /* Safari browser chrome leaves less height than installed PWA: compact screen 1 */
+  #scr-0{grid-template-rows:minmax(205px,35%) minmax(0,65%)}
+  .mochi-controls{gap:8px;overflow-y:auto;overflow-x:hidden;padding-bottom:2px;scrollbar-width:none}
+  .mochi-controls::-webkit-scrollbar{display:none}
+  .action-btn{min-height:50px;padding:6px 4px;font-size:12px}
+  #attn-panel{padding:10px}
+  .attn-stats span{padding:6px 4px}
+  .drive-insight{min-height:0;padding:10px}
+  #insight-tip{font-size:12.5px;line-height:1.4}
+  #scr-3{grid-template-rows:minmax(0,52%) minmax(0,48%)}
+  #scr-4{grid-template-rows:minmax(0,54%) minmax(0,46%)}
+  .trip-card,.parking-card,.history-card{padding:12px}
+  .metric-val{font-size:18px}
+  #parking-timer{font-size:21px}
+}
+@media (orientation:portrait) and (max-height:760px){
+  #scr-0{grid-template-rows:minmax(185px,32%) minmax(0,68%)}
+  #insight-tip{display:none}
+  .drive-insight{padding:9px}
+  .insight-item{padding:8px}
+  .insight-item strong{font-size:15px}
+}

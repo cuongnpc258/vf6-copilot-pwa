@@ -1,4 +1,4 @@
-/* VF6 Copilot v3 — install prompt, Chill filters, live insight strip */
+/* VF6 Copilot v3.1 — install prompt, themes, Chill filters, live insight strip */
 (function () {
   'use strict';
   var deferredInstallPrompt = null;
@@ -117,7 +117,25 @@
     }
   }
 
+  function initTheme() {
+    var select = document.getElementById('set-theme');
+    var saved = 'mint';
+    try { saved = localStorage.getItem('vf6_theme') || 'mint'; } catch (_) {}
+    var valid = ['mint','sakura','galaxy','sunset','ocean','matcha','luxury'];
+    if (valid.indexOf(saved) === -1) saved = 'mint';
+    document.body.setAttribute('data-theme', saved);
+    if (select) {
+      select.value = saved;
+      select.addEventListener('change', function () {
+        document.body.setAttribute('data-theme', select.value);
+        try { localStorage.setItem('vf6_theme', select.value); } catch (_) {}
+        toast('Đã đổi theme giao diện và màu Mochi');
+      });
+    }
+  }
+
   function init() {
+    initTheme();
     initInstall();
     initChillFilters();
     initInsight();

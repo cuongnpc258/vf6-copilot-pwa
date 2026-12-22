@@ -40,7 +40,7 @@
   <header id="status-bar" class="oled-shift">
     <div class="st-group st-left">
       <span id="st-clock">00:00</span>
-      <span id="st-gps" class="wait">Đang dò GPS</span>
+      <button id="st-gps" type="button" class="wait" aria-label="Bật hoặc kiểm tra GPS">Chạm bật GPS</button>
       <span id="st-speed">0 km/h</span>
     </div>
     <div class="st-group st-center">
@@ -322,7 +322,7 @@
     <button id="btn-sos-close" type="button" class="icon-btn" aria-label="Tắt SOS"><span class="ic" data-icon="x"></span></button>
   </div>
 
-  <div id="dim-overlay" aria-label="Chế độ màn hình tối OLED"></div>
+  <div id="dim-overlay" aria-label="Chế độ màn hình tối OLED"><button id="btn-dim-close" type="button">Chạm để sáng lại</button></div>
 
   <aside id="settings-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt">
     <div class="sheet-header">
@@ -376,6 +376,19 @@
         <button id="btn-install-app-settings" type="button" class="btn-install wide"><span class="install-ic" aria-hidden="true">⬇</span><span>Cài app / xem hướng dẫn</span></button>
       </div>
       <div class="setting-group">
+        <label for="set-theme">Theme giao diện &amp; màu Mochi</label>
+        <select id="set-theme">
+          <option value="mint" selected>Mint Ngọc — tỉnh táo</option>
+          <option value="sakura">Sakura Hồng — dễ thương</option>
+          <option value="galaxy">Galaxy Tím — sang, huyền ảo</option>
+          <option value="sunset">Sunset Cam — ấm, nổi bật</option>
+          <option value="ocean">Ocean Xanh — mát mắt</option>
+          <option value="matcha">Matcha — dịu, thư giãn</option>
+          <option value="luxury">Luxury Đen Vàng — sang trọng</option>
+        </select>
+        <div class="theme-swatches" aria-hidden="true"><span data-swatch="mint"></span><span data-swatch="sakura"></span><span data-swatch="galaxy"></span><span data-swatch="sunset"></span><span data-swatch="ocean"></span><span data-swatch="matcha"></span><span data-swatch="luxury"></span></div>
+      </div>
+      <div class="setting-group">
         <label for="set-voice-style">Giọng Mochi</label>
         <select id="set-voice-style">
           <option value="cute" selected>Nữ dễ thương (ưu tiên giọng Linh)</option>
@@ -406,6 +419,11 @@
   <div id="mochi-alert" role="alert" aria-live="assertive">
     <canvas id="mochi-alert-canvas" width="96" height="96" aria-hidden="true"></canvas>
     <div id="mochi-alert-text"></div>
+    <p id="mochi-alert-sub">Mắt thần đang cảnh báo. Nhìn thẳng phía trước và chạm nút bên dưới khi đã tỉnh táo.</p>
+    <div class="alert-actions">
+      <button id="btn-alert-awake" type="button">Tôi đã tỉnh</button>
+      <button id="btn-alert-snooze" type="button">Tắt chuông 60 giây</button>
+    </div>
   </div>
 
   <div id="toast-wrap" aria-live="polite"></div>

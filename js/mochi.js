@@ -282,6 +282,7 @@
   let nudgeTimer = null;
   let alarmTimer = null;
   let alarmCount = 0;
+  let alertSnoozeUntil = 0;
   let lastLv3EpisodeTs = 0;
   let drowsyLv3Timestamps = [];
 
@@ -546,6 +547,20 @@
     ctx.closePath();
   }
 
+  const THEME_PALETTES = {
+    mint:   { hi:'#5EEAD4', mid:'#2DD4BF', lo:'#14B8A6', dark:'#0F766E', orb:'#FDBA74', orbLo:'#F97316', accent:'#F9A8D4' },
+    sakura: { hi:'#FBCFE8', mid:'#F9A8D4', lo:'#EC4899', dark:'#9D174D', orb:'#FDE68A', orbLo:'#F59E0B', accent:'#FFFFFF' },
+    galaxy: { hi:'#DDD6FE', mid:'#A78BFA', lo:'#7C3AED', dark:'#4C1D95', orb:'#F0ABFC', orbLo:'#C026D3', accent:'#FDE68A' },
+    sunset: { hi:'#FDE68A', mid:'#FDBA74', lo:'#F97316', dark:'#9A3412', orb:'#FCA5A5', orbLo:'#DC2626', accent:'#FFF7ED' },
+    ocean:  { hi:'#BAE6FD', mid:'#38BDF8', lo:'#0284C7', dark:'#075985', orb:'#A5F3FC', orbLo:'#06B6D4', accent:'#FDE68A' },
+    matcha: { hi:'#ECFCCB', mid:'#A3E635', lo:'#65A30D', dark:'#3F6212', orb:'#FDE68A', orbLo:'#D97706', accent:'#FBCFE8' },
+    luxury: { hi:'#FEF08A', mid:'#FACC15', lo:'#D97706', dark:'#92400E', orb:'#FFFFFF', orbLo:'#F59E0B', accent:'#111827' }
+  };
+  function themePalette() {
+    const name = document.body ? document.body.getAttribute('data-theme') : 'mint';
+    return THEME_PALETTES[name] || THEME_PALETTES.mint;
+  }
+
   function draw(ctx, size, mood, t, look) {
     if (!ctx || !(size > 0)) return;
     const validMood = MOOD_SET.has(mood) ? mood : 'happy';
@@ -597,6 +612,7 @@
     }
 
     /* Coordinate system: virtual 200x200 centered at (0,0) */
+    const pal = themePalette();
     const u = size / 200;
     const minStroke = 1.05 / u;
 
@@ -711,10 +727,10 @@
     ctx.beginPath();
     ctx.moveTo(0, -40);
     ctx.quadraticCurveTo(st.ax * 0.28, -60, tipX, tipY);
-    ctx.strokeStyle = '#0F766E';
+    ctx.strokeStyle = pal.dark;
     ctx.lineWidth = Math.max(8.5, minStroke * 2.2);
     ctx.stroke();
-    ctx.strokeStyle = '#2DD4BF';
+    ctx.strokeStyle = pal.mid;
     ctx.lineWidth = Math.max(5.0, minStroke * 1.4);
     ctx.stroke();
 
@@ -730,8 +746,8 @@
 
     const orbGrad = ctx.createRadialGradient(tipX - 3, tipY - 3, 1.5, tipX, tipY, 10.5);
     orbGrad.addColorStop(0, '#FFF7ED');
-    orbGrad.addColorStop(0.55, '#FDBA74');
-    orbGrad.addColorStop(1, '#F97316');
+    orbGrad.addColorStop(0.55, pal.orb);
+    orbGrad.addColorStop(1, pal.orbLo);
     ctx.fillStyle = orbGrad;
     ctx.beginPath();
     ctx.arc(tipX, tipY, 10, 0, Math.PI * 2);
@@ -745,9 +761,9 @@
     /* 4b. Mochi Body Base Gradient */
     traceBody(ctx, p.puffCheek);
     const bodyGrad = ctx.createLinearGradient(-44, -46, 56, 62);
-    bodyGrad.addColorStop(0, '#5EEAD4');
-    bodyGrad.addColorStop(0.52, '#2DD4BF');
-    bodyGrad.addColorStop(1, '#14B8A6');
+    bodyGrad.addColorStop(0, pal.hi);
+    bodyGrad.addColorStop(0.52, pal.mid);
+    bodyGrad.addColorStop(1, pal.lo);
     ctx.fillStyle = bodyGrad;
     ctx.fill();
 
@@ -822,6 +838,29 @@
     ctx.strokeStyle = 'rgba(255, 255, 255, 0.48)';
     ctx.lineWidth = Math.max(3.2, minStroke * 1.15);
     ctx.stroke();
+
+    /* Premium sparkle orbit + cheeky bow (theme-aware) */
+    ctx.save();
+    for (let i = 0; i < 7; i++) {
+      const ang = time * 0.85 + i * (Math.PI * 2 / 7);
+      const sx = Math.cos(ang) * 72;
+      const sy = -8 + Math.sin(ang) * 48;
+      const tw = 0.35 + 0.65 * Math.abs(Math.sin(time * 2.4 + i * 1.7));
+      ctx.globalAlpha = tw * 0.85;
+      ctx.fillStyle = i % 2 ? pal.accent : '#FFFFFF';
+      drawStar(ctx, sx, sy, 3.2 + tw * 2.4, 1.3 + tw, ang);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+    ctx.translate(38, -43);
+    ctx.rotate(0.22 + Math.sin(time * 3.2) * 0.05);
+    ctx.fillStyle = pal.accent;
+    ctx.strokeStyle = 'rgba(255,255,255,0.65)';
+    ctx.lineWidth = Math.max(1.4, minStroke * 0.55);
+    ctx.beginPath(); ctx.ellipse(-11, 0, 12, 7, -0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(11, 0, 12, 7, 0.45, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, 0, 5.2, 0, Math.PI * 2); ctx.fillStyle = pal.orb; ctx.fill(); ctx.stroke();
+    ctx.restore();
 
     /* 4c. Facial Features Group */
     ctx.save();
@@ -1620,6 +1659,39 @@
     autoChatTimer = setTimeout(runAutoChatTurn, waitMs);
   }
 
+  const PLAYFUL_ACTIONS = [
+    { mood:'wink', ms:2400 }, { mood:'tongue', ms:2200 }, { mood:'lookLeft', ms:2000 },
+    { mood:'lookRight', ms:2000 }, { mood:'cool', ms:2800 }, { mood:'love', ms:2600 },
+    { mood:'laugh', ms:2400 }, { mood:'happy', ms:2600 }
+  ];
+  function schedulePlayfulAction() {
+    setTimeout(function () {
+      const st = getState();
+      if (st.started && !speaking && attnLevel === 0 && alertActiveLevel === 0 && !inRiddleCountdown && !exerciseRunning) {
+        const action = PLAYFUL_ACTIONS[Math.floor(Math.random() * PLAYFUL_ACTIONS.length)];
+        setMood(action.mood, action.ms);
+        if (Math.random() < 0.22) {
+          const lines = ['Hí hí, Mochi vừa nháy mắt với bác tài đó!', 'Nhìn Mochi một giây thôi, rồi nhìn đường tiếp nha!', 'Bác tài còn tỉnh không? Mochi kiểm tra bất ngờ nè!', 'Mochi lém lỉnh canh đường, bác tài cứ lái thật êm nhé!'];
+          safeSpeak(lines[Math.floor(Math.random() * lines.length)], { priority: 1, mood: action.mood });
+        }
+      }
+      schedulePlayfulAction();
+    }, 8000 + Math.random() * 9000);
+  }
+  function contextualLine() {
+    const st = getState();
+    const speed = Math.round(Number(st.speedKmh) || 0);
+    const hour = new Date().getHours();
+    const metrics = VF6.attention && VF6.attention.stats ? VF6.attention.stats.metrics : null;
+    if (!st.lat && !st.demo) return { text:'GPS chưa có tín hiệu nè bác tài. Chạm nút Bật GPS ở thanh trên để Mochi đo tốc độ chuẩn hơn nhé!', mood:'suspicious' };
+    if (metrics && metrics.score && metrics.score < 65) return { text:'Điểm tập trung đang hơi thấp đó. Hít sâu, nhìn xa phía trước và thả lỏng vai cùng Mochi nào!', mood:'alert' };
+    if (speed >= 70) return { text:'Xe đang chạy ' + speed + ' km/h, Mochi bám chặt ăng-ten rồi. Giữ khoảng cách thật an toàn nha bác tài!', mood:'cool' };
+    if (speed > 0 && speed < 15) return { text:'Đi chậm chậm cũng là một nghệ thuật đó bác tài. Mochi tranh thủ ngắm đường nè!', mood:'wink' };
+    if (hour >= 22 || hour < 5) return { text:'Đêm khuya rồi, Mochi bật chế độ mắt cú mèo canh đường cùng bác tài đây!', mood:'cool' };
+    if ((Number(st.movingSec) || 0) > 2700) return { text:'Mình đã chạy khá lâu rồi. Khi tiện dừng, bác tài duỗi cổ và uống nước nhé!', mood:'love' };
+    return null;
+  }
+
   function runAutoChatTurn() {
     autoChatTimer = null;
     const st = getState();
@@ -1630,6 +1702,12 @@
       return;
     }
 
+    const context = contextualLine();
+    if (context && Math.random() < 0.42) {
+      setMood(context.mood, 5200);
+      safeSpeak(context.text, { priority: 1, mood: context.mood }).then(function () { scheduleNextChat(); }, function () { scheduleNextChat(); });
+      return;
+    }
     const r = Math.random();
     let p = Promise.resolve();
     if (r < 0.30) {
@@ -1754,6 +1832,17 @@
     alertActiveLevel = 0;
   }
 
+  function dismissAlert(snoozeMs) {
+    if (snoozeMs > 0) alertSnoozeUntil = Date.now() + snoozeMs;
+    clearAlertUI();
+    attnLevel = 0;
+    prevAttnLevel = 0;
+    if (VF6 && typeof VF6.stopSpeaking === 'function') VF6.stopSpeaking();
+    setMood('wink', 2200);
+    playSfx('pop');
+    showToast(snoozeMs > 0 ? 'Đã tắt chuông 60 giây — Mắt thần vẫn đang canh' : 'Tốt lắm, Mochi thấy bác tài tỉnh rồi!');
+  }
+
   function triggerMiniNudge() {
     if (!dom.stMochi) return;
     dom.stMochi.classList.remove('nudge');
@@ -1833,6 +1922,7 @@
     }
 
     if (level === 2) {
+      if (Date.now() < alertSnoozeUntil) { setEdgeGlow(2); attnLevel = 2; prevAttnLevel = 2; return; }
       abortRiddle();
       exerciseToken += 1;
       exerciseRunning = false;
@@ -1897,6 +1987,7 @@
     }
 
     if (level >= 3) {
+      if (Date.now() < alertSnoozeUntil) { setEdgeGlow(3); attnLevel = 3; prevAttnLevel = 3; return; }
       abortRiddle();
       exerciseToken += 1;
       exerciseRunning = false;
@@ -2198,6 +2289,8 @@
     dom.alertBox = document.getElementById('mochi-alert');
     dom.alertCanvas = document.getElementById('mochi-alert-canvas');
     dom.alertText = document.getElementById('mochi-alert-text');
+    dom.alertAwake = document.getElementById('btn-alert-awake');
+    dom.alertSnooze = document.getElementById('btn-alert-snooze');
     dom.bubble = document.getElementById('mochi-bubble');
     dom.moodChip = document.getElementById('mochi-mood-chip');
     dom.edgeGlow = document.getElementById('edge-glow');
@@ -2259,6 +2352,10 @@
     /* Petting & long-press interactions */
     bindTouchPet(dom.mochiCanvas, true);
     bindTouchPet(dom.stMochi, false);
+    schedulePlayfulAction();
+
+    if (dom.alertAwake) dom.alertAwake.addEventListener('click', function (ev) { ev.stopPropagation(); dismissAlert(0); });
+    if (dom.alertSnooze) dom.alertSnooze.addEventListener('click', function (ev) { ev.stopPropagation(); dismissAlert(60000); });
 
     /* Early dismiss lv3 alert on tap */
     if (dom.alertBox) {
