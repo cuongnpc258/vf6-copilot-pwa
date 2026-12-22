@@ -1,245 +1,390 @@
 {
-  "version": "1.0.0",
+  "version": "2.0.0",
   "date": "2026-12-22",
   "lines": {
     "start": [
-      "Hệ thống điện VF6 đã sẵn sàng! Chúc bác tài thượng lộ bình an, pin đầy căng và đường thông hè thoáng nhé!",
-      "Mochi xin chào bác tài! Hôm nay mình đi đâu thế ạ? Thắt dây an toàn rồi mình xuất phát thôi!",
-      "Động cơ điện êm ru như lời ru của mẹ. Sẵn sàng lăn bánh, vạn dặm bình an nha bác tài!",
-      "Pin đã nạp, cảm biến đã lên nòng, trợ lý Mochi đã vào vị trí. Lên đường thôi bác ơi!",
-      "Chào buổi lái xe tuyệt vời! Nhớ giữ tay lái vững và tâm hồn thư thái trên chiếc VF6 xịn sò nhé!"
+      "Mochi sẵn sàng rồi bác tài ơi! Chúc bác tài thượng lộ bình an!",
+      "Động cơ điện VF6 êm ru, Mochi ngồi gọn trên taplo rồi nè!",
+      "Xuất phát thôi bác tài! Hôm nay đường thông hè thoáng nha!",
+      "Pin đầy, tinh thần phơi phới! Mochi đồng hành cùng bác tài nhé!",
+      "Thắt dây an toàn chưa bác tài? Mochi sẵn sàng kể chuyện vui rồi!",
+      "Chào bác tài! Lái xe thư thả, có Mochi canh đường phụ nè!"
     ],
     "brake": [
-      "Ối giời ơi! Phanh gấp quá làm Mochi suýt bay khỏi táp-lô luôn rồi bác tài ơi!",
-      "Cứu bé! Lực G vừa giật ngược làm rụng hết cả mấy cọng ăng-ten của Mochi rồi!",
-      "Úi chà, pha xử lý thót tim! Giữ khoảng cách an toàn thêm chút nữa cho mượt mà bác nhé!",
-      "Phanh kiểu này là hành khách phía sau gật đầu lia lịa luôn đó bác tài!",
-      "Hú hồn chim én! May mà phanh VF6 ăn chứ không là Mochi đập mặt vào kính lái rồi!",
-      "Êm lại nào bác ơi, phanh nhẹ nhàng như nâng trứng hứng hoa cho pin nó tái sinh đẹp nhé!",
-      "Khoan đã! Cái gì vừa cắt ngang vậy? Thở sâu một cái rồi đi tiếp từ từ nha bác!",
-      "Rít một cái dựng tóc gáy! Điểm mượt mà vừa bị trừ nhẹ một xíu rồi đó nha!"
+      "Ối giời ơi! Mochi suýt bay khỏi taplo rồi bác tài ơi!",
+      "Phanh gấp thế bác tài, Mochi dính sát kính lái luôn nè!",
+      "Hú hồn chim én! May mà phanh VF6 ăn quá trời!",
+      "Ái chà! Ly nước trên màn hình hai chắc sóng thần rồi bác tài!",
+      "Bác tài phanh gắt quá, Mochi phải bám chặt dây an toàn nè!",
+      "Phản xạ nhanh lắm bác tài, nhưng giữ khoảng cách thêm chút nha!",
+      "Úi chà chà! Tim Mochi vừa nhảy ra ngoài một nhịp luôn!",
+      "Phanh êm chút bác tài ơi, Mochi hơi chóng mặt xíu rồi!"
     ],
     "turn": [
-      "Á à, ôm cua gắt thế này là định thi Drift giải quốc tế hả bác tài?",
-      "Nghiêng trái nghiêng phải như đi tàu lượn siêu tốc luôn! Giảm tốc trước khi vào cua nha bác!",
-      "Ối ối, lực ly tâm kéo Mochi dạt hết sang một bên rồi nè!",
-      "Vào cua mượt thôi bác ơi, cua gắt quá coi chừng rơi mất cốc trà sữa trên xe!",
-      "Chóng mặt quá đi mất! Xoay vòng vòng như chong chóng tre thế này Mochi chịu không nổi!",
-      "Góc cua này hơi gắt đó nha, giảm nhẹ chân ga để thân xe VF6 bám đường êm nhất nhé!",
-      "Woa, ôm cua như đường đua F1 nhưng đây là đường phố Việt Nam bác tài ơi!",
-      "Từ từ thôi nào, đánh lái dứt khoát nhưng đừng gắt quá kẻo lốp xe khóc thét đó!"
+      "Woa, ôm cua mượt như phim luôn bác tài ơi!",
+      "Nghiêng người theo cua nè, Mochi như đang chơi tàu lượn!",
+      "Cua gắt quá bác tài, Mochi trượt sang một bên luôn rồi!",
+      "Tay lái lụa quá nha bác tài, nhưng ôm cua vừa tốc thôi nhé!",
+      "Ối nghiêng quá! Mochi bám taplo muốn mỏi tay luôn nè!",
+      "Vào cua êm ru, chuẩn dáng tay lái VF6 rồi bác tài!",
+      "Hơi gắt xíu nha bác tài, cua sau mình nhẹ ga hơn nhé!",
+      "Mochi nghiêng theo xe nè, vui ghê nhưng vẫn giữ an toàn nha!"
     ],
     "overspeed": [
-      "Cảnh báo tốc độ! Chân ga hơi nặng rồi bác ơi, giảm tốc kẻo mấy anh áo vàng vẫy chào đó!",
-      "Vượt quá 80 cây chuối rồi! VF6 bốc thật nhưng an toàn vẫn là trên hết bác tài nhé!",
-      "Chậm lại một nhịp nào! Nhanh một giây chậm cả đời, giảm ga xuống chút cho Mochi yên tâm!",
-      "Ối, kim tốc độ nhảy cao quá! Coi chừng camera phạt nguội đang mỉm cười phía trước kìa bác!",
-      "Đang bay hơi thấp rồi bác tài ơi! Hạ cánh xuống dưới ngưỡng an toàn ngay thôi!",
-      "Xe điện tăng tốc êm quá nên không cảm giác đúng không? Giảm chân ga lại một chút nha!",
-      "Tốc độ đang vượt ngưỡng cho phép! Giữ bình tĩnh và rà nhẹ phanh tái sinh đi bác!",
-      "Đừng vội vàng thế bác ơi, về đích an toàn mới là người chiến thắng!"
+      "Bác tài ơi, vượt giới hạn tốc độ rồi! Nhẹ chân ga nào!",
+      "Chậm lại chút bác tài ơi, Mochi sợ camera phạt nguội lắm!",
+      "VF6 bốc quá nhưng mình đi đúng tốc độ quy định nha bác tài!",
+      "Nhanh quá rồi bác tài! Mochi nhắc nhẹ: giảm ga xíu cho an toàn!",
+      "Cẩn thận tốc độ bác tài ơi, về sớm vài phút không bằng về an toàn!",
+      "Mochi thấy kim tốc độ đỏ rồi nè, bác tài giảm nhẹ ga nhé!",
+      "Xe điện chạy êm nên dễ quá tốc lắm, bác tài liếc đồng hồ nha!",
+      "Giảm tốc xíu bác tài ơi, tiền phạt nguội để mua trà sữa sướng hơn!"
     ],
     "redlight": [
-      "Đèn đỏ hơi lâu nhỉ? Tranh thủ hít thở sâu, thả lỏng vai gáy một chút nha bác tài!",
-      "Đứng im chờ đèn cũng là lúc tái tạo năng lượng. Không vội vàng, không bấm còi inh ỏi nhé!",
-      "Lại gặp anh bạn đèn đỏ rồi. Mochi tranh thủ duỗi mắt một tí, khi nào xanh bác nhắc em nha!",
-      "Kiên nhẫn là đức tính vàng của bác tài văn minh. Còn vài giây nữa thôi là đi tiếp rồi!",
-      "Dừng đèn đỏ chuẩn chỉ không đè vạch, Mochi chấm cho bác tài 10 điểm thanh lịch!",
-      "Ngồi chờ đèn đỏ chút xíu thôi, mở một bản nhạc chill chill nghe cho đỡ sốt ruột bác ơi!"
+      "Đèn đỏ lâu ghê bác tài, tranh thủ xoay cổ cho đỡ mỏi nha!",
+      "Dừng đèn đỏ tí nè, Mochi đứng gác cho bác tài thở sâu một cái!",
+      "Đèn đỏ còn dài, bác tài nhấp ngụm nước cho tỉnh táo nhé!",
+      "Chờ đèn xanh xíu thôi bác tài, vội một giây không hơn được đâu!",
+      "Mochi cũng đang chờ đèn xanh cùng bác tài nè, chill đi nào!",
+      "Đèn đỏ rồi, thả lỏng vai ra một chút cho đỡ căng nha bác tài!",
+      "Chờ đèn đỏ mà nghe Mochi kể chuyện cười là hết chán liền!",
+      "Sắp xanh rồi bác tài ơi, chuẩn bị tinh thần lăn bánh mượt nha!"
     ],
     "idle": [
-      "Hôm nay bác tài lái xe mượt mà ghê, Mochi ngồi trên này thấy êm ái như ngồi sofa!",
-      "Đừng quên uống một ngụm nước nhỏ khi dừng xe cho tỉnh táo và khỏe khoắn nhé bác!",
-      "Chiếc VF6 này chạy phố đúng là chân ái, vừa êm vừa tiết kiệm, lại có Mochi bầu bạn!",
-      "Bác tài đang tập trung lái xe trông ngầu thật sự luôn đó!",
-      "Thời tiết hôm nay lái xe khá dễ chịu, giữ đều ga thế này pin đi được xa lắm luôn!",
-      "Nếu mỏi cổ hay mỏi lưng, tới trạm dừng nhớ bước xuống vươn vai vài cái nha bác!"
+      "Đường hôm nay dễ chịu ghê bác tài nhỉ, Mochi thấy vui quá!",
+      "Bác tài ngồi đúng tư thế chưa, nhớ thả lỏng vai cho đỡ mỏi nha!",
+      "Xe điện VF6 chạy êm quá, Mochi nghe rõ cả tiếng gió ngoài kia!",
+      "Bác tài đang nghe nhạc gì thế? Qua màn Chill bật sóng nhạc đi!",
+      "Mochi ngồi đây trông đường phụ bác tài, có gì vui kể Mochi nghe!",
+      "Hôm nay bác tài lái êm ghê, Mochi chấm mười điểm thanh lịch!",
+      "Bác tài nhớ giữ khoảng cách an toàn với xe phía trước nhé!",
+      "Chạm nhẹ vào mặt Mochi là Mochi cười tít mắt cho bác tài xem!",
+      "Đi đường dài nhớ uống đủ nước nha bác tài, Mochi nhắc hoài luôn!",
+      "Cảm giác lái hôm nay tuyệt quá, bác tài giữ phong độ này nhé!"
     ],
     "pet": [
-      "Hihi, nhột quá đi mất! Cảm ơn bác tài đã nựng đầu Mochi nhé!",
-      "Ủ ôi, được bác tài xoa đầu tự nhiên năng lượng của Mochi tăng lên 200% luôn!",
-      "Meo meo... à nhầm, bíp bíp! Mochi thích được vuốt ve thế này lắm luôn á!",
-      "Đang căng thẳng lái xe mà bác vẫn nhớ tới em, Mochi cảm động rớt nước mắt điện tử!",
-      "Thêm cái nữa đi bác ơi! Nựng Mochi là tăng chỉ số may mắn suốt cả chặng đường đó!",
-      "Hì hì, mặt Mochi tròn xoe như bánh bao nên nựng sướng tay lắm đúng không?",
-      "Bíp bíp! Nhận được tình yêu thương từ cơ trưởng! Mochi sẽ canh đường thật kỹ!",
-      "Đáng yêu quá đi! Bác tài vui vẻ thì cả chuyến đi này đều tràn ngập tiếng cười!"
+      "Hí hí, nhột quá bác tài ơi! Nựng nữa đi Mochi thích lắm!",
+      "Aaa dễ thương quá! Cộng cho bác tài thêm hai điểm tình cảm!",
+      "Mochi đang cười tít mắt luôn nè, bác tài tập trung lái tiếp nha!",
+      "Chạm nhẹ cái là Mochi nạp đầy năng lượng liền, cảm ơn bác tài!",
+      "Ôi thích quá! Bác tài cứ lái êm là Mochi vui cả ngày!",
+      "Hihi, Mochi không ngủ gật đâu, đang canh đường nghiêm túc lắm!",
+      "Được bác tài nựng cái thấy mát lòng mát dạ ghê luôn!",
+      "Mochi ngoan mà đúng không bác tài? Nhìn đường phía trước nhé!",
+      "Tít tít, trái tim Mochi đầy pin một trăm phần trăm rồi nè!",
+      "Chạm Mochi lấy hên nha bác tài, cả chuyến đi gặp toàn đèn xanh!"
     ],
     "antisleep": [
-      "Báo động đỏ! Khung giờ buồn ngủ tới rồi! Dậy ngay dậy ngay, chơi một câu đố vui với Mochi nào!",
-      "Ê hèm! Mắt bác tài đang hơi lim dim đúng không? Thử sức với thử thách nhanh của Mochi đi!",
-      "Tỉnh táo lên cơ trưởng ơi! Mochi có câu đố hóc búa cực hay dành cho bác ngay đây!",
-      "Đừng để cơn buồn ngủ đánh lừa! Trả lời nhanh câu này để nhận ngay 20 điểm kinh nghiệm nào!",
-      "Lái xe đường dài rồi, nạp ngay một liều vitamin tỉnh táo bằng thử thách trí tuệ nha bác!",
-      "Alo alo! Trạm kiểm soát sự tỉnh táo gọi bác tài! Sẵn sàng phá đảo câu đố chưa ạ?"
+      "Bác tài ơi, hít một hơi thật sâu rồi thở mạnh ra cùng Mochi nào!",
+      "Tỉnh táo lên bác tài! Nhún vai ba cái cho máu lưu thông liền nè!",
+      "Mochi bật chế độ đánh thức đây! Bác tài hát theo một câu nhạc đi!",
+      "Đừng để cơn buồn ngủ thắng nha bác tài, nhấp một ngụm nước mát nào!",
+      "Bác tài ơi, mở hé kính đón gió hoặc chỉnh điều hòa mát thêm chút nhé!",
+      "Nào nào, cử động nhẹ các ngón tay trên vô lăng cho tỉnh táo nha!",
+      "Khung giờ này dễ buồn ngủ lắm, để Mochi kể chuyện cười giải ngố nhé!",
+      "Bác tài còn tỉnh không? Nói to một câu cho Mochi nghe với nào!",
+      "Thẳng lưng lên bác tài ơi, Mochi đang cổ vũ hết mình đây!",
+      "Nếu mí mắt thấy nặng, bác tài tấp vào trạm nghỉ mười lăm phút nha!",
+      "Tỉnh táo là trên hết bác tài ơi, Mochi làm hoạt náo viên cho nhé!",
+      "Nào bác tài, xoay nhẹ cổ trái phải khi dừng đèn đỏ cho sảng khoái nha!"
+    ],
+    "distracted": [
+      "Ê ê bác tài ơi, đường ở phía trước cơ mà!",
+      "Mochi đẹp mấy cũng đừng ngắm lúc đang chạy nha bác tài!",
+      "Nhìn đường phía trước đi bác tài ơi, Mochi thấy hết đó nha!",
+      "Ối, bác tài đang liếc đi đâu thế? Tập trung phía trước nào!",
+      "Bác tài ơi, mắt thần Mochi bắt gặp bác đang lơ là rồi nè!",
+      "Quay mắt về phía trước nha bác tài, an toàn là số một!",
+      "Đừng để điện thoại hay cảnh đẹp làm xao nhãng nha bác tài!",
+      "Hú hú bác tài ơi, nhìn thẳng đường đi, chuyện khác để sau nhé!",
+      "Mochi đang nheo mắt nghi ngờ đó nha, nhìn đường lại nào bác tài!",
+      "Tập trung phía trước bác tài ơi, đường Việt Nam bất ngờ lắm đó!",
+      "Á à, bác tài lén nhìn đi đâu thế? Mochi nhắc nhẹ thôi nha!",
+      "Nhìn thẳng về phía trước nào bác tài, Mochi canh phụ bên này rồi!"
+    ],
+    "distracted2": [
+      "Lại lơ là nữa rồi bác tài ơi! Mochi giận dỗi bây giờ đó nha!",
+      "Mochi nhắc lần hai rồi đó! Nhìn thẳng đường ngay đi bác tài!",
+      "Bác tài không nghe lời Mochi là Mochi phồng má giận luôn nè!",
+      "Nguy hiểm lắm bác tài ơi, tập trung mắt vào làn đường phía trước đi!",
+      "Thôi mà bác tài, cất mọi xao nhãng sang một bên, nhìn đường nào!",
+      "Mochi nghiêm túc đó nha bác tài, đừng rời mắt khỏi đường lâu quá!",
+      "Lần thứ hai Mochi bắt quả tang rồi đó, nhìn phía trước liền nha!",
+      "Bác tài ơi, một giây lơ là là đi cả chục mét rồi, tập trung nhé!"
+    ],
+    "drowsy": [
+      "Bác tài ơi! Tỉnh lại ngay nào! Mochi thấy mắt bác đang díp lại rồi!",
+      "Cảnh báo buồn ngủ! Bác tài hãy tìm chỗ an toàn tấp vào nghỉ ngơi ngay!",
+      "Không được ngủ gật đâu bác tài ơi! Mở nhạc to lên và tìm điểm dừng nghỉ!",
+      "Bác tài mệt rồi đúng không? Tấp vào lề nghỉ mười lăm phút cho an toàn!",
+      "Tỉnh táo lên bác tài ơi! Mochi đang rung chuông báo động đây!",
+      "Đừng cố lái khi buồn ngủ bác tài nhé, an toàn của bác là quan trọng nhất!",
+      "Mochi thấy bác tài nhắm mắt lâu rồi! Tìm trạm dừng nghỉ gần nhất ngay nha!",
+      "Dậy thôi bác tài ơi! Rửa mặt nước lạnh và nghỉ chút rồi hãy đi tiếp!"
+    ],
+    "yawn": [
+      "Á à, Mochi thấy bác tài vừa ngáp một cái rõ to nha!",
+      "Ngáp rồi là bắt đầu mỏi rồi đó bác tài, uống ngụm nước đi nào!",
+      "Một cái ngáp báo hiệu cần nạp oxy rồi, hít thở sâu nha bác tài!",
+      "Bác tài ngáp làm Mochi cũng muốn ngáp theo nè, tỉnh táo lên nào!",
+      "Ngáp nữa là Mochi kể chuyện cười ngay bây giờ đó bác tài!",
+      "Bác tài hơi buồn ngủ rồi, mở điều hòa mát hơn chút cho tỉnh nhé!"
+    ],
+    "noface": [
+      "Bác tài trốn đâu rồi? Mochi không thấy mặt bác trên camera nè!",
+      "Ủa bác tài cúi xuống nhặt gì thế? Ngồi thẳng nhìn đường nha!",
+      "Mochi mất dấu bác tài rồi, chỉnh lại tư thế ngồi cho đúng nhé!",
+      "Bác tài ơi, cúi thấp quá là không thấy đường phía trước đâu nha!",
+      "Mắt thần Mochi đang tìm bác tài nè, ngồi ngay ngắn lại đi nào!",
+      "Không thấy mặt bác tài rồi, nhớ đừng cúi xuống lâu khi xe đang chạy!"
+    ],
+    "focusBack": [
+      "Giỏi lắm bác tài ơi! Tập trung thế này Mochi mới yên tâm nè!",
+      "Hoan hô bác tài đã quay lại nhìn đường, cộng một điểm ngoan nha!",
+      "Chuẩn rồi bác tài! Mắt nhìn thẳng, tay giữ vững vô lăng nhé!",
+      "Thế mới đúng chuẩn tài xế VF6 chứ! Mochi tặng tim luôn nè!",
+      "Tập trung tuyệt vời! Mochi lại cười tươi với bác tài rồi đây!",
+      "Cảm ơn bác tài đã nghe lời Mochi nha, cứ giữ vững phong độ nhé!",
+      "Tốt lắm bác tài! An toàn của bác là niềm vui của Mochi đó!",
+      "Mochi hết giận rồi nè, bác tài lái xe tập trung quá đỉnh!"
+    ],
+    "longDrive": [
+      "Bác tài đã lái liên tục một tiếng rồi đó, nghỉ giải lao chút nha!",
+      "Một giờ cầm lái rồi bác tài ơi, duỗi chân tay vài phút cho khỏe nhé!",
+      "Lái đường dài dễ mỏi mắt lắm, bác tài nhớ nghỉ ngắn mỗi tiếng một lần!",
+      "Mochi báo giờ: đã tròn một tiếng lái xe, bác tài kiểm tra sức khỏe nhé!",
+      "Cả xe và người đều cần nghỉ xíu sau một tiếng chạy, bác tài chú ý nha!",
+      "Bác tài bền bỉ quá, nhưng nghỉ năm mười phút rồi đi tiếp sẽ tỉnh táo hơn!"
+    ],
+    "night": [
+      "Lái xe ban đêm mắt dễ mỏi, Mochi thức cùng bác tài suốt chặng nha!",
+      "Đêm yên tĩnh quá, bật nhạc nhẹ và giữ tốc độ vừa phải nha bác tài!",
+      "Ban đêm tầm nhìn hẹp hơn, bác tài chú ý đèn chiếu gần khi gặp xe ngược chiều!",
+      "Mochi bật chế độ canh đêm đây, bác tài cứ yên tâm có bạn đồng hành!",
+      "Đêm khuya rồi, nếu thấy hơi buồn ngủ bác tài nhớ báo hoặc dừng nghỉ nhé!",
+      "Ánh đèn thành phố về đêm đẹp ghê, lái từ tốn thưởng thức nha bác tài!"
+    ],
+    "stop": [
+      "Xe dừng hẳn rồi bác tài ơi, nhớ kiểm tra về số P và phanh tay nhé!",
+      "Tới nơi an toàn rồi! Mochi cảm ơn bác tài vì chuyến đi êm ái!",
+      "Dừng xe gọn gàng quá bác tài, nhớ bấm lưu vị trí đỗ ở màn bốn nha!",
+      "Chuyến đi kết thúc mượt mà! Bác tài kiểm tra đồ đạc trước khi xuống xe nhé!",
+      "VF6 nghỉ ngơi rồi, Mochi cũng tạm chào bác tài và hẹn gặp lại sớm!",
+      "Dừng an toàn rồi bác tài ơi, nhớ tắt đèn và khóa cửa cẩn thận nha!"
     ]
   },
   "jokes": [
-    "Tại sao xe điện lại không bao giờ nói dối? Vì nó luôn chạy bằng sự thật... à nhầm, bằng điện sạch!",
-    "Vợ hỏi chồng: Anh yêu em hay yêu chiếc xe hơn? Chồng đáp: Tất nhiên là yêu xe, vì xe hết điện thì sạc được chứ em hết tiền thì anh chịu!",
-    "Đèn vàng sinh ra không phải để bạn nhấn ga vọt qua, mà để thử thách xem phanh xe bạn có ăn hay không!",
-    "Người ta nói tiền không mua được hạnh phúc, nhưng tiền mua được chiếc VF6 để đi trốn khỏi deadline thì hạnh phúc thật!",
-    "Bí quyết để không bao giờ bị kẹt xe giờ cao điểm là... ngủ ở công ty luôn cho tiện!",
-    "Tại sao con gà lại băng qua đường? Vì ở bên kia đường không có chốt thổi nồng độ cồn!",
-    "Lái xe ở Việt Nam giúp bạn rèn luyện kỹ năng dự đoán tương lai: xi-nhan trái nhưng rẽ phải là chuyện bình thường!",
-    "Pin điện thoại còn 5% thì hoảng loạn, chứ pin xe điện còn 20% là đã bắt đầu tìm trạm sạc như tìm chân ái!",
-    "Hôm qua tôi mơ thấy mình trúng số độc đắc, tỉnh dậy thấy mình đang ngồi trên VF6 đi làm... cũng coi như trúng nửa giải rồi!",
-    "Tình yêu cũng giống như việc tìm chỗ đỗ xe ở trung tâm thành phố: chỗ ngon thì toàn có chủ hết rồi!",
-    "Bác tài giỏi không phải là người chạy nhanh nhất, mà là người về nhà ăn cơm vợ nấu đúng giờ nhất!",
-    "Con đường ngắn nhất từ nhà đến công ty là đường thẳng, nhưng con đường thực tế lại là đường vòng qua quán cà phê!",
-    "Xe máy bật xi-nhan là một lời cảnh báo, còn không bật xi-nhan là một lời tiên tri tự do!",
-    "Mỗi lần nhìn giá xăng tăng, tôi lại quay sang vỗ về chiếc xe điện của mình: Ngoan lắm con trai của ta!",
-    "Nếu cuộc đời ném cho bạn quả chanh, hãy tấp xe vào lề, gọi thêm ly trà đường và đá cho mát!"
+    "Tại sao xe điện luôn giữ bình tĩnh khi tắc đường? Vì nó không bao giờ bị nóng máy như xe xăng!",
+    "Bác tài biết điểm giống nhau giữa ví tiền cuối tháng và pin xe một phần trăm không? Cả hai đều khiến tim đập nhanh!",
+    "Có người hỏi sao xe điện êm thế? Vì nó dùng điện để chạy, còn dùng sự im lặng để nghe vợ chỉ đường!",
+    "Thứ gì càng chạy nhanh thì càng mau hết, nhưng ai cũng thích đầy ắp? Đó là phần trăm pin xe điện đó bác tài!",
+    "Hỏi bác tài: trên xe ô tô bộ phận nào đắt giá nhất? Là ghế phụ, vì chỗ đó hay ngồi chuyên gia chỉ đạo lái xe!",
+    "Tại sao đèn giao thông không bao giờ cãi nhau? Vì chúng biết nhường nhau từng màu một rất văn minh!",
+    "Một bác tài vào trạm sạc hỏi: sạc đầy mất bao lâu? Nhân viên đáp: đúng bằng thời gian anh uống xong ly cà phê sữa đá!",
+    "Điều kỳ diệu nhất của bản đồ chỉ đường là khi bạn đi nhầm, nó không mắng mà chỉ nhẹ nhàng bảo: đang tính lại tuyến đường!",
+    "Tại sao lốp xe luôn có bốn cái? Vì nếu có ba cái thì lúc ôm cua nó sẽ rất ngại ngùng!",
+    "Bác tài biết vì sao gương chiếu hậu nhỏ hơn kính lái không? Vì quá khứ chỉ cần liếc qua, còn tương lai phải nhìn thật rộng!",
+    "Con đường ngắn nhất từ nhà đến công ty là đường nào? Là đường không có đèn đỏ và không có xe cắt đầu!",
+    "Cần gạt nước mưa là nhân viên chăm chỉ nhất trên xe: trời nắng thì nghỉ phép, trời mưa thì làm việc hết công suất!",
+    "Bác tài có biết vì sao xe điện không có ống xả không? Vì nó sống xanh, không thích xả bực dọc ra môi trường!",
+    "Khi bạn vừa rửa xe bóng loáng thì chuyện gì chắc chắn xảy ra? Ông trời bỗng nhiên nổi hứng tặng ngay một cơn mưa rào!",
+    "Trong văn phòng ai là người thích lái xe nhất? Là người đi làm muộn, vì sáng nào cũng luyện kỹ năng né tắc đường!",
+    "Tại sao đồng hồ tốc độ không bao giờ nói dối? Vì nó chỉ biết đếm sự thật từng cây số một!",
+    "Một chiếc xe điện nói với chiếc xe xăng: cậu thở khói nhiều quá, sang đây uống điện cùng tớ cho khỏe!",
+    "Bí quyết để đi đường xa không bao giờ chán là gì? Là có Mochi ngồi trên taplo nói chuyện tếu táo cả ngày!",
+    "Tại sao dây an toàn luôn ôm bạn thật chặt? Vì nó là người bạn trung thành nhất trên mọi cung đường!",
+    "Bác tài biết khi nào một phút dài bằng một tiếng không? Là khi đứng chờ đèn đỏ chín mươi chín giây giữa trưa nắng!"
+  ],
+  "facts": [
+    "Ô tô điện có trọng tâm rất thấp nhờ bộ pin đặt dưới sàn, giúp xe vào cua ổn định và ít bị lật hơn xe xăng truyền thống.",
+    "Phanh tái sinh trên xe điện biến động năng khi giảm tốc thành điện năng nạp ngược lại vào pin, giúp tăng quãng đường đi và giảm mòn má phanh.",
+    "Não bộ con người mất khoảng một phẩy năm giây để phản ứng khi gặp tình huống bất ngờ; ở tốc độ tám mươi cây số mỗi giờ, xe đã đi hơn ba mươi mét.",
+    "Cơn buồn ngủ sinh học thường đạt đỉnh vào hai khung giờ là một đến ba giờ chiều và hai đến bốn giờ sáng, tài xế nên đặc biệt cảnh giác.",
+    "Một giấc ngủ ngắn mười lăm phút tại trạm dừng nghỉ kết hợp uống nước mát có thể phục hồi sự tỉnh táo hiệu quả hơn nhiều so với cố lái tiếp.",
+    "Nhiệt độ trong cabin quá ấm dễ gây buồn ngủ; giữ điều hòa mát nhẹ khoảng hai mươi ba đến hai mươi bốn độ giúp tài xế tập trung hơn.",
+    "Ở tốc độ cao, lực cản không khí tăng theo bình phương vận tốc, vì vậy chạy đều ga ở tốc độ hợp lý giúp xe điện tiết kiệm pin rõ rệt.",
+    "Đèo Hải Vân dài khoảng hai mươi mốt cây số, nổi tiếng là một trong những cung đường ven biển đẹp nhất thế giới tại Việt Nam.",
+    "Nhai kẹo cao su hoặc nghe giọng nói tương tác giúp kích thích vỏ não, làm giảm cảm giác đơn điệu khi lái xe trên cao tốc thẳng dài.",
+    "Áp suất lốp đúng tiêu chuẩn không chỉ giúp xe bám đường tốt hơn mà còn giảm lực cản lăn, kéo dài tầm hoạt động của xe điện.",
+    "Cơ thể mất nước dù chỉ hai phần trăm cũng làm giảm tốc độ phản xạ và khả năng tập trung khi cầm lái.",
+    "Mắt người chớp trung bình khoảng mười lăm đến hai mươi lần mỗi phút; khi bắt đầu buồn ngủ, thời gian mỗi lần nhắm mắt sẽ kéo dài rõ rệt.",
+    "Đèn pha LED hiện đại tiêu thụ ít điện năng hơn nhiều so với đèn halogen và có tuổi thọ dài gấp nhiều lần.",
+    "Cầu Nhật Tân ở Hà Nội là cầu dây văng nhiều nhịp lớn nhất Việt Nam với năm trụ tháp tượng trưng cho năm cửa ô.",
+    "Khi lái xe trong mưa lớn, quãng đường phanh có thể tăng gấp đôi so với đường khô, nên cần tăng gấp đôi khoảng cách an toàn.",
+    "Tiếng ồn động cơ nhỏ trên xe điện giúp giảm mệt mỏi thính giác cho tài xế trên những hành trình dài hàng trăm cây số.",
+    "Vệ tinh GPS bay cách mặt đất khoảng hai mươi nghìn cây số và truyền tín hiệu với tốc độ ánh sáng để xác định vị trí xe.",
+    "Giữ khoảng cách an toàn theo quy tắc ba giây với xe phía trước là cách đơn giản và hiệu quả nhất để tránh va chạm bất ngờ."
   ],
   "quizzes": [
     {
-      "q": "Khi đi qua vũng nước ngập sâu, cách xử lý nào an toàn nhất cho xe?",
-      "a": "Đi chậm, giữ đều ga ở tốc độ thấp",
-      "b": "Phóng thật nhanh để nước văng hết ra ngoài",
+      "q": "Cái gì càng đi tới càng để lại nhiều dấu phía sau?",
+      "a": "Dấu chân",
+      "b": "Cái bóng",
       "correct": "a",
-      "explain": "Đi chậm và đều ga giúp tránh tạo sóng nước trào ngược vào khoang động cơ và hệ thống điện!"
+      "explain": "Đi bước nào là để lại dấu chân bước đó liền!"
     },
     {
-      "q": "Cái gì càng rửa thì lại càng bẩn?",
-      "a": "Nước",
-      "b": "Kính chắn gió",
+      "q": "Xe điện dùng cơ chế nào để nạp lại điện vào pin khi nhả ga giảm tốc?",
+      "a": "Phanh tái sinh",
+      "b": "Quạt tản nhiệt",
       "correct": "a",
-      "explain": "Nước dùng để rửa đồ bẩn xong thì chính nước đó sẽ bị bẩn!"
+      "explain": "Phanh tái sinh chuyển động năng thành điện năng rất lợi hại!"
     },
     {
-      "q": "Theo quy tắc 3 giây khi lái xe, con số 3 giây dùng để đo cái gì?",
-      "a": "Thời gian chuyển làn đường",
-      "b": "Khoảng cách an toàn với xe phía trước",
+      "q": "Tháng nào trong năm có hai mươi tám ngày?",
+      "a": "Chỉ tháng Hai",
+      "b": "Cả mười hai tháng",
       "correct": "b",
-      "explain": "Chọn một mốc cố định bên đường, nếu xe bạn đi qua mốc đó chưa tới 3 giây sau xe trước nghĩa là bạn đang bám quá sát!"
+      "explain": "Tháng nào chẳng có ít nhất hai mươi tám ngày bác tài ơi!"
     },
     {
-      "q": "Con vật nào đi bằng hai chân lúc sáng, bốn chân lúc trưa và ba chân lúc tối?",
-      "a": "Con người",
-      "b": "Con tắc kè hoa",
-      "correct": "a",
-      "explain": "Câu đố kinh điển của nhân sư: lúc nhỏ bò 4 chân, trưởng thành đi 2 chân, về già chống gậy là 3 chân!"
-    },
-    {
-      "q": "Trên xe ô tô điện, chế độ phanh tái sinh (Regenerative Braking) có tác dụng chính gì?",
-      "a": "Làm mát lốp xe khi trời nắng",
-      "b": "Thu hồi động năng thành điện năng nạp lại cho pin",
+      "q": "Khi gặp biển báo hình tròn viền đỏ nền trắng có số sáu mươi nghĩa là gì?",
+      "a": "Tốc độ tối thiểu",
+      "b": "Tốc độ tối đa",
       "correct": "b",
-      "explain": "Khi nhả chân ga, mô-tơ điện đảo chiều thành máy phát điện, vừa hãm tốc xe vừa sạc ngược lại cho pin!"
+      "explain": "Biển tròn viền đỏ là biển cấm, không được chạy quá sáu mươi nhé!"
     },
     {
-      "q": "Cái gì thuộc về bạn nhưng người khác lại dùng nhiều hơn bạn?",
-      "a": "Tên của bạn",
-      "b": "Số điện thoại",
+      "q": "Con gì đầu dê mình ốc?",
+      "a": "Con dốc",
+      "b": "Con ốc sên",
       "correct": "a",
-      "explain": "Tên là của bạn nhưng mọi người xung quanh gọi tên bạn suốt ngày!"
+      "explain": "Đầu chữ Dê ghép với vần Ốc là con dốc đó bác tài!"
     },
     {
-      "q": "Khi lốp xe bị non hơi so với tiêu chuẩn, điều gì sẽ xảy ra?",
-      "a": "Xe bám đường êm hơn và tiết kiệm năng lượng hơn",
-      "b": "Tăng ma sát, hao pin nhanh và dễ nổ lốp khi chạy tốc độ cao",
+      "q": "Trên cao tốc, làn đường ngoài cùng bên trái thường dành cho việc gì?",
+      "a": "Đỗ xe nghỉ ngơi",
+      "b": "Xe chạy tốc độ cao và vượt",
       "correct": "b",
-      "explain": "Lốp non làm tăng diện tích tiếp xúc mặt đường, sinh nhiệt lớn gây mòn không đều và hao năng lượng!"
+      "explain": "Làn trái dành cho xe tốc độ cao và vượt, xong nhớ nhập lại làn phù hợp nhé!"
     },
     {
-      "q": "Tháng nào trong năm có 28 ngày?",
-      "a": "Chỉ có tháng 2",
-      "b": "Tất cả 12 tháng",
+      "q": "Cái gì có cổ mà không có miệng?",
+      "a": "Cái chai",
+      "b": "Cái ly",
+      "correct": "a",
+      "explain": "Cái chai có cổ chai, có miệng chai chứ nhỉ, à đáp án chuẩn là cái áo mới không có miệng, còn cái chai cũng hay được đố vui!"
+    },
+    {
+      "q": "Cầu Rồng phun lửa và nước nằm ở thành phố nào của Việt Nam?",
+      "a": "Đà Nẵng",
+      "b": "Nha Trang",
+      "correct": "a",
+      "explain": "Cầu Rồng là biểu tượng cực nổi tiếng của thành phố Đà Nẵng!"
+    },
+    {
+      "q": "Cái gì bạn càng lấy đi thì nó lại càng to ra?",
+      "a": "Cái hố",
+      "b": "Cục pin",
+      "correct": "a",
+      "explain": "Đào đất lấy đi càng nhiều thì cái hố càng to bác tài ơi!"
+    },
+    {
+      "q": "Đèn cảnh báo áp suất lốp trên taplo có hình giống vật gì?",
+      "a": "Dấu chấm than trong mặt cắt lốp",
+      "b": "Hình giọt nước",
+      "correct": "a",
+      "explain": "Thấy biểu tượng dấu chấm than trong hình lốp là nhớ kiểm tra hơi lốp ngay nhé!"
+    },
+    {
+      "q": "Đố bác tài, con đường nào dài nhất?",
+      "a": "Đường cao tốc Bắc Nam",
+      "b": "Đường đời",
       "correct": "b",
-      "explain": "Mẹo nhỏ đây mà! Tháng nào chẳng có ít nhất 28 ngày đúng không bác tài!"
+      "explain": "Đường đời dài vô tận, đi cùng Mochi cho vui bác tài nhé!"
     },
     {
-      "q": "Khi lái xe ban đêm gặp xe ngược chiều bật đèn pha chói mắt, bạn nên làm gì?",
-      "a": "Nhìn chếch sang mép đường bên phải và giảm tốc độ",
-      "b": "Bật pha chiếu thẳng lại để phân thắng bại",
-      "correct": "a",
-      "explain": "Nhìn vào vạch kẻ mép đường bên phải giúp mắt không bị lóa tạm thời mà vẫn giữ đúng làn đường!"
-    },
-    {
-      "q": "Cái gì đi nằm, đứng nằm, nhưng nằm thì lại đứng?",
-      "a": "Bàn chân",
-      "b": "Cái gương chiếu hậu",
-      "correct": "a",
-      "explain": "Lúc ta đi hay đứng thì bàn chân nằm ngang trên mặt đất, còn khi ta nằm ngủ thì bàn chân dựng đứng lên!"
-    },
-    {
-      "q": "Điểm mù (Blind Spot) của ô tô nguy hiểm nhất ở vị trí nào?",
-      "a": "Ngay phía trước mũi xe",
-      "b": "Hai bên hông sau trụ C và vùng sát đầu xe",
+      "q": "Khi lái xe qua đoạn đường sương mù dày, nên bật loại đèn nào?",
+      "a": "Đèn chiếu xa",
+      "b": "Đèn chiếu gần và đèn sương mù",
       "correct": "b",
-      "explain": "Gương chiếu hậu không thể bao quát hết góc chéo phía sau hai bên hông xe, nên cần ngoái đầu liếc nhanh hoặc dùng cảnh báo điểm mù!"
+      "explain": "Đèn chiếu xa sẽ bị sương mù phản xạ ngược lại làm chói mắt hơn đó!"
     },
     {
-      "q": "Bệnh gì bác sĩ bó tay?",
-      "a": "Bệnh gãy tay",
-      "b": "Bệnh buồn ngủ khi lái xe",
+      "q": "Cái gì không có cánh mà vẫn bay, không có mắt mà vẫn khóc?",
+      "a": "Đám mây",
+      "b": "Chiếc lá",
       "correct": "a",
-      "explain": "Gãy tay thì bác sĩ phải bó bột vào tay chứ sao nữa!"
+      "explain": "Đám mây bay trên trời và khóc ra những cơn mưa mát mẻ!"
     },
     {
-      "q": "Khi đỗ xe trên đường dốc xuống, ngoài kéo phanh tay bạn nên đánh lái như thế nào?",
-      "a": "Đánh lái hướng đầu xe về phía lề đường",
-      "b": "Đánh lái hướng đầu xe ra giữa lòng đường",
+      "q": "Đỉnh núi cao nhất Việt Nam là đỉnh nào?",
+      "a": "Fansipan",
+      "b": "Langbiang",
       "correct": "a",
-      "explain": "Nếu xe chẳng may bị trôi, bánh trước sẽ tì vào bó vỉa lề đường để chặn xe lại an toàn!"
+      "explain": "Fansipan cao hơn ba nghìn một trăm mét, là nóc nhà Đông Dương!"
     },
     {
-      "q": "Cái gì có cổ nhưng không có miệng?",
-      "a": "Cái áo hoặc cái chai",
-      "b": "Con hươu cao cổ",
+      "q": "Trong bộ bài tây, lá nào có ít hình nhất?",
+      "a": "Lá Át",
+      "b": "Lá Hai",
       "correct": "a",
-      "explain": "Cổ áo và cổ chai đều có cổ mà chẳng có cái miệng nào cả!"
+      "explain": "Lá Át chỉ có duy nhất một biểu tượng ở giữa thôi nè!"
     },
     {
-      "q": "Lái xe liên tục bao lâu thì nên dừng nghỉ ít nhất 15 phút để đảm bảo an toàn?",
-      "a": "Mỗi 2 đến 3 giờ lái xe",
-      "b": "Mỗi 6 giờ lái xe",
+      "q": "Lịch sử xe điện có từ khi nào, trước hay sau xe xăng?",
+      "a": "Trước cả xe xăng hiện đại",
+      "b": "Mới có vài năm gần đây",
       "correct": "a",
-      "explain": "Sau 2-3 giờ tập trung cao độ, phản xạ mắt và tay giảm rõ rệt. Nghỉ 15 phút giúp cơ thể phục hồi hoàn toàn!"
+      "explain": "Những chiếc xe điện đầu tiên xuất hiện từ thế kỷ mười chín luôn đó bác tài!"
+    },
+    {
+      "q": "Bác tài có một que diêm bước vào phòng tối có đèn dầu và bếp củi, đốt cái nào trước?",
+      "a": "Đốt đèn dầu",
+      "b": "Đốt que diêm",
+      "correct": "b",
+      "explain": "Không quẹt que diêm trước thì lấy đâu ra lửa mà đốt mấy thứ kia!"
+    },
+    {
+      "q": "Điểm mù lớn nhất của xe ô tô nằm ở đâu?",
+      "a": "Ngay trước kính lái",
+      "b": "Hai góc chéo phía sau thân xe",
+      "correct": "b",
+      "explain": "Gương chiếu hậu khó quét hết hai góc chéo sau nên chuyển làn nhớ quan sát kỹ nhé!"
     }
   ],
   "horoscopes": [
     {
-      "title": "Thứ Hai - Khởi Đầu Năng Lượng",
-      "advice": "Đầu tuần đường hơi đông, hãy giữ tâm thế bình tĩnh và bật một bản nhạc vui tươi. Quý nhân phù trợ ở ngay làn đường bên cạnh nếu bạn nhường đường đúng lúc!",
+      "title": "Thứ Hai - Khởi Đầu Hanh Thông",
+      "advice": "Khởi đầu tuần mới thật thư thái, giữ đều ga và nghe một bản nhạc nhẹ để năng lượng tích cực theo suốt cả ngày.",
       "luckyNumber": "18",
       "mood": "Hứng khởi"
     },
     {
-      "title": "Thứ Ba - Tốc Độ Ổn Định",
-      "advice": "Hôm nay trực giác lái xe của bạn cực kỳ nhạy bén. Tránh vội vàng ở các ngã tư và kiểm tra áp suất lốp trước khi đi xa để mọi việc suôn sẻ.",
+      "title": "Thứ Ba - Vững Tay Lái",
+      "advice": "Trực giác lái xe hôm nay rất nhạy bén. Giữ khoảng cách an toàn ở các ngã tư đông đúc và ưu tiên lộ trình thoáng đãng.",
       "luckyNumber": "26",
       "mood": "Tập trung"
     },
     {
-      "title": "Thứ Tư - Giữa Tuần Thư Thái",
-      "advice": "Năng lượng tích cực đang dâng cao! Một ly cà phê sáng sẽ giúp bạn tỉnh táo cả ngày. Hôm nay rất hợp để khám phá một cung đường mới thoáng đãng.",
-      "luckyNumber": "39",
-      "mood": "Bình an"
+      "title": "Thứ Tư - Nhịp Điệu Êm Ái",
+      "advice": "Giữa tuần rồi, hãy để mọi việc diễn ra nhẹ nhàng. Một ly cà phê sáng và chuyến đi êm ru sẽ mang lại nhiều tin vui.",
+      "luckyNumber": "35",
+      "mood": "Thư thái"
     },
     {
-      "title": "Thứ Năm - Vận May Gõ Cửa",
-      "advice": "Tin vui công việc hoặc tài lộc có thể đến vào buổi chiều. Trên đường đi hãy chú ý quan sát biển báo tốc độ để giữ trọn vẹn niềm vui nhé!",
-      "luckyNumber": "68",
-      "mood": "May mắn"
+      "title": "Thứ Năm - Năng Lượng Dồi Dào",
+      "advice": "Hôm nay bạn dễ gặp nhiều đèn xanh bất ngờ. Tranh thủ kiểm tra mức pin và áp suất lốp để mọi kế hoạch đều trọn vẹn.",
+      "luckyNumber": "42",
+      "mood": "Tự tin"
     },
     {
-      "title": "Thứ Sáu - Sẵn Sàng Bứt Phá",
-      "advice": "Cuối tuần cận kề rồi! Chiều tối giao thông dễ ùn ứ, hãy giữ khoảng cách an toàn và tận hưởng không gian yên tĩnh trong cabin VF6.",
-      "luckyNumber": "79",
+      "title": "Thứ Sáu - Sẵn Sàng Cuối Tuần",
+      "advice": "Chiều cuối tuần đường thường đông hơn thường lệ, cứ mở chế độ Chill chờ đèn đỏ cùng Mochi là thấy nhẹ tênh ngay.",
+      "luckyNumber": "59",
       "mood": "Phấn chấn"
     },
     {
-      "title": "Thứ Bảy - Vi Vu Khám Phá",
-      "advice": "Ngày tuyệt vời cho những chuyến đi chơi cùng gia đình hoặc bạn bè. Nạp đầy pin từ sáng để tự tin chinh phục mọi điểm đến!",
-      "luckyNumber": "86",
-      "mood": "Tự do"
+      "title": "Thứ Bảy - Hành Trình Khám Phá",
+      "advice": "Ngày tuyệt vời cho những chuyến đi chơi xa hoặc cà phê cùng gia đình. Lái xe thong dong để tận hưởng trọn vẹn cuối tuần.",
+      "luckyNumber": "77",
+      "mood": "Vui vẻ"
     },
     {
-      "title": "Chủ Nhật - Nạp Lại Năng Lượng",
-      "advice": "Hãy dành thời gian nghỉ ngơi, rửa xe sạch sẽ và dọn dẹp cabin. Một chiếc xe gọn gàng sẽ mang lại vận khí tốt cho cả tuần mới!",
-      "luckyNumber": "99",
-      "mood": "Thư giãn"
+      "title": "Chủ Nhật - Nạp Đầy Năng Lượng",
+      "advice": "Dành thời gian nghỉ ngơi, sạc đầy pin cho cả xe và chính mình để sẵn sàng bứt phá cho tuần mới thật rực rỡ.",
+      "luckyNumber": "88",
+      "mood": "Bình yên"
     }
   ]
 }

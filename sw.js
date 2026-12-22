@@ -1,18 +1,21 @@
-const CACHE_NAME = 'vf6-copilot-v1.0.1';
+const CACHE_NAME = 'vf6-copilot-v2.0.0';
+const MEDIAPIPE_CACHE = 'vf6-mediapipe-v1';
 
 const STATIC_ASSETS = [
   './',
   './index.html',
   './manifest.json',
-  './icons/icon.svg',
   './css/style.css',
-  './css/responsive.css',
+  './icons/icon-192.png',
+  './icons/icon-512.png',
+  './icons/apple-touch-icon.png',
+  './js/core.js',
   './js/tracker.js',
   './js/sync.js',
-  './js/robot.js',
+  './js/mochi.js',
+  './js/attention.js',
   './js/cockpit.js',
-  './js/visualizer.js',
-  './js/app.js',
+  './js/chill.js',
   './data/offline-pack.json'
 ];
 
@@ -35,7 +38,7 @@ self.addEventListener('activate', (event) => {
     caches.keys().then((cacheNames) => {
       return Promise.all(
         cacheNames.map((name) => {
-          if (name !== CACHE_NAME) {
+          if (name !== CACHE_NAME && name !== MEDIAPIPE_CACHE) {
             return caches.delete(name);
           }
           return null;
@@ -45,47 +48,62 @@ self.addEventListener('activate', (event) => {
   );
 });
 
+function isMediaPipeAsset(url) {
+  return (
+    url.hostname === 'cdn.jsdelivr.net' && url.pathname.includes('@mediapipe/tasks-vision')
+  ) || (
+    url.hostname === 'storage.googleapis.com' && url.pathname.includes('mediapipe-models/face_landmarker')
+  );
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
-
-  if (request.method !== 'GET') {
-    return;
-  }
+  if (request.method !== 'GET') return;
 
   const url = new URL(request.url);
 
-  // Bỏ qua các request gọi API bên ngoài (như Google Apps Script) để luôn lấy dữ liệu mạng mới nhất
-  if (url.origin !== self.location.origin) {
+  // Không cache API Google Apps Script
+  if (url.hostname.includes('script.google.com') || url.hostname.includes('script.googleusercontent.com')) {
     return;
   }
 
-  // Chiến lược Cache-First cho toàn bộ tài nguyên tĩnh để chạy offline 100%
-  event.respondWith(
-    caches.match(request).then((cachedResponse) => {
-      if (cachedResponse) {
-        return cachedResponse;
-      }
-
-      return fetch(request)
-        .then((networkResponse) => {
-          if (
-            networkResponse &&
-            networkResponse.status === 200 &&
-            networkResponse.type === 'basic'
-          ) {
-            const responseClone = networkResponse.clone();
-            caches.open(CACHE_NAME).then((cache) => {
-              cache.put(request, responseClone);
-            });
-          }
-          return networkResponse;
+  // Cache-first cho MediaPipe WASM + FaceLandmarker model để chạy offline lần sau
+  if (isMediaPipeAsset(url)) {
+    event.respondWith(
+      caches.open(MEDIAPIPE_CACHE).then((cache) =>
+        cache.match(request).then((cached) => {
+          if (cached) return cached;
+          return fetch(request).then((resp) => {
+            if (resp && resp.ok) {
+              cache.put(request, resp.clone());
+            }
+            return resp;
+          });
         })
-        .catch(() => {
-          if (request.mode === 'navigate') {
-            return caches.match('./index.html');
-          }
-          return new Response('', { status: 503, statusText: 'Offline' });
-        });
+      )
+    );
+    return;
+  }
+
+  // Chỉ cache tài nguyên cùng origin
+  if (url.origin !== self.location.origin) return;
+
+  // Network-first nhẹ cho HTML/JSON để dễ nhận bản cập nhật, cache-first cho static còn lại
+  event.respondWith(
+    caches.match(request).then((cached) => {
+      if (cached) return cached;
+      return fetch(request).then((resp) => {
+        if (resp && resp.ok) {
+          const clone = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(request, clone));
+        }
+        return resp;
+      }).catch(() => {
+        if (request.mode === 'navigate') {
+          return caches.match('./index.html');
+        }
+        return new Response('Offline', { status: 503, statusText: 'Offline' });
+      });
     })
   );
 });

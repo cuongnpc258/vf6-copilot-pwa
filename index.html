@@ -2,368 +2,365 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
   <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-  <meta name="apple-mobile-web-app-title" content="VF6 Copilot AI">
+  <meta name="apple-mobile-web-app-title" content="VF6 Copilot">
   <meta name="theme-color" content="#000000">
-  <meta name="format-detection" content="telephone=no">
-  <title>VF6 Copilot AI</title>
-
+  <title>VF6 Copilot</title>
   <link rel="manifest" href="manifest.json">
-  <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
-  <link rel="apple-touch-icon" href="icons/icon.svg">
-
+  <link rel="icon" type="image/png" href="icons/icon-192.png">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
-  <link rel="stylesheet" href="css/responsive.css">
 </head>
 <body>
-  <!-- Start Engine Overlay (Bắt buộc tương tác người dùng để mở khóa AudioContext & DeviceMotion trên iOS Safari) -->
-  <div id="start-overlay" class="overlay-screen start-overlay" role="dialog" aria-modal="true">
+  <div id="start-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="start-title">
     <div class="start-card">
-      <div class="start-logo">
-        <img src="icons/icon.svg" alt="VF6 Copilot AI" width="84" height="84">
-      </div>
-      <h1 class="start-title">VF6 COPILOT AI</h1>
-      <p class="start-subtitle">Trợ lý lái xe thông minh &amp; Mochi AI Companion</p>
-
+      <canvas id="start-mochi" width="160" height="160" aria-label="Mochi"></canvas>
+      <h1 id="start-title">VF6 Copilot</h1>
+      <p class="start-tagline">Bạn đồng hành lái xe thông minh chuẩn OLED</p>
       <div class="start-actions">
-        <button id="btn-start-engine" class="btn-primary-giant" type="button">
-          <span class="btn-pulse-dot"></span>
-          BẮT ĐẦU HÀNH TRÌNH
-        </button>
-        <button id="btn-demo-mode" class="btn-secondary-large" type="button">
-          Chạy thử không cần cảm biến
-        </button>
+        <button id="btn-start" type="button" class="btn-primary">Bắt đầu hành trình</button>
+        <button id="btn-demo" type="button" class="btn-secondary">Chạy thử tại chỗ</button>
       </div>
-
-      <p id="perm-status" class="perm-status-text">
-        Chạm để kích hoạt GPS, Gia tốc kế &amp; Giọng nói AI
-      </p>
+      <ul id="start-perm-list">
+        <li data-perm="motion"><span class="ic" data-icon="gauge"></span><span class="lbl">Cảm biến chuyển động</span></li>
+        <li data-perm="voice"><span class="ic" data-icon="volume"></span><span class="lbl">Âm thanh &amp; Giọng nói</span></li>
+        <li data-perm="gps"><span class="ic" data-icon="navigation"></span><span class="lbl">Định vị GPS</span></li>
+        <li data-perm="camera"><span class="ic" data-icon="camera"></span><span class="lbl">Camera giám sát mắt</span></li>
+        <li data-perm="wakelock"><span class="ic" data-icon="sun"></span><span class="lbl">Giữ sáng màn hình</span></li>
+      </ul>
     </div>
   </div>
 
-  <!-- Top Status Bar (Chống lưu ảnh màn hình OLED với class .oled-shift) -->
-  <header class="status-bar oled-shift" id="top-status-bar">
-    <div class="status-left">
-      <span id="status-clock" class="status-pill clock-pill">00:00</span>
-      <span id="status-gps" class="status-pill gps-pill gps-off">GPS: Đang tìm</span>
+  <header id="status-bar" class="oled-shift">
+    <div class="st-group st-left">
+      <span id="st-clock">00:00</span>
+      <span id="st-gps" class="wait">Đang dò GPS</span>
+      <span id="st-speed">0 km/h</span>
     </div>
-
-    <div class="status-center">
-      <span id="status-speed-mini" class="status-speed-mini">0 <small>km/h</small></span>
+    <div class="st-group st-center">
+      <canvas id="st-mochi" width="48" height="48" aria-label="Trạng thái Mochi"></canvas>
     </div>
-
-    <div class="status-right">
-      <span id="status-xp" class="status-pill xp-pill">0 XP</span>
-      <button id="btn-mute-tts" class="icon-btn" type="button" aria-label="Bật hoặc tắt giọng nói" title="Giọng nói AI">
-        🔊
-      </button>
-      <button id="btn-sim-toggle" class="icon-btn sim-trigger" type="button" aria-label="Mở bảng giả lập" title="Giả lập cảm biến">
-        🎛️
-      </button>
+    <div class="st-group st-right">
+      <span id="st-attn" class="off"><span class="ic" data-icon="eye"></span><span class="lbl">Tắt</span></span>
+      <button id="btn-mute" type="button" class="icon-btn" aria-label="Bật hoặc tắt âm thanh"><span class="ic" data-icon="volume"></span></button>
+      <button id="btn-settings" type="button" class="icon-btn" aria-label="Cài đặt"><span class="ic" data-icon="settings"></span></button>
     </div>
   </header>
 
-  <!-- Simulation Drawer (Ngăn kéo giả lập cảm biến để test tại chỗ) -->
-  <section id="sim-drawer" class="sim-drawer hidden" aria-label="Bảng điều khiển giả lập">
-    <div class="sim-header">
-      <span class="sim-title">⚡ GIẢ LẬP CẢM BIẾN &amp; TÌNH HUỐNG</span>
-      <span id="sim-speed-readout" class="sim-readout">0 km/h</span>
-    </div>
-
-    <div class="sim-slider-row">
-      <label for="sim-speed-slider" class="sr-only">Tốc độ giả lập</label>
-      <span class="slider-bound">0</span>
-      <input id="sim-speed-slider" type="range" min="0" max="120" step="1" value="0">
-      <span class="slider-bound">120 km/h</span>
-    </div>
-
-    <div class="sim-grid">
-      <button id="sim-brake" class="sim-btn sim-danger" type="button">🛑 Phanh gấp</button>
-      <button id="sim-turn-left" class="sim-btn" type="button">↰ Cua trái</button>
-      <button id="sim-turn-right" class="sim-btn" type="button">↱ Cua phải</button>
-      <button id="sim-overspeed" class="sim-btn sim-warn" type="button">⚡ Quá tốc độ</button>
-      <button id="sim-redlight" class="sim-btn sim-warn" type="button">🚦 Đèn đỏ</button>
-      <button id="sim-antisleep" class="sim-btn sim-info" type="button">☕ Đánh thức</button>
-    </div>
-  </section>
-
-  <!-- Main 5-Screen Horizontal Swipe Deck -->
-  <main id="app-deck" class="app-deck">
-    <!-- SCREEN 1: ROBOT MOCHI AI -->
-    <section id="screen-1" class="deck-screen" data-index="0" aria-label="Robot Mochi AI">
-      <div class="screen-inner screen-robot">
-        <div class="robot-stage">
-          <div id="robot-mood-badge" class="mood-badge">CHẾ ĐỘ: SẴN SÀNG</div>
-          <div class="robot-canvas-wrap">
-            <canvas id="robot-canvas" width="320" height="220"></canvas>
-          </div>
+  <main id="deck">
+    <section id="scr-0" class="screen active" aria-label="Mochi">
+      <div class="screen-col mochi-stage">
+        <div id="mochi-mood-chip">Sẵn sàng</div>
+        <canvas id="mochi-canvas" width="280" height="280" aria-label="Nhân vật Mochi"></canvas>
+        <div id="mochi-bubble" aria-live="polite">Xin chào bác tài! Sẵn sàng lăn bánh.</div>
+      </div>
+      <div class="screen-col mochi-controls">
+        <div class="action-grid">
+          <button id="btn-joke" type="button" class="action-btn"><span class="ic" data-icon="laugh"></span><span class="lbl">Chuyện cười</span></button>
+          <button id="btn-riddle" type="button" class="action-btn"><span class="ic" data-icon="brain"></span><span class="lbl">Đố vui giọng</span></button>
+          <button id="btn-chat-toggle" type="button" class="action-btn"><span class="ic" data-icon="chat"></span><span class="lbl">Tự trò chuyện</span></button>
+          <button id="btn-eye-toggle" type="button" class="action-btn"><span class="ic" data-icon="eye"></span><span class="lbl">Mắt thần</span></button>
+          <button id="btn-calibrate" type="button" class="action-btn"><span class="ic" data-icon="target"></span><span class="lbl">Hiệu chỉnh</span></button>
+          <button id="btn-brain-sync" type="button" class="action-btn"><span class="ic" data-icon="cloud"></span><span class="lbl">Nạp não AI</span></button>
         </div>
-
-        <div class="robot-interaction">
-          <div id="robot-speech-bubble" class="speech-bubble" role="status" aria-live="polite">
-            Chào bác tài! VF6 đã sẵn sàng lăn bánh. Hôm nay mình đi đâu đây?
+        <div id="attn-panel" class="card">
+          <div class="attn-header">
+            <span class="attn-title">Mắt thần</span>
+            <span id="attn-state-text">Đang tắt</span>
           </div>
-
-          <div id="quiz-card" class="quiz-card hidden">
-            <p id="quiz-question" class="quiz-question">Câu hỏi đố vui giao thông sẽ hiện ở đây?</p>
-            <div class="quiz-options">
-              <button id="quiz-opt-a" class="quiz-opt-btn" type="button">A. Phương án 1</button>
-              <button id="quiz-opt-b" class="quiz-opt-btn" type="button">B. Phương án 2</button>
-            </div>
-            <p id="quiz-feedback" class="quiz-feedback"></p>
+          <div id="attn-meter">
+            <div id="attn-meter-fill"></div>
           </div>
-
-          <div class="action-bar-3">
-            <button id="btn-robot-pet" class="action-btn btn-cyan" type="button">
-              <span class="btn-ico">🤍</span>
-              <span>Nựng Robot</span>
-            </button>
-            <button id="btn-robot-quiz" class="action-btn btn-purple" type="button">
-              <span class="btn-ico">🧠</span>
-              <span>Đố vui</span>
-            </button>
-            <button id="btn-robot-sync" class="action-btn btn-emerald" type="button">
-              <span class="btn-ico">☁️</span>
-              <span>Nạp não AI</span>
-            </button>
+          <div id="attn-cam-preview">
+            <video id="attn-video" playsinline muted autoplay></video>
+            <canvas id="attn-overlay"></canvas>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 2: COCKPIT & LY NƯỚC (INITIAL D CUP CHALLENGE) -->
-    <section id="screen-2" class="deck-screen" data-index="1" aria-label="Cockpit và Ly nước">
-      <div class="screen-inner screen-cockpit">
-        <div class="cockpit-telemetry">
-          <div class="speed-hero">
-            <span id="cockpit-speed" class="speed-digits">0</span>
-            <span id="cockpit-unit" class="speed-unit">KM/H</span>
-          </div>
-
-          <div class="telemetry-pills">
-            <div class="tele-card">
-              <span class="tele-label">LỰC G-FORCE</span>
-              <span id="cockpit-gforce" class="tele-val">0.00 G</span>
-            </div>
-            <div class="tele-card">
-              <span class="tele-label">ĐỘ ÊM ÁI</span>
-              <span id="cockpit-smooth-score" class="tele-val text-cyan">100%</span>
-            </div>
-            <div class="tele-card">
-              <span class="tele-label">THƯỞNG LÁI ÊM</span>
-              <span id="cockpit-xp-gain" class="tele-val text-emerald">+0 XP</span>
-            </div>
+    <section id="scr-1" class="screen" aria-label="Cockpit">
+      <div class="screen-col cockpit-left">
+        <div class="speed-cluster">
+          <div id="ck-speed">0</div>
+          <div class="speed-meta">
+            <span id="ck-unit">km/h</span>
+            <span class="limit-sign" id="ck-limit">80</span>
           </div>
         </div>
-
-        <div class="cockpit-cup-zone">
-          <div class="water-canvas-wrap">
-            <canvas id="water-canvas" width="240" height="240"></canvas>
+        <div class="stats-grid">
+          <div class="stat-tile">
+            <span class="stat-label">Lực G</span>
+            <span id="ck-gforce" class="stat-val">0.00 G</span>
           </div>
-          <div class="cockpit-controls">
-            <button id="btn-hud-mirror" class="action-btn btn-outline-cyan" type="button">
-              🪞 Lật gương HUD
-            </button>
-            <button id="btn-reset-cup" class="action-btn btn-outline-light" type="button">
-              💧 Đổ đầy ly
-            </button>
+          <div class="stat-tile">
+            <span class="stat-label">Độ êm</span>
+            <span id="ck-smooth" class="stat-val">100%</span>
           </div>
+          <div class="stat-tile">
+            <span class="stat-label">Kinh nghiệm</span>
+            <span id="ck-xp" class="stat-val">+0 XP</span>
+          </div>
+          <div class="stat-tile">
+            <span class="stat-label">Thời gian</span>
+            <span id="ck-trip-time" class="stat-val">--</span>
+          </div>
+        </div>
+      </div>
+      <div class="screen-col cockpit-right">
+        <div class="cockpit-gauges">
+          <canvas id="water-canvas" width="180" height="220" aria-label="Ly nước cân bằng"></canvas>
+          <canvas id="ck-gball" width="180" height="180" aria-label="La bàn lực G"></canvas>
+        </div>
+        <div class="cockpit-actions">
+          <button id="btn-hud" type="button" class="action-btn"><span class="ic" data-icon="flip"></span><span class="lbl">HUD gương</span></button>
+          <button id="btn-cup-reset" type="button" class="action-btn"><span class="ic" data-icon="droplet"></span><span class="lbl">Rót đầy</span></button>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 3: CHILL & SÓNG NHẠC -->
-    <section id="screen-3" class="deck-screen" data-index="2" aria-label="Chill và Sóng nhạc">
-      <div class="screen-inner screen-viz">
-        <div class="viz-header">
-          <span class="viz-title">AUDIO AMBIENT VISUALIZER</span>
-          <span id="viz-status" class="viz-status">Chế độ sóng tự động (Chạm Bật Mic để bắt nhạc xe)</span>
-        </div>
-
-        <div class="viz-canvas-wrap">
-          <canvas id="viz-canvas" width="350" height="260"></canvas>
-        </div>
-
-        <div class="viz-controls">
-          <div class="viz-modes" role="group" aria-label="Chọn giao diện sóng nhạc">
-            <button class="viz-mode-btn active" data-mode="neon" type="button">⚡ Neon</button>
-            <button class="viz-mode-btn" data-mode="vinyl" type="button">💿 Đĩa than</button>
-            <button class="viz-mode-btn" data-mode="road" type="button">🛣️ Cung đường</button>
+    <section id="scr-2" class="screen" aria-label="Chill">
+      <div class="screen-col chill-stage">
+        <div class="chill-preview-wrap">
+          <canvas id="chill-canvas" width="320" height="200" aria-label="Khung cảnh thư giãn"></canvas>
+          <div class="chill-preview-bar">
+            <span id="chill-scene-name">Cực quang</span>
+            <button id="btn-chill-full" type="button" class="icon-btn" aria-label="Toàn màn hình"><span class="ic" data-icon="maximize"></span></button>
           </div>
-          <button id="btn-mic-toggle" class="action-btn btn-cyan full-width-mobile" type="button">
-            🎙️ Bật/Tắt Mic
-          </button>
+        </div>
+      </div>
+      <div class="screen-col chill-controls">
+        <div id="chill-grid">
+          <button type="button" class="chill-card" data-scene="rain">Mưa đêm</button>
+          <button type="button" class="chill-card" data-scene="ocean">Đại dương</button>
+          <button type="button" class="chill-card active" data-scene="aurora">Cực quang</button>
+          <button type="button" class="chill-card" data-scene="firefly">Đom đóm</button>
+          <button type="button" class="chill-card" data-scene="lava">Đèn lava</button>
+          <button type="button" class="chill-card" data-scene="synthwave">Synthwave</button>
+          <button type="button" class="chill-card" data-scene="spectrum">Phổ nhạc</button>
+          <button type="button" class="chill-card" data-scene="vinyl">Đĩa than</button>
+        </div>
+        <div class="chill-toolbar">
+          <button id="btn-chill-sound" type="button" class="tool-btn"><span class="ic" data-icon="volume"></span><span class="lbl">Âm thanh</span></button>
+          <input id="chill-volume" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Âm lượng không gian thư giãn">
+          <button id="btn-chill-mic" type="button" class="tool-btn"><span class="ic" data-icon="mic"></span><span class="lbl">Theo nhạc xe</span></button>
+          <button id="btn-chill-auto" type="button" class="tool-btn"><span class="ic" data-icon="shuffle"></span><span class="lbl">Tự đổi cảnh</span></button>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 4: HÀNH TRÌNH & ĐỖ XE -->
-    <section id="screen-4" class="deck-screen" data-index="3" aria-label="Hành trình và Đỗ xe">
-      <div class="screen-inner screen-trip scrollable-panel">
-        <div class="trip-col-left">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2>HÀNH TRÌNH HIỆN TẠI</h2>
-              <div class="panel-actions-inline">
-                <button id="btn-trip-toggle" class="chip-btn chip-active" type="button">⏸ Tạm dừng</button>
-                <button id="btn-sync-trips" class="chip-btn" type="button">☁️ Đồng bộ</button>
-              </div>
-            </div>
-
-            <div class="trip-stats-grid">
-              <div class="stat-box">
-                <span class="stat-lbl">QUÃNG ĐƯỜNG</span>
-                <span id="trip-distance" class="stat-num">0.00 km</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">THỜI GIAN</span>
-                <span id="trip-duration" class="stat-num">00:00</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">TỐC ĐỘ TỐI ĐA</span>
-                <span id="trip-max-speed" class="stat-num">0 km/h</span>
-              </div>
-              <div class="stat-box">
-                <span class="stat-lbl">ĐỘ CAO</span>
-                <span id="trip-altitude" class="stat-num">-- m</span>
-              </div>
-              <div class="stat-box span-2-landscape">
-                <span class="stat-lbl">ĐỘ DỐC ĐƯỜNG</span>
-                <span id="trip-slope" class="stat-num">0.0%</span>
-              </div>
+    <section id="scr-3" class="screen" aria-label="Hành trình">
+      <div class="screen-col trip-left">
+        <div class="card trip-card">
+          <div class="card-head">
+            <h2>Chuyến đi</h2>
+            <div class="card-actions">
+              <button id="btn-trip-toggle" type="button" class="btn-primary"><span class="ic" data-icon="route"></span><span class="lbl">Bắt đầu ghi</span></button>
+              <button id="btn-sync-trips" type="button" class="btn-secondary"><span class="ic" data-icon="cloud"></span><span class="lbl">Đồng bộ</span></button>
             </div>
           </div>
-
-          <div class="panel-card parking-card">
-            <div class="panel-header">
-              <h2>VỊ TRÍ ĐỖ XE VF6</h2>
-              <span id="parking-timer" class="parking-badge">Chưa lưu bãi đỗ</span>
+          <div class="trip-metrics">
+            <div class="metric-item">
+              <span class="metric-label">Quãng đường</span>
+              <span id="trip-distance" class="metric-val">0.0 km</span>
             </div>
-            <p id="parking-coords" class="coords-text">Tọa độ: Chưa ghi nhận vị trí đỗ</p>
-            <div class="parking-btn-row">
-              <button id="btn-park-save" class="action-btn btn-emerald" type="button">📍 Lưu vị trí đỗ</button>
-              <button id="btn-park-waze" class="action-btn btn-dark" type="button">🚙 Waze</button>
-              <button id="btn-park-gmaps" class="action-btn btn-dark" type="button">🗺️ Google Maps</button>
+            <div class="metric-item">
+              <span class="metric-label">Thời gian</span>
+              <span id="trip-duration" class="metric-val">00:00:00</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Tốc độ tối đa</span>
+              <span id="trip-max-speed" class="metric-val">0 km/h</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Độ cao</span>
+              <span id="trip-altitude" class="metric-val">-- m</span>
+            </div>
+            <div class="metric-item">
+              <span class="metric-label">Độ dốc</span>
+              <span id="trip-slope" class="metric-val">0.0%</span>
             </div>
           </div>
         </div>
 
-        <div class="trip-col-right">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2>KẾT NỐI GOOGLE SHEETS (GAS)</h2>
-            </div>
-            <div class="gas-input-row">
-              <input id="gas-url-input" type="url" placeholder="https://script.google.com/macros/s/.../exec" autocomplete="off">
-              <button id="btn-save-gas-url" class="action-btn btn-cyan" type="button">Lưu</button>
-            </div>
+        <div class="card parking-card">
+          <div class="card-head">
+            <h2>Vị trí đỗ xe</h2>
+            <span id="parking-timer">00:00</span>
           </div>
+          <p id="parking-coords">Chưa lưu vị trí</p>
+          <div class="parking-actions">
+            <button id="btn-park-save" type="button" class="action-btn"><span class="ic" data-icon="parking"></span><span class="lbl">Lưu đỗ xe</span></button>
+            <button id="btn-park-waze" type="button" class="action-btn"><span class="ic" data-icon="navigation"></span><span class="lbl">Waze</span></button>
+            <button id="btn-park-gmaps" type="button" class="action-btn"><span class="ic" data-icon="map-pin"></span><span class="lbl">Maps</span></button>
+          </div>
+        </div>
+      </div>
 
-          <div class="panel-card history-card">
-            <div class="panel-header">
-              <h2>LỊCH SỬ CHUYẾN ĐI</h2>
+      <div class="screen-col trip-right">
+        <div class="card history-card">
+          <h2>Lịch sử hành trình</h2>
+          <div id="trip-history-list"></div>
+          <details class="gas-config">
+            <summary>Cấu hình đồng bộ</summary>
+            <div class="gas-form">
+              <label for="gas-url-input">URL Google Apps Script</label>
+              <input id="gas-url-input" type="url" placeholder="https://script.google.com/..." autocomplete="off">
+              <button id="btn-save-gas-url" type="button" class="btn-secondary">Lưu URL</button>
             </div>
-            <div id="trip-history-list" class="history-list">
-              <p class="empty-hint">Chưa có chuyến đi nào được lưu.</p>
-            </div>
-          </div>
+          </details>
         </div>
       </div>
     </section>
 
-    <!-- SCREEN 5: DAILY & CAR DECK -->
-    <section id="screen-5" class="deck-screen" data-index="4" aria-label="Tiện ích hàng ngày và Bảng LED">
-      <div class="screen-inner screen-daily scrollable-panel">
-        <div class="daily-col-left">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2>LỊCH TUẦN &amp; NĂNG LƯỢNG LÁI XE</h2>
-              <span id="daily-lucky-number" class="lucky-badge">Số may mắn: 68</span>
-            </div>
-            <div id="week-calendar" class="week-calendar"></div>
-            <p id="daily-horoscope-text" class="horoscope-text">
-              Hôm nay vận trình hanh thông, giữ vững tay lái và tận hưởng từng cung đường cùng VF6.
-            </p>
+    <section id="scr-4" class="screen" aria-label="Daily">
+      <div class="screen-col daily-left">
+        <div class="card calendar-card">
+          <div id="week-calendar"></div>
+        </div>
+        <div class="card horoscope-card">
+          <h2 id="daily-horoscope-title">Thông điệp hôm nay</h2>
+          <p id="daily-horoscope-text">Chúc bạn một ngày lái xe bình an và nhiều năng lượng tích cực.</p>
+          <div class="lucky-row">
+            <span class="lucky-label">Số may mắn</span>
+            <span id="daily-lucky-number">--</span>
           </div>
         </div>
-
-        <div class="daily-col-right">
-          <div class="panel-card">
-            <div class="panel-header">
-              <h2>BẢNG LED SỐ ĐIỆN THOẠI ĐỖ XE</h2>
-            </div>
-            <div class="led-input-group">
-              <input id="led-text-input" type="text" maxlength="48" value="XE DO TAM - LH: 0909 686 868" placeholder="Nhập SĐT hoặc lời nhắn hiển thị trên kính lái">
-              <button id="btn-led-fullscreen" class="action-btn btn-amber full-width-btn" type="button">
-                📟 PHÓNG TO BẢNG LED TOÀN MÀN HÌNH
-              </button>
-            </div>
-          </div>
-
-          <div class="panel-card safety-tools-card">
-            <div class="panel-header">
-              <h2>TIỆN ÍCH AN TOÀN &amp; MÀN HÌNH</h2>
-            </div>
-            <div class="safety-btn-grid">
-              <button id="btn-oled-dim" class="action-btn btn-dark" type="button">
-                🌙 Giảm sáng OLED (Chống chói đêm)
-              </button>
-              <button id="btn-sos-toggle" class="action-btn btn-danger-solid" type="button">
-                🚨 ĐÈN CẢNH BÁO SOS
-              </button>
-            </div>
-          </div>
+      </div>
+      <div class="screen-col daily-right">
+        <div class="card led-card">
+          <label for="led-text-input">Bảng chữ LED kính xe</label>
+          <input id="led-text-input" type="text" placeholder="Nhập thông điệp chạy LED..." maxlength="120">
+          <button id="btn-led-fullscreen" type="button" class="btn-primary"><span class="ic" data-icon="led"></span><span class="lbl">Mở bảng LED</span></button>
+        </div>
+        <div class="daily-actions">
+          <button id="btn-oled-dim" type="button" class="action-btn"><span class="ic" data-icon="moon"></span><span class="lbl">Tối OLED</span></button>
+          <button id="btn-sos-toggle" type="button" class="action-btn danger"><span class="ic" data-icon="siren"></span><span class="lbl">Cảnh báo SOS</span></button>
         </div>
       </div>
     </section>
   </main>
 
-  <!-- Bottom Navigation Dots -->
   <nav class="nav-dots" aria-label="Chuyển màn hình">
-    <button class="nav-dot active" data-screen="0" type="button" aria-label="Màn hình Robot Mochi"></button>
-    <button class="nav-dot" data-screen="1" type="button" aria-label="Màn hình Cockpit Ly nước"></button>
-    <button class="nav-dot" data-screen="2" type="button" aria-label="Màn hình Sóng nhạc"></button>
-    <button class="nav-dot" data-screen="3" type="button" aria-label="Màn hình Hành trình và Đỗ xe"></button>
-    <button class="nav-dot" data-screen="4" type="button" aria-label="Màn hình Tiện ích và LED"></button>
+    <button type="button" class="nav-dot active" data-i="0" aria-label="Mochi"></button>
+    <button type="button" class="nav-dot" data-i="1" aria-label="Cockpit"></button>
+    <button type="button" class="nav-dot" data-i="2" aria-label="Chill"></button>
+    <button type="button" class="nav-dot" data-i="3" aria-label="Hành trình"></button>
+    <button type="button" class="nav-dot" data-i="4" aria-label="Daily"></button>
   </nav>
 
-  <!-- Fullscreen LED Marquee Overlay -->
-  <div id="led-overlay" class="overlay-screen led-overlay hidden" role="dialog" aria-modal="true">
-    <button id="btn-led-close" class="overlay-close-btn" type="button" aria-label="Đóng bảng LED">✕ ĐÓNG</button>
-    <div class="led-marquee-track">
-      <div id="led-marquee-text" class="led-marquee-text">XE DO TAM - LH: 0909 686 868</div>
+  <div id="chill-full" aria-modal="true" role="dialog" aria-label="Không gian thư giãn toàn màn hình">
+    <canvas id="chill-full-canvas"></canvas>
+    <div id="chill-full-ui">
+      <div class="chill-full-top">
+        <span id="chill-full-name">Cực quang</span>
+        <span id="chill-full-clock">00:00</span>
+      </div>
+      <div class="chill-full-bar">
+        <button id="btn-full-prev" type="button" class="icon-btn" aria-label="Cảnh trước"><span class="ic" data-icon="chevron-left"></span></button>
+        <button id="btn-full-next" type="button" class="icon-btn" aria-label="Cảnh tiếp theo"><span class="ic" data-icon="chevron-right"></span></button>
+        <button id="btn-full-sound" type="button" class="icon-btn" aria-label="Âm thanh"><span class="ic" data-icon="volume"></span></button>
+        <button id="btn-full-close" type="button" class="icon-btn" aria-label="Đóng toàn màn hình"><span class="ic" data-icon="x"></span></button>
+      </div>
     </div>
   </div>
 
-  <!-- Fullscreen SOS Strobe Overlay -->
-  <div id="sos-overlay" class="overlay-screen sos-overlay hidden" role="dialog" aria-modal="true">
+  <div id="led-overlay" role="dialog" aria-modal="true" aria-label="Bảng chạy chữ LED">
+    <div id="led-marquee-text">VF6 COPILOT</div>
+    <button id="btn-led-close" type="button" class="icon-btn" aria-label="Đóng bảng LED"><span class="ic" data-icon="x"></span></button>
+  </div>
+
+  <div id="sos-overlay" role="dialog" aria-modal="true" aria-label="Cảnh báo khẩn cấp SOS">
     <div class="sos-content">
-      <div class="sos-warning-icon">⚠️</div>
-      <div class="sos-code">S . O . S</div>
-      <p class="sos-sub">XE ĐANG GẶP SỰ CỐ - XIN GIỮ KHOẢNG CÁCH AN TOÀN</p>
-      <button id="btn-sos-close" class="btn-sos-stop" type="button">TẮT ĐÈN SOS</button>
+      <span class="sos-title">SOS</span>
+      <p class="sos-desc">Đèn cảnh báo khẩn cấp đang bật</p>
     </div>
+    <button id="btn-sos-close" type="button" class="icon-btn" aria-label="Tắt SOS"><span class="ic" data-icon="x"></span></button>
   </div>
 
-  <!-- OLED Night Dimmer Overlay (Chạm vào bất kỳ đâu để tắt lớp phủ tối) -->
-  <div id="dim-overlay" class="overlay-screen dim-overlay hidden" role="button" tabindex="0" aria-label="Chạm để khôi phục độ sáng màn hình">
-    <div class="dim-hint">
-      <span>🌙 Chế độ chống chói ban đêm đang bật</span>
-      <small>Chạm vào màn hình để sáng lại</small>
+  <div id="dim-overlay" aria-label="Chế độ màn hình tối OLED"></div>
+
+  <aside id="settings-sheet" role="dialog" aria-modal="true" aria-label="Cài đặt">
+    <div class="sheet-header">
+      <h2>Cài đặt</h2>
+      <button id="btn-settings-close" type="button" class="icon-btn" aria-label="Đóng cài đặt"><span class="ic" data-icon="x"></span></button>
     </div>
+    <div class="sheet-body">
+      <div class="setting-group">
+        <label for="set-chat-level">Mức độ tự trò chuyện</label>
+        <select id="set-chat-level">
+          <option value="off">Tắt</option>
+          <option value="low">Thấp</option>
+          <option value="medium" selected>Vừa</option>
+          <option value="high">Cao</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="set-speed-limit">Giới hạn tốc độ cảnh báo (km/h)</label>
+        <select id="set-speed-limit">
+          <option value="60">60</option>
+          <option value="80" selected>80</option>
+          <option value="90">90</option>
+          <option value="100">100</option>
+          <option value="120">120</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="set-attn-sensitivity">Độ nhạy Mắt thần</label>
+        <select id="set-attn-sensitivity">
+          <option value="low">Thấp</option>
+          <option value="medium" selected>Trung bình</option>
+          <option value="high">Cao</option>
+        </select>
+      </div>
+
+      <div class="setting-group">
+        <label for="set-voice-rate">Tốc độ giọng nói</label>
+        <input id="set-voice-rate" type="range" min="0.8" max="1.3" step="0.05" value="1">
+      </div>
+
+      <div class="setting-group setting-check">
+        <label for="set-show-cam">Hiển thị khung xem trước camera</label>
+        <input id="set-show-cam" type="checkbox">
+      </div>
+
+      <div class="setting-group sim-section">
+        <h3>Giả lập sự kiện</h3>
+        <div class="sim-grid">
+          <button id="sim-brake" type="button" class="sim-btn">Phanh gấp</button>
+          <button id="sim-left" type="button" class="sim-btn">Cua trái</button>
+          <button id="sim-right" type="button" class="sim-btn">Cua phải</button>
+          <button id="sim-overspeed" type="button" class="sim-btn">Quá tốc độ</button>
+          <button id="sim-redlight" type="button" class="sim-btn">Dừng đèn đỏ</button>
+          <button id="sim-distract" type="button" class="sim-btn">Mất tập trung</button>
+          <button id="sim-drowsy" type="button" class="sim-btn">Buồn ngủ</button>
+        </div>
+        <label for="sim-speed">Tốc độ giả lập (km/h)</label>
+        <input id="sim-speed" type="range" min="0" max="130" value="0">
+      </div>
+    </div>
+  </aside>
+
+  <div id="edge-glow" aria-hidden="true"></div>
+
+  <div id="mochi-alert" role="alert" aria-live="assertive">
+    <canvas id="mochi-alert-canvas" width="96" height="96" aria-hidden="true"></canvas>
+    <div id="mochi-alert-text"></div>
   </div>
 
-  <!-- Toast Notification Container -->
-  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+  <div id="toast-wrap" aria-live="polite"></div>
 
-  <!-- Scripts (Đúng thứ tự kiến trúc) -->
-  <script src="js/app.js"></script>
+  <script src="js/core.js"></script>
   <script src="js/tracker.js"></script>
   <script src="js/sync.js"></script>
-  <script src="js/robot.js"></script>
+  <script src="js/mochi.js"></script>
+  <script src="js/attention.js"></script>
   <script src="js/cockpit.js"></script>
-  <script src="js/visualizer.js"></script>
+  <script src="js/chill.js"></script>
 </body>
 </html>

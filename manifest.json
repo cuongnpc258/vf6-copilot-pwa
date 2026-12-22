@@ -1,7 +1,7 @@
 {
-  "name": "VF6 Copilot AI",
+  "name": "VF6 Copilot — Mochi AI",
   "short_name": "VF6 Copilot",
-  "description": "Trợ lý lái xe thông minh, Robot Mochi AI, Ly nước Initial D, Sóng nhạc & Nhật ký hành trình tối ưu cho màn hình OLED iPhone.",
+  "description": "Trợ lý lái xe Mochi AI rảnh tay, Mắt thần chống buồn ngủ bằng camera trước, Cockpit Ly nước & Chill Studio toàn màn hình cho iPhone OLED.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -12,9 +12,15 @@
   "categories": ["navigation", "utilities", "auto"],
   "icons": [
     {
-      "src": "icons/icon.svg",
-      "sizes": "any",
-      "type": "image/svg+xml",
+      "src": "icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
       "purpose": "any maskable"
     }
   ]

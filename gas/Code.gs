@@ -183,55 +183,54 @@ function doGet(e) {
 }
 
 /**
- * Gọi Gemini 2.5 Flash API sinh gói nội dung lái xe hàng ngày đúng schema offline-pack.json
+ * Gọi Gemini 2.5 Flash API sinh gói nội dung lái xe hàng ngày đúng schema v2 của offline-pack.json
  */
 function generatePackWithGemini(apiKey) {
   const todayStr = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
   const url = 'https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=' + encodeURIComponent(apiKey);
 
   const promptText = [
-    'Bạn là trợ lý AI thông minh, hài hước trên ô tô điện VinFast VF6 tại Việt Nam.',
-    'Hôm nay là ngày ' + todayStr + '. Hãy tạo một gói dữ liệu giải trí & đồng hành lái xe bằng tiếng Việt tự nhiên, dí dỏm, văn minh.',
-    'Trả về DUY NHẤT một JSON object hợp lệ (không bọc markdown ```json) theo đúng cấu trúc sau:',
+    'Bạn là trợ lý mascot Mochi kháu khỉnh, tinh nghịch, vui vẻ trên ô tô điện VinFast VF6 tại Việt Nam.',
+    'Hôm nay là ngày ' + todayStr + '. Hãy tạo gói dữ liệu đồng hành lái xe bằng tiếng Việt tự nhiên, dí dỏm, văn minh, câu NGẮN (< 18 từ, dễ đọc bằng giọng nói TTS, KHÔNG dùng emoji). Xưng Mochi, gọi bác tài.',
+    'Trả về DUY NHẤT một JSON object hợp lệ theo đúng cấu trúc v2 sau:',
     '{',
-    '  "version": "' + todayStr + '",',
-    '  "generatedAt": "' + new Date().toISOString() + '",',
-    '  "source": "gemini-2.5-flash",',
+    '  "version": "ai-' + todayStr + '",',
+    '  "date": "' + todayStr + '",',
     '  "lines": {',
-    '    "greeting": ["5 câu chào buổi sáng / khởi hành vui vẻ trên xe điện VF6"],',
-    '    "driving": ["5 câu nhắc nhở giữ khoảng cách, chạy êm ái, tiết kiệm pin"],',
-    '    "night": ["4 câu động viên lái xe ban đêm tỉnh táo"],',
-    '    "charging": ["4 câu vui khi đang cắm sạc pin"] ',
+    '    "start": ["5 câu chào khởi hành"],',
+    '    "brake": ["5 câu phản ứng khi phanh gấp"],',
+    '    "turn": ["5 câu khi ôm cua"],',
+    '    "overspeed": ["5 câu nhắc quá tốc độ"],',
+    '    "redlight": ["5 câu trêu nhẹ khi dừng đèn đỏ lâu"],',
+    '    "idle": ["6 câu trò chuyện vui vu vơ"],',
+    '    "pet": ["6 câu đáng yêu khi được chạm nựng"],',
+    '    "antisleep": ["6 câu đánh thức tỉnh táo, rủ hít thở/nhún vai"],',
+    '    "distracted": ["6 câu nhắc nhìn đường nhẹ nhàng tinh nghịch"],',
+    '    "distracted2": ["5 câu nhắc lần 2 kiểu giả vờ dỗi đáng yêu"],',
+    '    "drowsy": ["5 câu nhắc dứt khoát khi buồn ngủ, khuyên dừng nghỉ"],',
+    '    "yawn": ["4 câu khi phát hiện ngáp"],',
+    '    "noface": ["4 câu khi không thấy mặt tài xế"],',
+    '    "focusBack": ["5 câu khen khi tập trung nhìn đường lại"],',
+    '    "longDrive": ["4 câu nhắc nghỉ khi lái liên tục 1 giờ"],',
+    '    "night": ["4 câu đồng hành lái xe ban đêm"],',
+    '    "stop": ["4 câu khi xe dừng hẳn"]',
     '  },',
+    '  "jokes": ["15 câu chuyện cười cực ngắn 1-2 câu về xe điện, lái xe, cuộc sống"],',
+    '  "facts": ["12 kiến thức thú vị ngắn về xe điện, giao thông, giấc ngủ, Việt Nam"],',
     '  "quizzes": [',
-    '    // Đúng 15 câu đố vui mẹo / kiến thức giao thông / văn hóa Việt Nam 2 lựa chọn để chống buồn ngủ khi lái xe:',
-    '    { "q": "Câu hỏi ngắn gọn dễ nghe qua loa?", "options": ["Lựa chọn A", "Lựa chọn B"], "answer": 0, "explain": "Giải thích ngắn 1 câu hài hước" }',
+    '    { "q": "Câu đố vui/đố mẹo ngắn?", "a": "Đáp án A ngắn", "b": "Đáp án B ngắn", "correct": "a", "explain": "Giải thích hài hước 1 câu" }',
     '  ],',
-    '  "jokes": [',
-    '    // Đúng 15 mẩu chuyện cười cực ngắn (2-4 câu) dễ đọc bằng giọng nói TTS khi đang lái xe',
-    '    "Nội dung chuyện cười..."',
-    '  ],',
-    '  "horoscopes": {',
-    '    // Tử vi vui 7 ngày trong tuần cho tài xế',
-    '    "mon": { "title": "Thứ Hai", "luck": "85%", "advice": "Lời khuyên lái xe & tài lộc ngắn gọn" },',
-    '    "tue": { "title": "Thứ Ba", "luck": "88%", "advice": "..." },',
-    '    "wed": { "title": "Thứ Tư", "luck": "90%", "advice": "..." },',
-    '    "thu": { "title": "Thứ Năm", "luck": "82%", "advice": "..." },',
-    '    "fri": { "title": "Thứ Sáu", "luck": "95%", "advice": "..." },',
-    '    "sat": { "title": "Thứ Bảy", "luck": "92%", "advice": "..." },',
-    '    "sun": { "title": "Chủ Nhật", "luck": "96%", "advice": "..." }',
-    '  }',
-    '}'
+    '  "horoscopes": [',
+    '    { "title": "Thứ Hai - ...", "advice": "Lời khuyên lái xe vui", "luckyNumber": "18", "mood": "Hứng khởi" }',
+    '  ]',
+    '}',
+    'Lưu ý: quizzes đúng 12 câu (correct phân bố đều a và b); horoscopes đúng 7 phần tử mảng từ Thứ Hai (0) đến Chủ Nhật (6).'
   ].join('\n');
 
   const payload = {
-    contents: [
-      {
-        parts: [{ text: promptText }]
-      }
-    ],
+    contents: [{ parts: [{ text: promptText }] }],
     generationConfig: {
-      temperature: 0.9,
+      temperature: 1.0,
       responseMimeType: 'application/json'
     }
   };
@@ -261,93 +260,142 @@ function generatePackWithGemini(apiKey) {
   const cleanedText = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
   const parsed = JSON.parse(cleanedText);
 
-  // Xác thực các trường cốt lõi
-  if (!parsed.lines || !Array.isArray(parsed.quizzes) || !Array.isArray(parsed.jokes)) {
+  if (!parsed || !parsed.lines || !Array.isArray(parsed.jokes) || !Array.isArray(parsed.quizzes)) {
     return null;
   }
 
+  parsed.version = 'ai-' + todayStr;
+  parsed.date = todayStr;
   return parsed;
 }
 
 /**
- * Gói dữ liệu dự phòng chuẩn schema để PWA chạy ngay lập tức khi chưa gắn GEMINI_API_KEY
+ * Gói dữ liệu dự phòng chuẩn schema v2 để PWA chạy ngay lập tức khi chưa gắn GEMINI_API_KEY
  */
 function getFallbackOfflinePack() {
   const todayStr = Utilities.formatDate(new Date(), 'Asia/Ho_Chi_Minh', 'yyyy-MM-dd');
   return {
-    version: todayStr + '-fallback',
-    generatedAt: new Date().toISOString(),
-    source: 'fallback-pack',
+    version: 'gas-fallback-2.0',
+    date: todayStr,
     lines: {
-      greeting: [
-        'Chào cơ trưởng VF6! Pin đã sẵn sàng, mời bạn thắt dây an toàn và lên đường!',
-        'Một ngày mới tuyệt vời để lướt êm không tiếng ồn cùng VF6!',
-        'Hệ thống trợ lý ảo đã sẵn sàng. Hôm nay chúng ta vi vu hướng nào đây?',
-        'Chúc bạn vạn dặm bình an, gặp toàn đèn xanh và không kẹt xe!',
-        'Khởi động mượt mà rồi! Nhớ giữ nụ cười tươi trên suốt hành trình nhé.'
+      start: [
+        'Mochi sẵn sàng rồi bác tài ơi! Chúc bác tài thượng lộ bình an!',
+        'Động cơ điện VF6 êm ru, Mochi ngồi gọn trên taplo rồi nè!',
+        'Pin đầy, tinh thần phơi phới! Mochi đồng hành cùng bác tài nhé!'
       ],
-      driving: [
-        'Giữ khoảng cách an toàn phía trước giúp hành trình êm ái và tiết kiệm pin hơn.',
-        'Chân ga nhẹ nhàng, xe lướt như mây, hành khách phía sau khen nức nở.',
-        'Đường đẹp nhưng đừng quên liếc gương chiếu hậu thường xuyên nhé!',
-        'Tận dụng phanh tái sinh thông minh giúp thu hồi năng lượng cực hiệu quả.',
-        'Bạn đang lái rất mượt! Điểm êm ái hôm nay chắc chắn đạt hạng xuất sắc.'
+      brake: [
+        'Ối giời ơi! Mochi suýt bay khỏi taplo rồi bác tài ơi!',
+        'Phanh gấp thế bác tài, Mochi dính sát kính lái luôn nè!',
+        'Phản xạ nhanh lắm bác tài, nhớ giữ khoảng cách thêm chút nha!'
+      ],
+      turn: [
+        'Woa, ôm cua mượt như phim luôn bác tài ơi!',
+        'Nghiêng người theo cua nè, Mochi như đang chơi tàu lượn!',
+        'Tay lái lụa quá nha bác tài, nhưng ôm cua vừa tốc thôi nhé!'
+      ],
+      overspeed: [
+        'Bác tài ơi, vượt giới hạn tốc độ rồi! Nhẹ chân ga nào!',
+        'Chậm lại chút bác tài ơi, Mochi sợ camera phạt nguội lắm!',
+        'Xe điện chạy êm nên dễ quá tốc lắm, bác tài liếc đồng hồ nha!'
+      ],
+      redlight: [
+        'Đèn đỏ lâu ghê bác tài, tranh thủ xoay cổ cho đỡ mỏi nha!',
+        'Dừng đèn đỏ tí nè, Mochi đứng gác cho bác tài thở sâu một cái!',
+        'Đèn đỏ còn dài, bác tài nhấp ngụm nước cho tỉnh táo nhé!'
+      ],
+      idle: [
+        'Đường hôm nay dễ chịu ghê bác tài nhỉ, Mochi thấy vui quá!',
+        'Hôm nay bác tài lái êm ghê, Mochi chấm mười điểm thanh lịch!',
+        'Chạm nhẹ vào mặt Mochi là Mochi cười tít mắt cho bác tài xem!'
+      ],
+      pet: [
+        'Hí hí, nhột quá bác tài ơi! Nựng nữa đi Mochi thích lắm!',
+        'Aaa dễ thương quá! Cộng cho bác tài thêm hai điểm tình cảm!',
+        'Chạm nhẹ cái là Mochi nạp đầy năng lượng liền, cảm ơn bác tài!'
+      ],
+      antisleep: [
+        'Bác tài ơi, hít một hơi thật sâu rồi thở mạnh ra cùng Mochi nào!',
+        'Tỉnh táo lên bác tài! Nhún vai ba cái cho máu lưu thông liền nè!',
+        'Đừng để cơn buồn ngủ thắng nha bác tài, nhấp một ngụm nước mát nào!'
+      ],
+      distracted: [
+        'Ê ê bác tài ơi, đường ở phía trước cơ mà!',
+        'Mochi đẹp mấy cũng đừng ngắm lúc đang chạy nha bác tài!',
+        'Nhìn đường phía trước đi bác tài ơi, Mochi thấy hết đó nha!'
+      ],
+      distracted2: [
+        'Lại lơ là nữa rồi bác tài ơi! Mochi giận dỗi bây giờ đó nha!',
+        'Mochi nhắc lần hai rồi đó! Nhìn thẳng đường ngay đi bác tài!',
+        'Bác tài ơi, một giây lơ là là đi cả chục mét rồi, tập trung nhé!'
+      ],
+      drowsy: [
+        'Bác tài ơi! Tỉnh lại ngay nào! Mochi thấy mắt bác đang díp lại rồi!',
+        'Cảnh báo buồn ngủ! Bác tài hãy tìm chỗ an toàn tấp vào nghỉ ngơi ngay!',
+        'Mochi thấy bác tài nhắm mắt lâu rồi! Tìm trạm dừng nghỉ gần nhất ngay nha!'
+      ],
+      yawn: [
+        'Á à, Mochi thấy bác tài vừa ngáp một cái rõ to nha!',
+        'Ngáp rồi là bắt đầu mỏi rồi đó bác tài, uống ngụm nước đi nào!',
+        'Một cái ngáp báo hiệu cần nạp oxy rồi, hít thở sâu nha bác tài!'
+      ],
+      noface: [
+        'Bác tài trốn đâu rồi? Mochi không thấy mặt bác trên camera nè!',
+        'Mochi mất dấu bác tài rồi, chỉnh lại tư thế ngồi cho đúng nhé!',
+        'Không thấy mặt bác tài rồi, nhớ đừng cúi xuống lâu khi xe đang chạy!'
+      ],
+      focusBack: [
+        'Giỏi lắm bác tài ơi! Tập trung thế này Mochi mới yên tâm nè!',
+        'Hoan hô bác tài đã quay lại nhìn đường, cộng một điểm ngoan nha!',
+        'Tập trung tuyệt vời! Mochi lại cười tươi với bác tài rồi đây!'
+      ],
+      longDrive: [
+        'Bác tài đã lái liên tục một tiếng rồi đó, nghỉ giải lao chút nha!',
+        'Một giờ cầm lái rồi bác tài ơi, duỗi chân tay vài phút cho khỏe nhé!',
+        'Cả xe và người đều cần nghỉ xíu sau một tiếng chạy, bác tài chú ý nha!'
       ],
       night: [
-        'Trời tối rồi, nhớ kiểm tra đèn chiếu sáng và giữ tốc độ vừa phải nhé.',
-        'Nếu thấy hơi mỏi mắt, hãy gọi tôi kể chuyện cười hoặc đố vui cho tỉnh táo!',
-        'Lái xe ban đêm cần tập trung cao độ, tôi luôn thức cùng bạn.',
-        'Đường đêm vắng vẻ nhưng đừng chủ quan ở các ngã tư khuất tầm nhìn nhé.'
+        'Lái xe ban đêm mắt dễ mỏi, Mochi thức cùng bác tài suốt chặng nha!',
+        'Đêm yên tĩnh quá, bật nhạc nhẹ và giữ tốc độ vừa phải nha bác tài!',
+        'Mochi bật chế độ canh đêm đây, bác tài cứ yên tâm có bạn đồng hành!'
       ],
-      charging: [
-        'Xe đang nạp năng lượng, bạn cũng tranh thủ làm ngụm cà phê thư giãn đi nào!',
-        'Sạc pin từ 20% lên 80% là tối ưu nhất cho tuổi thọ pin LFP đấy.',
-        'Đang sạc rồi! Thời gian này rất hợp để làm vài câu đố vui giải trí.',
-        'Năng lượng đang tràn đầy trở lại, chuẩn bị cho cung đường tiếp theo!'
+      stop: [
+        'Xe dừng hẳn rồi bác tài ơi, nhớ kiểm tra về số P và phanh tay nhé!',
+        'Tới nơi an toàn rồi! Mochi cảm ơn bác tài vì chuyến đi êm ái!',
+        'Dừng xe gọn gàng quá bác tài, nhớ bấm lưu vị trí đỗ ở màn bốn nha!'
       ]
     },
-    quizzes: [
-      { q: 'Con gì đập thì sống, không đập thì chết?', options: ['Con tim', 'Con quay'], answer: 0, explain: 'Con tim ngừng đập là nguy to rồi!' },
-      { q: 'Biển báo hình tam giác viền đỏ nền vàng có ý nghĩa gì?', options: ['Biển báo nguy hiểm', 'Biển báo cấm'], answer: 0, explain: 'Tam giác viền đỏ nền vàng là nhóm biển báo nguy hiểm và cảnh báo.' },
-      { q: 'Cái gì càng rửa càng bẩn?', options: ['Nước', 'Khăn lau'], answer: 0, explain: 'Rửa đồ xong thì nước đục ngầu luôn!' },
-      { q: 'Xe điện sử dụng loại phanh nào giúp sạc ngược lại cho pin khi giảm tốc?', options: ['Phanh tái sinh', 'Phanh tang trống'], answer: 0, explain: 'Phanh tái sinh biến động năng thành điện năng nạp lại vào pin.' },
-      { q: 'Bánh gì ăn được nhưng không nuốt được?', options: ['Bánh xe', 'Bánh chưng'], answer: 0, explain: 'Bánh xe ăn đường chứ không ăn bằng miệng được!' },
-      { q: 'Tháng nào trong năm có 28 ngày?', options: ['Tháng nào cũng có', 'Chỉ tháng 2'], answer: 0, explain: 'Tháng nào cũng có ít nhất 28 ngày cả!' },
-      { q: 'Khi thấy đèn vàng nhấp nháy tại giao lộ, tài xế phải làm gì?', options: ['Giảm tốc độ, chú ý quan sát', 'Tăng tốc vượt nhanh'], answer: 0, explain: 'Đèn vàng nhấp nháy báo hiệu được đi nhưng phải giảm tốc và nhường đường.' },
-      { q: 'Cái gì của mình nhưng người khác dùng nhiều hơn mình?', options: ['Tên của mình', 'Chiếc điện thoại'], answer: 0, explain: 'Mọi người gọi tên bạn nhiều hơn bạn tự gọi chính mình!' },
-      { q: 'Đường nào dài nhất Việt Nam?', options: ['Đường đời', 'Quốc lộ 1A'], answer: 0, explain: 'Đường đời là con đường dài và nhiều trải nghiệm nhất!' },
-      { q: 'Con gì mang được cả miếng gỗ lớn nhưng không mang nổi một hòn sỏi?', options: ['Con sông', 'Con voi'], answer: 0, explain: 'Con sông thả trôi được cả bè gỗ nhưng sỏi thì chìm nghỉm!' },
-      { q: 'Áp suất lốp xe quá non sẽ gây ra hậu quả gì?', options: ['Tốn điện và mòn mép lốp', 'Xe chạy bốc hơn'], answer: 0, explain: 'Lốp non làm tăng ma sát lăn, gây tiêu hao pin nhanh hơn.' },
-      { q: 'Cái gì đi nằm, đứng nằm, nhưng nằm lại đứng?', options: ['Bàn chân', 'Cái ghế'], answer: 0, explain: 'Khi ta đứng thì bàn chân nằm ngang, khi ta nằm thì bàn chân dựng đứng!' },
-      { q: 'Ở Việt Nam, xe ô tô đi bên nào đường?', options: ['Bên phải', 'Bên trái'], answer: 0, explain: 'Giao thông đường bộ Việt Nam quy định đi bên phải theo chiều đi của mình.' },
-      { q: 'Càng kéo càng ngắn là cái gì?', options: ['Điếu thuốc lá', 'Sợi dây thun'], answer: 0, explain: 'Điếu thuốc càng hút càng ngắn lại!' },
-      { q: 'Môn thể thao nào càng thắng càng thua?', options: ['Đua xe đạp chậm', 'Bóng đá'], answer: 0, explain: 'Đua xe đạp chậm thì ai về đích sau cùng mới là người thắng!' }
-    ],
     jokes: [
-      'Vợ hỏi chồng: Anh ơi, nếu em và mẹ anh cùng rơi xuống nước anh cứu ai? Chồng đáp: Anh không biết bơi, nhưng anh sẽ gọi cứu hộ thật nhanh!',
-      'Bác sĩ bảo bệnh nhân: Từ nay anh phải bỏ rượu, bỏ thuốc và tránh xa thức khuya. Bệnh nhân gật gù: Vâng, thế còn tiền viện phí thì sao ạ? Bác sĩ: Cũng bỏ nốt nếu anh không trả!',
-      'Thầy giáo hỏi: Tí, tại sao em đi học muộn? Tí đáp: Dạ tại biển báo trước cổng trường ghi "Trường học, đi chậm" nên em đi rón rén từ sáng tới giờ ạ!',
-      'Hai người bạn nói chuyện: Hôm qua tao mới mua chiếc xe tiết kiệm nhiên liệu cực kỳ! - Hãng nào thế? - Xe đạp!',
-      'Chồng khoe với vợ: Hôm nay anh lái xe siêu tiết kiệm điện! Vợ cười: Giỏi quá, thế anh đi đường nào? Chồng: Anh nhờ xe cứu hộ kéo về!',
-      'Khách hỏi phục vụ: Ở đây có món gì đặc biệt không? Phục vụ đáp: Dạ có món "Chờ đợi", khách nào vào cũng được thưởng thức miễn phí 30 phút đầu ạ!',
-      'Sếp hỏi nhân viên: Sao cậu cứ nhìn đồng hồ mãi thế? Nhân viên đáp: Dạ em đang kiểm tra xem thời gian trôi nhanh hay đồng hồ nhà sếp chạy chậm ạ!',
-      'Con hỏi bố: Bố ơi tại sao tóc bố lại bạc? Bố thở dài: Mỗi lần con nghịch ngợm là tóc bố bạc đi một sợi. Con ngẫm nghĩ: À, thảo nào tóc ông nội bạc trắng cả đầu!',
-      'Đi khám mắt, bác sĩ chỉ bảng chữ cái: Anh đọc được dòng dưới cùng không? Bệnh nhân: Đọc được chứ, ghi là "In tại nhà in Tiến Bộ"!',
-      'Cô giáo hỏi: Em hãy đặt câu có từ "đường". Học sinh giơ tay: Thưa cô, hôm nay đường kẹt quá nên em quên làm bài tập ạ!',
-      'Vợ nhắn tin cho chồng: Anh đang ở đâu đấy? Chồng nhắn lại: Anh đang trên đường về với tình yêu của đời anh! Vợ: Thế anh nhớ mua trà sữa cho em nhé, đừng rẽ nhầm sang quán nhậu!',
-      'Hai con ốc sên nói chuyện với nhau: Cậu đi đâu mà vội thế? - Tớ đang chạy trốn, vừa nãy có con rùa rượt theo tớ nhanh như chớp!',
-      'Anh chàng vào tiệm cắt tóc: Cắt cho tôi kiểu nào trông thông minh lên một chút. Thợ cắt tóc: Xin lỗi anh, tiệm em chỉ cắt tóc chứ không phẫu thuật não!',
-      'Mẹ dặn con: Ra đường thấy đèn đỏ phải dừng lại nhé! Con: Dạ vâng, thế thấy đèn xanh thì sao ạ? Mẹ: Thì nhìn xem có ai vượt đèn đỏ không rồi mới đi!',
-      'Tài xế nói với hành khách: Yên tâm, tôi lái xe 20 năm chưa bao giờ gây tai nạn. Hành khách thở phào: Tuyệt vời! Tài xế nói tiếp: Hôm nay là ngày đầu tiên tôi lái xe tải!'
+      'Tại sao xe điện luôn giữ bình tĩnh khi tắc đường? Vì nó không bao giờ bị nóng máy như xe xăng!',
+      'Bác tài biết điểm giống nhau giữa ví tiền cuối tháng và pin xe một phần trăm không? Cả hai đều khiến tim đập nhanh!',
+      'Thứ gì càng chạy nhanh thì càng mau hết, nhưng ai cũng thích đầy ắp? Đó là phần trăm pin xe điện đó bác tài!',
+      'Tại sao gương chiếu hậu nhỏ hơn kính lái? Vì quá khứ chỉ cần liếc qua, còn tương lai phải nhìn thật rộng!',
+      'Khi bạn vừa rửa xe bóng loáng thì chuyện gì chắc chắn xảy ra? Ông trời bỗng nhiên tặng ngay một cơn mưa rào!',
+      'Bác tài biết khi nào một phút dài bằng một tiếng không? Là khi đứng chờ đèn đỏ chín mươi chín giây giữa trưa nắng!'
     ],
-    horoscopes: {
-      mon: { title: 'Thứ Hai', luck: '86%', advice: 'Khởi đầu tuần mới suôn sẻ, ưu tiên xuất phát sớm 10 phút để tránh kẹt xe.' },
-      tue: { title: 'Thứ Ba', luck: '89%', advice: 'Vận quý nhân vượng, dễ tìm được chỗ đỗ xe râm mát ngay lần đầu.' },
-      wed: { title: 'Thứ Tư', luck: '91%', advice: 'Tinh thần minh mẫn, thích hợp cho những chuyến công tác hoặc gặp gỡ đối tác.' },
-      thu: { title: 'Thứ Năm', luck: '84%', advice: 'Giữ tâm lý thư thái, bật một bản nhạc nhẹ giúp hành trình trôi qua êm ả.' },
-      fri: { title: 'Thứ Sáu', luck: '95%', advice: 'Tài lộc gõ cửa cuối tuần, chạy xe mượt mà, gặp nhiều niềm vui bất ngờ.' },
-      sat: { title: 'Thứ Bảy', luck: '93%', advice: 'Ngày tuyệt vời cho những chuyến dã ngoại cùng gia đình trên chiếc VF6.' },
-      sun: { title: 'Chủ Nhật', luck: '96%', advice: 'Năng lượng dồi dào, pin đầy ắp, tận hưởng trọn vẹn ngày nghỉ bình yên.' }
-    }
+    facts: [
+      'Ô tô điện có trọng tâm rất thấp nhờ bộ pin đặt dưới sàn, giúp xe vào cua ổn định hơn.',
+      'Phanh tái sinh biến động năng khi giảm tốc thành điện năng nạp ngược lại vào pin.',
+      'Một giấc ngủ ngắn mười lăm phút tại trạm dừng nghỉ giúp phục hồi sự tỉnh táo rất hiệu quả.',
+      'Giữ điều hòa mát nhẹ khoảng hai mươi ba đến hai mươi bốn độ giúp tài xế tập trung hơn.',
+      'Cơ thể mất nước dù chỉ hai phần trăm cũng làm giảm tốc độ phản xạ khi cầm lái.',
+      'Giữ khoảng cách an toàn theo quy tắc ba giây giúp tránh hầu hết va chạm bất ngờ.'
+    ],
+    quizzes: [
+      { q: 'Xe điện sử dụng loại phanh nào giúp sạc ngược lại cho pin khi giảm tốc?', a: 'Phanh tái sinh', b: 'Phanh tang trống', correct: 'a', explain: 'Phanh tái sinh biến động năng thành điện năng nạp lại vào pin!' },
+      { q: 'Tháng nào trong năm có hai mươi tám ngày?', a: 'Chỉ tháng Hai', b: 'Cả mười hai tháng', correct: 'b', explain: 'Tháng nào chẳng có ít nhất hai mươi tám ngày bác tài ơi!' },
+      { q: 'Con gì đầu dê mình ốc?', a: 'Con dốc', b: 'Con ốc sên', correct: 'a', explain: 'Đầu chữ Dê ghép với vần Ốc là con dốc đó!' },
+      { q: 'Khi gặp biển tròn viền đỏ nền trắng có số sáu mươi nghĩa là gì?', a: 'Tốc độ tối thiểu', b: 'Tốc độ tối đa', correct: 'b', explain: 'Biển tròn viền đỏ là biển cấm, không được chạy quá sáu mươi!' },
+      { q: 'Cái gì bạn càng lấy đi thì nó lại càng to ra?', a: 'Cái hố', b: 'Cục pin', correct: 'a', explain: 'Đào đất lấy đi càng nhiều thì cái hố càng to bác tài ơi!' },
+      { q: 'Điểm mù lớn nhất của xe ô tô nằm ở đâu?', a: 'Ngay trước kính lái', b: 'Hai góc chéo phía sau thân xe', correct: 'b', explain: 'Gương chiếu hậu khó quét hết hai góc chéo sau nên chuyển làn nhớ quan sát kỹ nhé!' }
+    ],
+    horoscopes: [
+      { title: 'Thứ Hai - Khởi Đầu Hanh Thông', advice: 'Khởi đầu tuần mới thư thái, giữ đều ga và nghe nhạc nhẹ.', luckyNumber: '18', mood: 'Hứng khởi' },
+      { title: 'Thứ Ba - Vững Tay Lái', advice: 'Trực giác lái xe hôm nay rất nhạy bén, ưu tiên lộ trình thoáng.', luckyNumber: '26', mood: 'Tập trung' },
+      { title: 'Thứ Tư - Nhịp Điệu Êm Ái', advice: 'Một ly cà phê sáng và chuyến đi êm ru sẽ mang lại nhiều tin vui.', luckyNumber: '35', mood: 'Thư thái' },
+      { title: 'Thứ Năm - Năng Lượng Dồi Dào', advice: 'Dễ gặp nhiều đèn xanh bất ngờ, nhớ kiểm tra pin và áp suất lốp.', luckyNumber: '42', mood: 'Tự tin' },
+      { title: 'Thứ Sáu - Sẵn Sàng Cuối Tuần', advice: 'Đường chiều đông hơn thường lệ, bật chế độ Chill cùng Mochi cho nhẹ tênh.', luckyNumber: '59', mood: 'Phấn chấn' },
+      { title: 'Thứ Bảy - Hành Trình Khám Phá', advice: 'Ngày tuyệt vời cho chuyến đi chơi xa cùng gia đình trên chiếc VF6.', luckyNumber: '77', mood: 'Vui vẻ' },
+      { title: 'Chủ Nhật - Nạp Đầy Năng Lượng', advice: 'Nghỉ ngơi, sạc đầy pin cho cả xe và mình để sẵn sàng tuần mới.', luckyNumber: '88', mood: 'Bình yên' }
+    ]
   };
 }
