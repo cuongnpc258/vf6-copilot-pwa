@@ -9,12 +9,13 @@
   window.VF6 = window.VF6 || {};
 
   const GAS_URL_STORAGE_KEY = 'vf6_gas_url';
+  const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbwKgeWvm43AU5W2YUA6WRHIROqugsml_U5mZuYMuxP4EaziEQSedqzJTEqZzFS3inR3/exec';
 
   function getGasUrl() {
     try {
-      return (localStorage.getItem(GAS_URL_STORAGE_KEY) || '').trim();
+      return (localStorage.getItem(GAS_URL_STORAGE_KEY) || DEFAULT_GAS_URL).trim();
     } catch (_) {
-      return '';
+      return DEFAULT_GAS_URL;
     }
   }
 
