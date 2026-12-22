@@ -5,6 +5,7 @@
  * - doGet(e): Trả gói dữ liệu AI mới qua Gemini 2.5 Flash (hoặc gói fallback nếu chưa cấu hình API key)
  */
 
+const SPREADSHEET_ID = '1Od_KF4WNxkdnxO6YP2B3u6S-FWSUgpICucP1RhQBT2k';
 const SHEET_NAME = 'Trips';
 const HEADERS = [
   'ID',
@@ -27,10 +28,38 @@ function jsonResponse(payload) {
 }
 
 /**
+ * Mở đúng Google Sheet đã cấu hình theo SPREADSHEET_ID (fallback sang ActiveSpreadsheet)
+ */
+function getSpreadsheet() {
+  try {
+    if (SPREADSHEET_ID && SPREADSHEET_ID.trim() !== '') {
+      return SpreadsheetApp.openById(SPREADSHEET_ID.trim());
+    }
+  } catch (err) {
+    Logger.log('Không thể mở theo SPREADSHEET_ID, chuyển sang ActiveSpreadsheet: ' + err);
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+/**
+ * Chạy hàm này 1 lần trong Apps Script để cấp quyền và khởi tạo ngay tab 'Trips'
+ */
+function setupSheet() {
+  const sheet = getOrCreateTripsSheet();
+  Logger.log('Đã sẵn sàng Google Sheet: ' + sheet.getParent().getName() + ' -> Tab: ' + sheet.getName());
+  return {
+    ok: true,
+    spreadsheetName: sheet.getParent().getName(),
+    sheetName: sheet.getName(),
+    rows: sheet.getLastRow()
+  };
+}
+
+/**
  * Lấy hoặc khởi tạo sheet 'Trips' với dòng tiêu đề chuẩn
  */
 function getOrCreateTripsSheet() {
-  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const ss = getSpreadsheet();
   let sheet = ss.getSheetByName(SHEET_NAME);
 
   if (!sheet) {
@@ -134,10 +163,22 @@ function doGet(e) {
     return jsonResponse(getFallbackOfflinePack());
   }
 
+  if (action === 'ping') {
+    const sheet = getOrCreateTripsSheet();
+    return jsonResponse({
+      ok: true,
+      service: 'VF6 Copilot GAS Backend',
+      spreadsheetId: SPREADSHEET_ID,
+      sheetName: SHEET_NAME,
+      totalTrips: Math.max(0, sheet.getLastRow() - 1)
+    });
+  }
+
   return jsonResponse({
     ok: true,
     service: 'VF6 Copilot GAS Backend',
-    endpoints: ['GET ?action=prefetch', 'POST JSON trip']
+    spreadsheetId: SPREADSHEET_ID,
+    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'POST JSON trip']
   });
 }
 
