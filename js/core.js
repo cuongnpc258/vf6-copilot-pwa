@@ -260,6 +260,7 @@
     gz: 0,
     gMag: 0,
     activeScreen: 0,
+    activeScreenId: 'mochi',
     driveStartTs: null,
     movingSec: 0,
     stoppedSince: null,
@@ -1373,6 +1374,19 @@
   // ---- Điều hướng deck ngang (scroll-snap) ----
   let scrollRafId = 0;
 
+  function visibleScreenEls() {
+    const deck = $('deck');
+    if (!deck) return [];
+    return Array.prototype.filter.call(deck.querySelectorAll('.screen'), function (el) {
+      return !el.classList.contains('v4-hidden-screen');
+    });
+  }
+  function screenIdAt(idx) {
+    const els = visibleScreenEls();
+    const el = els[Math.max(0, Math.min(els.length - 1, idx))];
+    return el ? (el.getAttribute('data-screen-id') || '') : '';
+  }
+
   function updateNavDots(activeIdx) {
     const dots = document.querySelectorAll('nav.nav-dots .nav-dot');
     for (let i = 0; i < dots.length; i++) {
@@ -1383,14 +1397,17 @@
 
   function goScreen(i) {
     const deck = $('deck');
-    const idx = Math.max(0, Math.min(4, parseInt(i, 10) || 0));
+    const count = Math.max(1, visibleScreenEls().length);
+    const idx = Math.max(0, Math.min(count - 1, parseInt(i, 10) || 0));
     if (deck && deck.clientWidth > 0) {
       deck.scrollTo({ left: idx * deck.clientWidth, behavior: 'smooth' });
     }
-    if (state.activeScreen !== idx) {
+    const id = screenIdAt(idx);
+    if (state.activeScreen !== idx || state.activeScreenId !== id) {
       state.activeScreen = idx;
+      state.activeScreenId = id;
       updateNavDots(idx);
-      bus.emit('screen', { index: idx });
+      bus.emit('screen', { index: idx, id: id });
     } else {
       updateNavDots(idx);
     }
@@ -1405,11 +1422,14 @@
           scrollRafId = 0;
           const w = deck.clientWidth;
           if (w <= 0) return;
-          const idx = Math.max(0, Math.min(4, Math.round(deck.scrollLeft / w)));
-          if (idx !== state.activeScreen) {
+          const count = Math.max(1, visibleScreenEls().length);
+          const idx = Math.max(0, Math.min(count - 1, Math.round(deck.scrollLeft / w)));
+          const id = screenIdAt(idx);
+          if (idx !== state.activeScreen || id !== state.activeScreenId) {
             state.activeScreen = idx;
+            state.activeScreenId = id;
             updateNavDots(idx);
-            bus.emit('screen', { index: idx });
+            bus.emit('screen', { index: idx, id: id });
           }
         });
       }, { passive: true });

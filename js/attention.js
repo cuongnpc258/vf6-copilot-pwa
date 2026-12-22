@@ -319,6 +319,7 @@
     let jawOpen = 0;
     let maxEyeLook = 0;
     let eyeLookDown = 0;
+    const look = {};
 
     if (bsList && bsList.length > 0 && bsList[0].categories) {
       const cats = bsList[0].categories;
@@ -335,16 +336,55 @@
         } else if (EYE_LOOK_KEYS.indexOf(name) !== -1) {
           if (score > maxEyeLook) maxEyeLook = score;
           if ((name === 'eyeLookDownLeft' || name === 'eyeLookDownRight') && score > eyeLookDown) eyeLookDown = score;
+          look[name] = score;
         }
       }
     }
 
+    // Hướng liếc mắt: +x = người dùng nhìn sang phải của họ, +y = nhìn xuống
+    const gazeRight = ((look.eyeLookInLeft || 0) + (look.eyeLookOutRight || 0)) * 0.5;
+    const gazeLeft = ((look.eyeLookOutLeft || 0) + (look.eyeLookInRight || 0)) * 0.5;
+    const gazeDown = ((look.eyeLookDownLeft || 0) + (look.eyeLookDownRight || 0)) * 0.5;
+    const gazeUp = ((look.eyeLookUpLeft || 0) + (look.eyeLookUpRight || 0)) * 0.5;
     return {
       eyeClosedRaw: (blinkL + blinkR) * 0.5,
       jawOpen: jawOpen,
       maxEyeLook: maxEyeLook,
-      eyeLookDown: eyeLookDown
+      eyeLookDown: eyeLookDown,
+      eyeGazeX: clamp(gazeRight - gazeLeft, -1, 1),
+      eyeGazeY: clamp(gazeDown - gazeUp, -1, 1)
     };
+  }
+
+  // --- v4: xuất gaze/head-pose đã làm mượt cho Mochi nhìn theo ---
+  let gazeSmoothX = 0;
+  let gazeSmoothY = 0;
+  let gazeLastEventMs = 0;
+  function publishGaze(x, y, hasFace, nowMs) {
+    const tx = hasFace ? clamp(x, -1, 1) : 0;
+    const ty = hasFace ? clamp(y, -1, 1) : 0;
+    gazeSmoothX += (tx - gazeSmoothX) * 0.35;
+    gazeSmoothY += (ty - gazeSmoothY) * 0.35;
+    if (!hasFace && Math.abs(gazeSmoothX) < 0.02) gazeSmoothX = 0;
+    if (!hasFace && Math.abs(gazeSmoothY) < 0.02) gazeSmoothY = 0;
+    const payload = {
+      x: gazeSmoothX,
+      y: gazeSmoothY,
+      hasFace: !!hasFace,
+      ts: typeof nowMs === 'number' ? nowMs : Date.now()
+    };
+    if (typeof window !== 'undefined') {
+      window.VF6Gaze = payload;
+      const now = Date.now();
+      if (now - gazeLastEventMs >= 100 && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        gazeLastEventMs = now;
+        try { window.dispatchEvent(new CustomEvent('vf6:gaze', { detail: payload })); } catch (_) {}
+      }
+    }
+    return payload;
+  }
+  if (typeof window !== 'undefined' && !window.VF6Gaze) {
+    window.VF6Gaze = { x: 0, y: 0, hasFace: false, ts: 0 };
   }
 
   // --- DOM binding & UI ---
@@ -519,7 +559,7 @@
     if (!elCamPreview || !elOverlay || !elOverlayCtx || !elVideo) return false;
     const s = VF6.state || {};
     if (!s.showCam) return false;
-    if (typeof s.activeScreen === 'number' && s.activeScreen !== 0) return false;
+    if (s.activeScreenId ? s.activeScreenId !== 'mochi' : (typeof s.activeScreen === 'number' && s.activeScreen !== 0)) return false;
     return true;
   }
 
@@ -1200,6 +1240,7 @@
       }
 
       sFocusScore = sFocusScore + EMA_SCORE_ALPHA * (rawScore - sFocusScore);
+      publishGaze(0, 0, false, nowMs);
       emitAttention(state, level, sec, false);
       updateUI(state, level, sec, sFocusScore);
       drawOverlay(null, null, { state: state, level: level, fps: targetFps });
@@ -1248,6 +1289,7 @@
         calState.yaws.push(rawYaw);
         calState.pitches.push(rawPitch);
       }
+      publishGaze(clamp(sYaw / 30, -1, 1), clamp(-sPitch / 24, -1, 1), true, nowMs);
       drawOverlay(faceLm, matrixData, {
         state: 'calibrating',
         level: 0,
@@ -1271,6 +1313,11 @@
     const th = getThresholds();
     const dYaw = sYaw - base.yaw;
     const dPitch = sPitch - base.pitch;
+    publishGaze(
+      clamp(dYaw / 28 + (bs.eyeGazeX || 0) * 0.55, -1, 1),
+      clamp(-dPitch / 22 + (bs.eyeGazeY || 0) * 0.55, -1, 1),
+      true, nowMs
+    );
     let deviation = Math.sqrt(dYaw * dYaw + (dPitch * 1.2) * (dPitch * 1.2));
     if (bs.maxEyeLook > 0.6) {
       deviation += 10;
@@ -1570,6 +1617,7 @@
     resetTransientTimers();
     sFocusScore = 0;
     syncToggleBtn(false);
+    publishGaze(0, 0, false, Date.now());
     emitAttention('off', 0, 0, true);
     updateUI('off', 0, 0, 0, 'Mắt thần đang tắt');
   }
@@ -1703,7 +1751,10 @@
     stop: stop,
     calibrate: calibrate,
     isRunning: isRunning,
-    stats: stats
+    stats: stats,
+    getGaze: function () {
+      return (typeof window !== 'undefined' && window.VF6Gaze) || { x: 0, y: 0, hasFace: false, ts: 0 };
+    }
   };
 
   if (document.readyState === 'loading') {

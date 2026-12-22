@@ -1,7 +1,8 @@
 /**
  * gas/Code.gs
  * Google Apps Script Backend cho VF6 Copilot PWA
- * - doPost(e): Nhận dữ liệu hành trình từ PWA và lưu vào Google Sheet 'Trips'
+ * - doPost(e): Nhận dữ liệu hành trình từ PWA và lưu vào Google Sheet 'Trips';
+ *              v4 thêm action saveUiConfig/getUiConfig cho cấu hình màn hình
  * - doGet(e): Trả gói dữ liệu AI mới qua Gemini 2.5 Flash (hoặc gói fallback nếu chưa cấu hình API key)
  */
 
@@ -46,6 +47,7 @@ function getSpreadsheet() {
  */
 function setupSheet() {
   const sheet = getOrCreateTripsSheet();
+  getOrCreateUiConfigSheet_();
   Logger.log('Đã sẵn sàng Google Sheet: ' + sheet.getParent().getName() + ' -> Tab: ' + sheet.getName());
   return {
     ok: true,
@@ -79,6 +81,96 @@ function getOrCreateTripsSheet() {
   return sheet;
 }
 
+/* ============================================================
+   v4 — Cấu hình UI (thứ tự màn hình, yêu thích) trên Google Sheet
+   Passcode được xác thực phía Apps Script bằng hash (không lưu dạng rõ).
+   Lưu ý: đây vẫn chỉ là khóa setup cho app cá nhân, không thay thế
+   phân quyền Google Sheet/Apps Script.
+   ============================================================ */
+const UI_CONFIG_SHEET_NAME = 'UIConfig';
+const UI_SCREEN_IDS = ['mochi', 'cockpit', 'chill', 'trip', 'daily', 'horoscope', 'led', 'flip'];
+const ADMIN_CODE_HASH = '5f15730b083f82d6';
+
+function hashAdminCode_(code) {
+  const str = 'vf6-admin-v4:' + String(code == null ? '' : code);
+  let h1 = 0xdeadbeef ^ 0x9e3779b9;
+  let h2 = 0x41c6ce57 ^ 0x9e3779b9;
+  for (let i = 0; i < str.length; i++) {
+    const ch = str.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  const hex = function (n) { return ('00000000' + (n >>> 0).toString(16)).slice(-8); };
+  return hex(h2) + hex(h1);
+}
+
+function isAdminPasscode_(code) {
+  return typeof code === 'string' && code.length > 0 && hashAdminCode_(code) === ADMIN_CODE_HASH;
+}
+
+function getOrCreateUiConfigSheet_() {
+  const ss = getSpreadsheet();
+  let sheet = ss.getSheetByName(UI_CONFIG_SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(UI_CONFIG_SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['Key', 'Value', 'UpdatedAt']);
+    const headerRange = sheet.getRange(1, 1, 1, 3);
+    headerRange.setFontWeight('bold');
+    headerRange.setBackground('#0f172a');
+    headerRange.setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function normalizeUiConfig_(raw) {
+  const src = raw && typeof raw === 'object' ? raw : {};
+  const order = [];
+  (Array.isArray(src.order) ? src.order : []).forEach(function (id) {
+    if (UI_SCREEN_IDS.indexOf(id) >= 0 && order.indexOf(id) === -1) order.push(id);
+  });
+  UI_SCREEN_IDS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
+  const favorites = [];
+  (Array.isArray(src.favorites) ? src.favorites : []).forEach(function (id) {
+    if (UI_SCREEN_IDS.indexOf(id) >= 0 && favorites.indexOf(id) === -1) favorites.push(id);
+  });
+  return {
+    order: order,
+    favorites: favorites,
+    updatedAt: typeof src.updatedAt === 'string' && src.updatedAt ? src.updatedAt : new Date().toISOString()
+  };
+}
+
+function saveUiConfig_(config) {
+  const clean = normalizeUiConfig_(config);
+  const sheet = getOrCreateUiConfigSheet_();
+  const rows = [
+    ['order', JSON.stringify(clean.order), clean.updatedAt],
+    ['favorites', JSON.stringify(clean.favorites), clean.updatedAt],
+    ['updatedAt', clean.updatedAt, clean.updatedAt],
+    ['version', '4.0.0', clean.updatedAt]
+  ];
+  // Ghi đè 4 dòng cấu hình ngay dưới header, giữ sheet gọn và dễ đọc
+  sheet.getRange(2, 1, rows.length, 3).setValues(rows);
+  return clean;
+}
+
+function readUiConfig_() {
+  const sheet = getOrCreateUiConfigSheet_();
+  if (sheet.getLastRow() < 2) return null;
+  const values = sheet.getRange(2, 1, sheet.getLastRow() - 1, 2).getValues();
+  const map = {};
+  values.forEach(function (row) { if (row[0]) map[String(row[0])] = String(row[1] || ''); });
+  if (!map.order && !map.favorites) return null;
+  let order = [];
+  let favorites = [];
+  try { order = JSON.parse(map.order || '[]'); } catch (e) { order = []; }
+  try { favorites = JSON.parse(map.favorites || '[]'); } catch (e) { favorites = []; }
+  return normalizeUiConfig_({ order: order, favorites: favorites, updatedAt: map.updatedAt || '' });
+}
+
 /**
  * Xử lý POST từ PWA: Ghi log chuyến đi vào Google Sheets
  */
@@ -93,6 +185,21 @@ function doPost(e) {
     }
 
     const body = JSON.parse(e.postData.contents);
+
+    // v4: đồng bộ cấu hình UI, xác thực passcode phía Apps Script
+    if (body && (body.action === 'saveUiConfig' || body.action === 'getUiConfig')) {
+      if (!isAdminPasscode_(body.passcode)) {
+        return jsonResponse({ ok: false, error: 'Passcode Admin không đúng' });
+      }
+      if (body.action === 'saveUiConfig') {
+        const saved = saveUiConfig_(body.config);
+        return jsonResponse({ ok: true, config: saved });
+      }
+      const config = readUiConfig_();
+      if (!config) return jsonResponse({ ok: false, error: 'Sheet chưa có cấu hình UI nào. Hãy đẩy cấu hình lên trước.' });
+      return jsonResponse({ ok: true, config: config });
+    }
+
     const trip = body.trip ? body.trip : body;
 
     if (!trip || !trip.id) {
@@ -178,7 +285,7 @@ function doGet(e) {
     ok: true,
     service: 'VF6 Copilot GAS Backend',
     spreadsheetId: SPREADSHEET_ID,
-    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'POST JSON trip']
+    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'POST JSON trip', 'POST saveUiConfig/getUiConfig (v4)']
   });
 }
 

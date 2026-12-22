@@ -1267,7 +1267,8 @@
     const idx = (data && isNum(data.index))
       ? data.index
       : (VF6.state && isNum(VF6.state.activeScreen) ? VF6.state.activeScreen : 0);
-    const active = idx === SCREEN_INDEX;
+    const activeId = (data && data.id) || (VF6.state && VF6.state.activeScreenId) || '';
+    const active = activeId ? activeId === 'cockpit' : idx === SCREEN_INDEX;
     isScreenActive = active;
 
     if (active) {
@@ -1383,7 +1384,7 @@
     hudTimerId = window.setInterval(updateHudText, 500);
 
     // Khởi động ngay nếu màn hình hiện tại là index 1
-    isScreenActive = VF6.state.activeScreen === SCREEN_INDEX;
+    isScreenActive = VF6.state.activeScreenId ? VF6.state.activeScreenId === 'cockpit' : VF6.state.activeScreen === SCREEN_INDEX;
     if (isScreenActive) {
       resizeAllCanvases();
       startRenderLoop();

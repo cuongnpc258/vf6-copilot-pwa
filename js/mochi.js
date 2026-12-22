@@ -1391,7 +1391,7 @@
     if (!slot || !slot.el || !slot.ctx) return false;
     const st = getState();
     if (slot.id === 'mochi-canvas') {
-      return (Number(st.activeScreen) || 0) === 0 && !chillFullscreenOpen;
+      return (st.activeScreenId ? st.activeScreenId === 'mochi' : (Number(st.activeScreen) || 0) === 0) && !chillFullscreenOpen;
     }
     if (slot.id === 'st-mochi') {
       return true;
@@ -1429,7 +1429,17 @@
     let tx = clamp(gx / 0.45, -1, 1);
     let ty = clamp((-gy) / 0.45, -1, 1);
 
-    const stationary = speed < 2 && Math.abs(gx) < 0.06 && Math.abs(gy) < 0.06;
+    // v4: Mochi nhìn theo khuôn mặt/gaze người dùng khi Mắt thần đang bật.
+    // attention.js xuất window.VF6Gaze {x,y,hasFace,ts} đã làm mượt.
+    const gaze = (typeof window !== 'undefined' && window.VF6Gaze) ? window.VF6Gaze : null;
+    const gazeFresh = !!(gaze && gaze.hasFace && (Date.now() - (gaze.ts || 0) < 1500));
+    if (gazeFresh) {
+      tx = clamp(Number(gaze.x) || 0, -1, 1);
+      ty = clamp(Number(gaze.y) || 0, -1, 1);
+      idleGlanceUntil = 0;
+    }
+
+    const stationary = !gazeFresh && speed < 2 && Math.abs(gx) < 0.06 && Math.abs(gy) < 0.06;
     if (stationary) {
       if (nowMs >= nextIdleGlanceAt) {
         idleGlanceX = (Math.random() - 0.5) * 1.4;

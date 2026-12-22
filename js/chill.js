@@ -2732,7 +2732,7 @@
 
   function shouldRunLoop() {
     if (document.hidden) return false;
-    return isFullOpen || currentScreen === 2;
+    return isFullOpen || (VF6.state && VF6.state.activeScreenId ? VF6.state.activeScreenId === 'chill' : currentScreen === 2);
   }
 
   function tick(ts) {
@@ -2792,7 +2792,7 @@
     }
     if (!autoEnabled) return;
     autoTimer = setInterval(function () {
-      if (!document.hidden && (isFullOpen || currentScreen === 2)) {
+      if (!document.hidden && (isFullOpen || (VF6.state && VF6.state.activeScreenId ? VF6.state.activeScreenId === 'chill' : currentScreen === 2))) {
         stepScene(1, false);
       }
     }, AUTO_INTERVAL_MS);
@@ -3142,7 +3142,7 @@
         } else if (VF6.state && typeof VF6.state.activeScreen === 'number') {
           currentScreen = VF6.state.activeScreen;
         }
-        if (currentScreen === 2) resizeDirty = true;
+        if ((VF6.state && VF6.state.activeScreenId === 'chill') || currentScreen === 2) resizeDirty = true;
         syncLoop();
       });
     }
@@ -3182,7 +3182,9 @@
     },
     setScene: function (id) {
       return setScene(id, true);
-    }
+    },
+    isMicActive: function () { return !!micActive; },
+    getMicAnalyser: function () { return micActive ? micAnalyser : null; }
   };
 
   if (document.readyState === 'loading') {

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vf6-copilot-v3.1.0';
+const CACHE_NAME = 'vf6-copilot-v4.0.0';
 const MEDIAPIPE_CACHE = 'vf6-mediapipe-v1';
 
 const STATIC_ASSETS = [
@@ -17,6 +17,7 @@ const STATIC_ASSETS = [
   './js/cockpit.js',
   './js/chill.js',
   './js/upgrade.js',
+  './js/v4.js',
   './data/offline-pack.json'
 ];
 

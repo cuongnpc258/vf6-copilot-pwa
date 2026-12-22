@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VF6 Copilot">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="VF6 Copilot — trợ lý lái xe Mochi AI, Mắt thần chống buồn ngủ, Cockpit và Chill Studio cho iPhone 12 Pro.">
+  <meta name="description" content="VF6 Copilot v4 — Mochi AI, Mắt thần, Cockpit, Chill, Tử vi, LED neon theo nhạc và Flip Clock cho iPhone 12 Pro.">
   <title>VF6 Copilot</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -54,7 +54,7 @@
   </header>
 
   <main id="deck">
-    <section id="scr-0" class="screen active" aria-label="Mochi">
+    <section id="scr-0" data-screen-id="mochi" class="screen active" aria-label="Mochi">
       <div class="screen-col mochi-stage">
         <div id="mochi-mood-chip">Sẵn sàng</div>
         <canvas id="mochi-canvas" width="280" height="280" aria-label="Nhân vật Mochi"></canvas>
@@ -97,7 +97,7 @@
       </div>
     </section>
 
-    <section id="scr-1" class="screen" aria-label="Cockpit">
+    <section id="scr-1" data-screen-id="cockpit" class="screen" aria-label="Cockpit">
       <div class="screen-col cockpit-left">
         <div class="speed-cluster">
           <div id="ck-speed">0</div>
@@ -137,7 +137,7 @@
       </div>
     </section>
 
-    <section id="scr-2" class="screen" aria-label="Chill">
+    <section id="scr-2" data-screen-id="chill" class="screen" aria-label="Chill">
       <div class="screen-col chill-stage">
         <div class="chill-preview-wrap">
           <canvas id="chill-canvas" width="320" height="200" aria-label="Khung cảnh thư giãn"></canvas>
@@ -182,7 +182,7 @@
       </div>
     </section>
 
-    <section id="scr-3" class="screen" aria-label="Hành trình">
+    <section id="scr-3" data-screen-id="trip" class="screen" aria-label="Hành trình">
       <div class="screen-col trip-left">
         <div class="card trip-card">
           <div class="card-head">
@@ -246,7 +246,7 @@
       </div>
     </section>
 
-    <section id="scr-4" class="screen" aria-label="Daily">
+    <section id="scr-4" data-screen-id="daily" class="screen" aria-label="Daily">
       <div class="screen-col daily-left">
         <div class="card calendar-card">
           <div id="week-calendar"></div>
@@ -270,12 +270,14 @@
         </div>
       </div>
       <div class="screen-col daily-right">
-        <div class="card led-card">
-          <label for="led-text-input">Bảng chữ LED kính xe</label>
-          <input id="led-text-input" type="text" placeholder="Nhập thông điệp chạy LED..." maxlength="120">
-          <div class="led-save-row"><span id="led-save-state">Tự động lưu khi bạn nhập</span><button id="btn-led-clear" type="button" class="mini-btn">Xóa lịch sử</button></div>
-          <div id="led-history" class="led-history" aria-label="Nội dung LED đã lưu"></div>
-          <button id="btn-led-fullscreen" type="button" class="btn-primary"><span class="ic" data-icon="led"></span><span class="lbl">Mở bảng LED</span></button>
+        <div class="card v4-shortcut-card">
+          <h2>Màn hình mới v4</h2>
+          <p class="card-subtitle">Tử vi riêng, LED neon theo nhạc và Flip Clock đã có màn hình riêng. Vuốt ngang hoặc bấm thanh điều hướng dưới cùng.</p>
+          <div class="v4-shortcut-grid">
+            <button type="button" class="action-btn" data-go-screen="horoscope"><span class="ic" data-icon="moon"></span><span class="lbl">Tử vi</span></button>
+            <button type="button" class="action-btn" data-go-screen="led"><span class="ic" data-icon="led"></span><span class="lbl">LED neon</span></button>
+            <button type="button" class="action-btn" data-go-screen="flip"><span class="ic" data-icon="flip"></span><span class="lbl">Flip Clock</span></button>
+          </div>
         </div>
         <div class="daily-actions">
           <button id="btn-oled-dim" type="button" class="action-btn"><span class="ic" data-icon="moon"></span><span class="lbl">Tối OLED</span></button>
@@ -283,14 +285,134 @@
         </div>
       </div>
     </section>
+
+    <section id="scr-horoscope" data-screen-id="horoscope" class="screen v4-screen" aria-label="Tử vi">
+      <div class="screen-col v4-col">
+        <div class="card v4-horo-head">
+          <h2>Tử vi của bạn</h2>
+          <p id="v4-horo-profile-line" class="card-subtitle">Đang đọc hồ sơ…</p>
+          <div class="v4-horo-tabs" role="tablist" aria-label="Kỳ tử vi">
+            <button type="button" class="v4-horo-tab active" data-period="day">Ngày</button>
+            <button type="button" class="v4-horo-tab" data-period="week">Tuần</button>
+            <button type="button" class="v4-horo-tab" data-period="month">Tháng</button>
+            <button type="button" class="v4-horo-tab" data-period="year">Năm</button>
+          </div>
+          <h3 id="v4-horo-title">—</h3>
+          <p id="v4-horo-summary">—</p>
+          <div id="v4-horo-meta" class="v4-horo-meta"></div>
+          <p id="v4-horo-tip" class="v4-horo-tip"></p>
+          <button id="v4-horo-speak" type="button" class="btn-primary v4-wide-btn"><span class="ic" data-icon="volume"></span><span class="lbl">Nghe Mochi đọc tóm tắt</span></button>
+        </div>
+      </div>
+      <div class="screen-col v4-col">
+        <div class="card">
+          <h2>Chỉ số tham khảo</h2>
+          <p class="card-subtitle">Sinh offline theo họ tên + ngày sinh + kỳ hiện tại. Chỉ để vui và nhắc tỉnh táo, không phải khẳng định chắc chắn.</p>
+          <div class="v4-score" id="v4-score-luck"><span class="v4-score-label">May mắn</span><span class="v4-score-track"><span class="v4-score-fill"></span></span><span class="v4-score-val">--</span></div>
+          <div class="v4-score" id="v4-score-focus"><span class="v4-score-label">Tập trung</span><span class="v4-score-track"><span class="v4-score-fill"></span></span><span class="v4-score-val">--</span></div>
+          <div class="v4-score" id="v4-score-wealth"><span class="v4-score-label">Tài lộc</span><span class="v4-score-track"><span class="v4-score-fill"></span></span><span class="v4-score-val">--</span></div>
+          <div class="v4-score" id="v4-score-health"><span class="v4-score-label">Sức khỏe</span><span class="v4-score-track"><span class="v4-score-fill"></span></span><span class="v4-score-val">--</span></div>
+        </div>
+        <div class="card profile-card">
+          <h2>Hồ sơ tử vi</h2>
+          <label for="v4-profile-name">Họ và tên</label>
+          <input id="v4-profile-name" type="text" placeholder="Ví dụ: Nguyễn Văn Cường" autocomplete="name" maxlength="60">
+          <label for="v4-profile-dob">Ngày tháng năm sinh</label>
+          <input id="v4-profile-dob" type="date">
+        </div>
+        <div class="card">
+          <h2>Mochi nói tử vi thưa</h2>
+          <div class="setting-group setting-check v4-inline-check">
+            <label for="v4-horo-voice-toggle">Tự nói khi xe đang chạy</label>
+            <input id="v4-horo-voice-toggle" type="checkbox" checked>
+          </div>
+          <label class="v4-field-label" for="v4-horo-freq">Tần suất</label>
+          <select id="v4-horo-freq" class="v4-select">
+            <option value="0">Tắt tự nói</option>
+            <option value="10">Khoảng 10 phút / câu</option>
+            <option value="15" selected>Khoảng 15 phút / câu</option>
+            <option value="25">Khoảng 25 phút / câu</option>
+          </select>
+          <p id="v4-horo-status" class="card-subtitle v4-status"></p>
+          <button id="v4-horo-test" type="button" class="mini-btn">Nghe thử 1 câu tử vi</button>
+        </div>
+      </div>
+    </section>
+
+    <section id="scr-led" data-screen-id="led" class="screen v4-screen" aria-label="LED">
+      <div class="screen-col v4-col v4-led-main">
+        <div class="v4-led-tabs" role="tablist" aria-label="Chế độ LED">
+          <button type="button" class="v4-led-tab active" data-led-tab="neon">LED Neon nhạc</button>
+          <button type="button" class="v4-led-tab" data-led-tab="text">LED chữ chạy</button>
+        </div>
+        <div id="v4-led-neon-pane">
+          <div id="v4-led-stage" class="v4-led-stage">
+            <canvas id="v4-led-canvas" aria-label="Hiệu ứng LED neon theo nhịp nhạc"></canvas>
+            <div class="v4-led-stage-bar">
+              <span id="v4-led-effect-name">Cột EQ neon</span>
+              <button id="v4-led-neon-full" type="button" class="icon-btn" aria-label="Xem LED lớn hơn"><span class="ic" data-icon="maximize"></span></button>
+            </div>
+          </div>
+          <p id="v4-led-status" class="card-subtitle v4-status">Bấm “Bật mic nghe loa xe”, mở nhạc trên xe là LED nảy theo nhịp. Chưa bật mic thì LED chạy mô phỏng.</p>
+        </div>
+        <div id="v4-led-text-pane" hidden>
+        <div class="card led-card">
+          <label for="led-text-input">Bảng chữ LED kính xe</label>
+          <input id="led-text-input" type="text" placeholder="Nhập thông điệp chạy LED..." maxlength="120">
+          <div class="led-save-row"><span id="led-save-state">Tự động lưu khi bạn nhập</span><button id="btn-led-clear" type="button" class="mini-btn">Xóa lịch sử</button></div>
+          <div id="led-history" class="led-history" aria-label="Nội dung LED đã lưu"></div>
+          <button id="btn-led-fullscreen" type="button" class="btn-primary"><span class="ic" data-icon="led"></span><span class="lbl">Mở bảng LED</span></button>
+        </div>
+        </div>
+      </div>
+      <div class="screen-col v4-col">
+        <div class="card">
+          <h2>Điều khiển LED neon</h2>
+          <button id="v4-led-mic" type="button" class="btn-primary v4-wide-btn"><span class="ic" data-icon="mic"></span><span class="lbl">Bật mic nghe loa xe</span></button>
+          <div class="setting-group setting-check v4-inline-check">
+            <label for="v4-led-random">Ngẫu nhiên liên tục (đổi hiệu ứng ~15 giây)</label>
+            <input id="v4-led-random" type="checkbox" checked>
+          </div>
+          <label class="v4-field-label" for="v4-led-sensitivity">Độ nhạy mic</label>
+          <input id="v4-led-sensitivity" type="range" min="0.4" max="2.2" step="0.1" value="1">
+          <p class="card-subtitle">Mẹo: để iPhone gần loa, mở nhạc có bass rõ. Rời màn LED, mic riêng của LED tự tắt để tiết kiệm pin.</p>
+        </div>
+        <div class="card">
+          <h2>Hiệu ứng LED</h2>
+          <div id="v4-led-effects" class="v4-led-effects"></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="scr-flip" data-screen-id="flip" class="screen v4-screen v4-flip-screen" aria-label="Flip Clock">
+      <div class="v4-flip-wrap">
+        <div class="v4-flip-clock" aria-label="Đồng hồ lật số">
+          <div class="v4-flip-group"><div class="v4-flip-digit"><span class="v4-flip-val">0</span></div><div class="v4-flip-digit"><span class="v4-flip-val">0</span></div></div>
+          <div class="v4-flip-colon">:</div>
+          <div class="v4-flip-group"><div class="v4-flip-digit"><span class="v4-flip-val">0</span></div><div class="v4-flip-digit"><span class="v4-flip-val">0</span></div></div>
+          <div class="v4-flip-colon">:</div>
+          <div class="v4-flip-group v4-flip-sec"><div class="v4-flip-digit"><span class="v4-flip-val">0</span></div><div class="v4-flip-digit"><span class="v4-flip-val">0</span></div></div>
+        </div>
+        <p id="v4-flip-date" class="v4-flip-date">—</p>
+        <p id="v4-flip-sub" class="card-subtitle v4-flip-sub"></p>
+        <p class="v4-flip-hint">Chạm màn hình để ẩn/hiện thanh điều hướng · Vuốt ngang để chuyển màn</p>
+        <div class="v4-flip-actions">
+          <button id="v4-flip-dim" type="button" class="action-btn"><span class="ic" data-icon="moon"></span><span class="lbl">Tối OLED</span></button>
+          <button id="v4-breath-btn" type="button" class="action-btn v4-breath-btn">
+            <span id="v4-breath-circle" class="v4-breath-circle" aria-hidden="true"></span>
+            <span id="v4-breath-label" class="lbl">Hít thở tỉnh táo 1 phút</span>
+          </button>
+        </div>
+      </div>
+    </section>
   </main>
 
-  <nav class="nav-dots" aria-label="Chuyển màn hình">
-    <button type="button" class="nav-dot active" data-i="0" aria-label="Mochi"></button>
-    <button type="button" class="nav-dot" data-i="1" aria-label="Cockpit"></button>
-    <button type="button" class="nav-dot" data-i="2" aria-label="Chill"></button>
-    <button type="button" class="nav-dot" data-i="3" aria-label="Hành trình"></button>
-    <button type="button" class="nav-dot" data-i="4" aria-label="Daily"></button>
+  <nav class="nav-dots v4-nav" aria-label="Chuyển màn hình">
+    <div class="v4-nav-top">
+      <div id="v4-nav-dots" class="v4-nav-dots" aria-label="Chấm vị trí màn hình"></div>
+      <span id="v4-screen-pos" class="v4-screen-pos">1/8 · Mochi</span>
+    </div>
+    <div id="v4-quick-nav" class="v4-quick-nav" aria-label="Điều hướng nhanh"></div>
   </nav>
 
   <div id="chill-full" aria-modal="true" role="dialog" aria-label="Không gian thư giãn toàn màn hình">
@@ -397,6 +519,74 @@
         </select>
         <button id="btn-voice-test" type="button" class="mini-btn voice-test">Nghe thử giọng Mochi</button>
       </div>
+
+      <div class="setting-group v4-setting-group">
+        <label>Mochi nói tử vi offline</label>
+        <div class="setting-check v4-inline-check">
+          <label for="v4-set-horo-voice">Tự nói thưa khi xe đang chạy</label>
+          <input id="v4-set-horo-voice" type="checkbox" checked>
+        </div>
+        <select id="v4-set-horo-freq" aria-label="Tần suất Mochi nói tử vi">
+          <option value="0">Tắt tự nói</option>
+          <option value="10">Khoảng 10 phút / câu</option>
+          <option value="15" selected>Khoảng 15 phút / câu</option>
+          <option value="25">Khoảng 25 phút / câu</option>
+        </select>
+        <p class="setting-help">Tối đa 4 câu/giờ, mỗi lần 1 câu ngắn, không nói khi Mắt thần đang cảnh báo.</p>
+      </div>
+      <div class="setting-group v4-setting-group">
+        <label>Tiện ích lái xe v4</label>
+        <div class="setting-check v4-inline-check">
+          <label for="v4-fav-only">Chỉ lướt qua màn yêu thích ★</label>
+          <input id="v4-fav-only" type="checkbox">
+        </div>
+        <button id="v4-focus-preset" type="button" class="btn-secondary v4-wide-btn"><span class="lbl">Preset Tập trung lái</span></button>
+        <div class="setting-check v4-inline-check">
+          <label for="v4-set-break">Nhắc nghỉ khi lái liên tục</label>
+          <input id="v4-set-break" type="checkbox" checked>
+        </div>
+        <select id="v4-set-break-after" aria-label="Nhắc nghỉ sau bao lâu">
+          <option value="45">Sau 45 phút lái liên tục</option>
+          <option value="60" selected>Sau 60 phút lái liên tục</option>
+          <option value="90">Sau 90 phút lái liên tục</option>
+        </select>
+        <div class="setting-check v4-inline-check">
+          <label for="v4-set-auto-dim">Tự giảm sáng buổi tối (19h–6h)</label>
+          <input id="v4-set-auto-dim" type="checkbox">
+        </div>
+      </div>
+      <div class="setting-group v4-setting-group v4-admin-group">
+        <label>Admin — Sắp xếp &amp; yêu thích màn hình</label>
+        <p class="setting-help">Khu vực setup được khóa bằng passcode Admin. Thứ tự/yêu thích lưu trên máy và có thể đẩy/tải qua Google Sheet.</p>
+        <div id="v4-admin-lock">
+          <input id="v4-admin-passcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nhập passcode Admin" aria-label="Passcode Admin">
+          <button id="v4-admin-unlock" type="button" class="btn-primary v4-wide-btn">Mở khóa Admin</button>
+        </div>
+        <div id="v4-admin-panel" hidden>
+          <div id="v4-admin-list" class="v4-admin-list"></div>
+          <div class="v4-admin-actions">
+            <button id="v4-admin-push" type="button" class="btn-primary">Đẩy cấu hình lên Sheet</button>
+            <button id="v4-admin-pull" type="button" class="btn-secondary">Tải cấu hình từ Sheet</button>
+            <button id="v4-admin-reset" type="button" class="btn-secondary">Khôi phục mặc định</button>
+            <button id="v4-admin-lock-btn" type="button" class="btn-secondary">Khóa Admin</button>
+          </div>
+          <p class="setting-help">Lưu ý: cần deploy lại Apps Script (gas/Code.gs bản v4) thì đồng bộ cấu hình mới hoạt động. Passcode phía app chỉ là khóa giao diện.</p>
+        </div>
+        <p id="v4-admin-status" class="card-subtitle v4-status" aria-live="polite"></p>
+      </div>
+      <div class="setting-group v4-setting-group">
+        <label>Ý tưởng sáng tạo cho bản sau</label>
+        <ul class="v4-ideas">
+          <li>Nhật ký chuyến đi bằng giọng nói khi dừng xe.</li>
+          <li>Chế độ “Đèn đỏ thư giãn”: đếm ngược + bài tập cổ vai 30 giây.</li>
+          <li>Cảnh báo mưa/nắng gắt theo cảm biến ánh sáng + nhắc kính mát.</li>
+          <li>Thẻ đỗ xe thông minh: ảnh vị trí + ghi chú tầng/khu.</li>
+          <li>Playlist Chill tự đổi cảnh theo nhịp nhạc và tốc độ.</li>
+          <li>Thử thách lái êm theo tuần, huy hiệu XP cho Mochi.</li>
+          <li>Chế độ hành khách: trò chơi đố vui cho người ngồi cạnh.</li>
+          <li>Nhắc bảo dưỡng theo quãng đường tích lũy.</li>
+        </ul>
+      </div>
       <div class="setting-group sim-section">
         <h3>Giả lập sự kiện</h3>
         <div class="sim-grid">
@@ -436,5 +626,6 @@
   <script src="js/cockpit.js"></script>
   <script src="js/chill.js"></script>
   <script src="js/upgrade.js"></script>
+  <script src="js/v4.js"></script>
 </body>
 </html>

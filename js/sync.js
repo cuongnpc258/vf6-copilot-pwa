@@ -195,6 +195,33 @@
     }
   }
 
+
+  /**
+   * v4: Đẩy cấu hình UI (thứ tự màn, yêu thích) lên Google Sheet qua GAS.
+   * Passcode chỉ gửi qua HTTPS để Apps Script xác thực phía máy chủ.
+   */
+  async function postUiConfigAction(action, config, passcode) {
+    const gasUrl = getGasUrl();
+    if (!gasUrl) return { ok: false, error: 'Chưa cấu hình Google Apps Script URL' };
+    if (!navigator.onLine) return { ok: false, error: 'Đang offline' };
+    const response = await fetch(gasUrl, {
+      method: 'POST',
+      headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+      body: JSON.stringify({ action: action, config: config || null, passcode: String(passcode || '') }),
+      redirect: 'follow'
+    });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const result = await response.json();
+    if (!result || typeof result !== 'object') throw new Error('Phản hồi Apps Script không hợp lệ');
+    return result;
+  }
+  function pushUiConfig(config, passcode) {
+    return postUiConfigAction('saveUiConfig', config, passcode);
+  }
+  function pullUiConfig(passcode) {
+    return postUiConfigAction('getUiConfig', null, passcode);
+  }
+
   /**
    * Khởi tạo binding UI cho phần cấu hình URL & nút đồng bộ
    */
@@ -248,7 +275,9 @@
     getGasUrl,
     setGasUrl,
     syncTrips,
-    prefetchAI
+    prefetchAI,
+    pushUiConfig,
+    pullUiConfig
   };
 
   if (document.readyState === 'loading') {

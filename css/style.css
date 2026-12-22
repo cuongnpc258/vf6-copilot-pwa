@@ -1760,3 +1760,122 @@ button#st-gps.off{color:#FDBA74;border-color:rgba(253,186,116,.5);background:rgb
   .insight-item{padding:8px}
   .insight-item strong{font-size:15px}
 }
+
+/* ============================================================
+   VF6 Copilot v4.0.0 — 8 màn, điều hướng nhanh, Tử vi/LED/Flip
+   ============================================================ */
+:root{--dots-h:88px}
+body.v4-nav-hidden{--dots-h:0px}
+body.v4-nav-hidden .v4-nav{display:none!important}
+body.v4-auto-dim #deck,body.v4-auto-dim #status-bar,body.v4-auto-dim .v4-nav{filter:brightness(.68)}
+body.v4-flip-dim .v4-flip-wrap{filter:brightness(.52)}
+.v4-hidden-screen{display:none!important}
+.screen.v4-screen{grid-template-columns:1.05fr 1fr}
+.v4-col{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;scrollbar-width:none}
+.v4-col::-webkit-scrollbar{display:none}
+.v4-col>*{flex:0 0 auto}
+.v4-wide-btn{width:100%;margin-top:10px}
+.v4-select,.v4-admin-group input[type="password"]{width:100%;min-height:48px;border-radius:14px;border:var(--border);background:#0b0d12;padding:10px 12px;margin-top:8px}
+.v4-field-label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 0 2px}
+.v4-inline-check{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0}
+.v4-inline-check input[type="checkbox"]{width:26px;height:26px;accent-color:var(--mint);flex:0 0 auto}
+.v4-status{min-height:18px;margin-top:8px;line-height:1.45}
+input[type="range"]#v4-led-sensitivity{width:100%;accent-color:var(--mint);margin:8px 0}
+/* Điều hướng dưới: chấm vị trí + thanh nhanh cuộn ngang */
+.v4-nav{flex-direction:column;justify-content:flex-start;gap:2px;padding-top:4px;background:rgba(0,0,0,.86);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid rgba(255,255,255,.06)}
+.v4-nav-top{display:flex;align-items:center;justify-content:center;gap:10px;min-height:16px}
+.v4-nav-dots{display:flex;align-items:center;gap:7px}
+.v4-nav-dots .nav-dot{width:7px;height:7px;min-height:7px;padding:0;border:none;border-radius:999px;background:rgba(255,255,255,.24);transition:width .25s ease,background-color .25s ease}
+.v4-nav-dots .nav-dot.active{width:24px;background:var(--mint)}
+.v4-screen-pos{font-size:11px;font-weight:800;color:var(--muted);white-space:nowrap}
+.v4-quick-nav{display:flex;gap:7px;overflow-x:auto;overflow-y:hidden;width:100%;padding:2px 10px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.v4-quick-nav::-webkit-scrollbar{display:none}
+.v4-quick-btn{position:relative;flex:0 0 auto;min-width:68px;min-height:50px;padding:5px 9px;border-radius:16px;flex-direction:column;gap:2px;font-size:11px;font-weight:800;color:var(--muted);background:rgba(255,255,255,.045)}
+.v4-quick-btn .ic svg{width:19px;height:19px}
+.v4-quick-btn.active{color:#031518;background:linear-gradient(135deg,var(--mint),var(--sky));border-color:transparent;box-shadow:0 8px 22px rgba(94,234,212,.25)}
+.v4-fav-star{position:absolute;top:3px;right:6px;font-size:11px;color:#FDE68A;text-shadow:0 0 8px rgba(253,224,71,.8)}
+.v4-quick-btn.active .v4-fav-star{color:#92400E;text-shadow:none}
+/* Daily shortcuts */
+.v4-shortcut-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+/* Tử vi */
+.v4-horo-head h2,.v4-col .card h2{font-size:17px}
+.v4-horo-tabs,.v4-led-tabs{display:flex;gap:7px;margin:12px 0}
+.v4-horo-tab,.v4-led-tab{flex:1;min-height:42px;border-radius:999px;font-size:13px;background:var(--glass)}
+.v4-horo-tab.active,.v4-led-tab.active{background:rgba(94,234,212,.18);border-color:var(--mint);color:var(--mint)}
+#v4-horo-title{font-size:21px;line-height:1.2;margin:4px 0 8px;background:linear-gradient(90deg,var(--mint),var(--sky),var(--lavender));-webkit-background-clip:text;background-clip:text;color:transparent}
+#v4-horo-summary{line-height:1.62;color:#E6EDF7}
+.v4-horo-meta{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}
+.v4-horo-meta span{background:rgba(255,255,255,.05);border:var(--border);border-radius:999px;padding:7px 10px;font-size:12px;color:var(--muted)}
+.v4-horo-meta strong{color:var(--text)}
+.v4-horo-tip{margin-top:11px;padding:11px 12px;border-radius:15px;background:linear-gradient(135deg,rgba(94,234,212,.14),rgba(125,211,252,.08));border:1px solid rgba(94,234,212,.24);line-height:1.5;font-size:13px}
+.v4-score{display:grid;grid-template-columns:74px 1fr 52px;align-items:center;gap:9px;margin-top:11px;font-size:12.5px}
+.v4-score-label{font-weight:800;color:var(--muted)}
+.v4-score-track{height:10px;border-radius:999px;background:rgba(255,255,255,.08);overflow:hidden}
+.v4-score-fill{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(90deg,var(--mint),var(--sky),var(--lavender));transition:width .7s ease}
+.v4-score-val{text-align:right;font-weight:900;font-variant-numeric:tabular-nums}
+/* LED */
+.v4-led-main{overflow:hidden}
+.v4-led-tabs{margin:0 0 10px;flex:0 0 auto}
+#v4-led-neon-pane{display:flex;flex-direction:column;flex:1;min-height:0}
+#v4-led-text-pane{overflow-y:auto;scrollbar-width:none}
+.v4-led-stage{position:relative;flex:1;min-height:240px;border-radius:var(--radius);overflow:hidden;border:1px solid rgba(94,234,212,.28);background:#02040A;box-shadow:0 0 34px rgba(94,234,212,.14),var(--shadow)}
+.v4-led-stage:fullscreen{border-radius:0}
+#v4-led-canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.v4-led-stage-bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:2}
+#v4-led-effect-name{background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.16);border-radius:999px;padding:7px 11px;font-size:12px;font-weight:850;backdrop-filter:blur(8px)}
+.v4-led-effects{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:10px}
+.v4-led-effect{min-height:48px;padding:7px 6px;border-radius:15px;font-size:11.5px;line-height:1.25;background:var(--glass)}
+.v4-led-effect.active{background:rgba(94,234,212,.18);border-color:var(--mint);color:var(--mint);box-shadow:0 0 18px rgba(94,234,212,.18)}
+/* Flip Clock */
+.v4-flip-screen{grid-template-columns:1fr!important;background:radial-gradient(90% 70% at 50% 38%,rgba(94,234,212,.10),transparent 60%),#000}
+.v4-flip-wrap{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;min-height:0;text-align:center;padding:8px 2px}
+.v4-flip-clock{display:flex;align-items:center;justify-content:center;gap:8px;width:100%}
+.v4-flip-group{display:flex;gap:6px}
+.v4-flip-digit{position:relative;width:clamp(44px,13.5vw,86px);height:clamp(66px,20vw,128px);border-radius:16px;background:linear-gradient(180deg,#171C26 0%,#0B0E14 49%,#05070B 50%,#10151F 100%);border:1px solid rgba(255,255,255,.11);box-shadow:0 18px 40px rgba(0,0,0,.55),inset 0 1px 0 rgba(255,255,255,.08);display:grid;place-items:center;overflow:hidden;perspective:420px}
+.v4-flip-digit::after{content:"";position:absolute;left:0;right:0;top:50%;height:2px;background:rgba(0,0,0,.72);box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.v4-flip-val{font-size:clamp(46px,14vw,88px);font-weight:950;line-height:1;font-variant-numeric:tabular-nums;color:#F8FAFC;text-shadow:0 0 24px rgba(94,234,212,.28)}
+.v4-flip-sec .v4-flip-digit{width:clamp(34px,10.5vw,64px);height:clamp(52px,16vw,96px)}
+.v4-flip-sec .v4-flip-val{font-size:clamp(34px,11vw,64px);color:var(--mint)}
+.v4-flip-colon{font-size:clamp(34px,10vw,64px);font-weight:950;color:var(--muted);animation:v4-blink 1s steps(1) infinite}
+@keyframes v4-blink{50%{opacity:.25}}
+.v4-flip-digit.flipping .v4-flip-val{animation:v4-flip-anim .46s ease}
+@keyframes v4-flip-anim{0%{transform:rotateX(0)}45%{transform:rotateX(-88deg);opacity:.25}55%{transform:rotateX(88deg);opacity:.25}100%{transform:rotateX(0);opacity:1}}
+.v4-flip-date{font-size:clamp(19px,5.6vw,28px);font-weight:900;letter-spacing:-.01em}
+.v4-flip-sub{max-width:340px;line-height:1.5}
+.v4-flip-hint{font-size:11.5px;color:rgba(142,153,173,.78);font-weight:700}
+.v4-flip-actions{display:grid;grid-template-columns:1fr 1.35fr;gap:9px;width:min(100%,430px)}
+.v4-flip-actions .action-btn{flex-direction:row;min-height:56px}
+.v4-breath-circle{width:24px;height:24px;border-radius:50%;flex:0 0 auto;background:radial-gradient(circle at 35% 35%,#fff,var(--mint) 55%,rgba(94,234,212,.25));box-shadow:0 0 18px rgba(94,234,212,.55);transition:transform 3.8s ease,opacity .4s ease}
+.v4-breath-circle.inhale{transform:scale(1.55)}
+.v4-breath-circle.hold{transform:scale(1.55);opacity:.82}
+.v4-breath-circle.exhale{transform:scale(.82);transition-duration:5.8s}
+/* Admin + settings */
+.v4-admin-list{display:flex;flex-direction:column;gap:7px;margin-top:10px}
+.v4-admin-row{display:flex;align-items:center;gap:7px;background:rgba(255,255,255,.045);border:var(--border);border-radius:16px;padding:7px 8px 7px 12px}
+.v4-admin-name{flex:1;display:flex;align-items:center;gap:8px;font-weight:850;min-width:0}
+.v4-admin-name .ic svg{width:18px;height:18px}
+.v4-admin-btn{width:42px;min-height:42px;padding:0;border-radius:13px;font-size:17px;flex:0 0 auto}
+.v4-fav-btn{color:rgba(255,255,255,.32)}
+.v4-fav-btn.on{color:#FDE68A;border-color:rgba(253,224,71,.55);background:rgba(253,224,71,.13);text-shadow:0 0 10px rgba(253,224,71,.8)}
+.v4-admin-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:11px}
+.v4-admin-actions button{min-height:50px;border-radius:16px;font-size:13px;padding:9px}
+.v4-ideas{margin:10px 0 2px 18px;color:var(--muted);font-size:13px;line-height:1.65}
+@media (orientation:portrait){
+  .screen.v4-screen{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  #scr-horoscope{grid-template-rows:minmax(0,52%) minmax(0,48%)}
+  #scr-led{grid-template-rows:minmax(0,56%) minmax(0,44%)}
+  .v4-led-stage{min-height:210px}
+  .v4-led-effects{grid-template-columns:repeat(3,1fr)}
+  .v4-flip-screen{grid-template-rows:minmax(0,1fr)!important}
+  .v4-quick-btn{min-width:64px}
+}
+@media (orientation:portrait) and (max-height:760px){
+  :root{--dots-h:82px}
+  .v4-led-stage{min-height:180px}
+  .v4-flip-wrap{gap:9px}
+  .v4-flip-hint{display:none}
+}
+@media (orientation:landscape){
+  .v4-flip-digit{width:clamp(52px,10vw,92px);height:clamp(72px,34vh,128px)}
+  .v4-led-stage{min-height:0}
+}

@@ -1,8 +1,8 @@
-# VF6 Copilot AI — PWA cho iPhone 12 Pro
+# VF6 Copilot AI v4 — PWA cho iPhone 12 Pro
 
 Web App PWA thuần **HTML5 + CSS3 + Vanilla JavaScript**, thiết kế riêng cho màn hình OLED iPhone 12 Pro (tự xoay Dọc `390×844` ↔ Ngang `844×390`) đặt trên taplo xe VF6, chạy **100% offline** sau lần tải đầu tiên.
 
-## 5 Màn hình (Vuốt ngang)
+## 8 Màn hình (Vuốt ngang / thanh điều hướng nhanh)
 
 1. **Màn 1 — Robot Mochi AI (`js/mochi.js`)**: Khuôn mặt pixel biểu cảm theo lực G-Force (phanh gấp, ôm cua, quá tốc độ, đèn đỏ), giọng nói tiếng Việt offline (`speechSynthesis`), chạm "nựng" để nghe chuyện cười, và chế độ **Đánh thức chống buồn ngủ** (đố vui 2 lựa chọn cỡ lớn + cộng XP).
 2. **Màn 2 — Cockpit & Ly nước (`js/cockpit.js`)**: Đồng hồ tốc độ GPS cỡ đại, chế độ **Lật gương HUD** chiếu kính lái ban đêm, mini-game vật lý **Ly nước không đổ** chấm điểm độ êm ái & cộng XP.
@@ -49,3 +49,19 @@ Web App PWA thuần **HTML5 + CSS3 + Vanilla JavaScript**, thiết kế riêng c
 - Mochi có nơ, hào quang sao, đổi màu theo theme, hành động lém lỉnh ngẫu nhiên và câu thoại theo ngữ cảnh tốc độ/GPS/độ tập trung.
 - Cảnh báo Mắt thần mức cao hiển thị nền đỏ-cam rõ ràng, có nút **Tôi đã tỉnh** và **Tắt chuông 60 giây** (Mắt thần vẫn tiếp tục canh).
 - Thêm 7 theme giao diện/màu Mochi trong Cài đặt, tự lưu lựa chọn.
+
+6. **Màn 6 — Tử vi (`js/v4.js`)**: Thẻ Ngày/Tuần/Tháng/Năm sinh offline theo họ tên + ngày sinh, chỉ số may mắn/tập trung/tài lộc/sức khỏe, số/màu/giờ tốt và nút nghe Mochi đọc.
+7. **Màn 7 — LED (`js/v4.js`)**: Tab LED chữ chạy (dữ liệu cũ giữ nguyên) và tab LED Neon theo nhịp nhạc loa xe qua micro với 9 hiệu ứng, chế độ ngẫu nhiên liên tục và chỉnh độ nhạy mic.
+8. **Màn 8 — Flip Clock (`js/v4.js`)**: Đồng hồ lật HH:MM:SS, thứ/ngày/tháng/năm tiếng Việt, chạm ẩn/hiện điều hướng, tối OLED và hít thở tỉnh táo 1 phút.
+
+## Bản nâng cấp v4.0.0
+
+- **Mochi nói tử vi offline, thưa và không gây khó chịu**: kho câu lưu sẵn trong `js/v4.js`, sinh xác định theo seed họ tên + ngày sinh + kỳ (ngày/tuần/tháng/năm). Mặc định khoảng 15 phút/câu khi xe đang chạy, chọn được 10/15/25 phút hoặc tắt, tối đa 4 câu/giờ, không nói khi Mắt thần đang cảnh báo hoặc Mochi đang nói việc khác. Có nút nghe thử. Nội dung chỉ để vui/nhắc tỉnh táo, không khẳng định mê tín chắc chắn.
+- **LED neon theo nhạc**: micro nghe loa xe (dùng lại micro Chill nếu đang bật), phát hiện bass/beat, 9 hiệu ứng (cột EQ, sóng sine, vòng pulse, pháo hoa, đường hầm, mưa matrix, tim đập, vòng dot-matrix, sóng gương), ngẫu nhiên đổi hiệu ứng khoảng 15 giây, màu theo theme. Rời màn LED sẽ dừng animation và tắt mic riêng của LED.
+- **Mochi nhìn theo khuôn mặt**: Mắt thần xuất tín hiệu gaze/head-pose đã làm mượt qua `window.VF6Gaze`; đồng tử, khuôn mặt và độ nghiêng đầu của Mochi dịch theo hướng liếc/ngó ngang/ngó dọc, mất mặt thì quay về giữa và trở lại hành động lém lỉnh cũ.
+- **Điều hướng thuận tiện**: vuốt ngang, chấm vị trí bấm được, thanh điều hướng nhanh dưới cùng (icon + tên, cuộn ngang), phím mũi tên khi test máy tính.
+- **Yêu thích + sắp xếp màn hình**: 8 màn có id ổn định; trong Cài đặt, khu vực Admin (mở bằng passcode Admin của chủ xe, không ghi passcode trong tài liệu này) cho đánh dấu sao yêu thích và đưa màn lên/xuống. Áp dụng ngay, lưu `localStorage`, có chế độ chỉ lướt qua màn yêu thích.
+- **Đồng bộ cấu hình lên Google Sheet**: nút “Đẩy cấu hình lên Sheet” / “Tải cấu hình từ Sheet” dùng URL Apps Script đã cấu hình trong app; `gas/Code.gs` bản v4 lưu vào sheet `UIConfig` và xác thực passcode phía Apps Script. **Cần deploy lại Apps Script bản mới** thì đồng bộ cấu hình mới hoạt động. Passcode phía app chỉ là khóa giao diện, không phải bảo mật thật.
+- **Sáng tạo thêm đã làm**: nhắc nghỉ khi lái liên tục (45/60/90 phút), preset “Tập trung lái” chỉ giữ Mochi/Cockpit/LED, tự giảm sáng buổi tối 19h–6h, hít thở tỉnh táo 1 phút ở màn Flip Clock.
+- **Ý tưởng đề xuất cho bản sau**: nhật ký chuyến đi bằng giọng nói khi dừng xe; chế độ đèn đỏ thư giãn; cảnh báo nắng/mưa theo cảm biến; thẻ đỗ xe có ảnh + ghi chú tầng/khu; Chill tự đổi cảnh theo nhịp nhạc/tốc độ; thử thách lái êm theo tuần; trò chơi cho hành khách; nhắc bảo dưỡng theo quãng đường.
+- Service worker cache `vf6-copilot-v4.0.0`, đã thêm `js/v4.js` vào danh sách offline. Khi đẩy GitHub nhớ đẩy cả file mới `js/v4.js`.
