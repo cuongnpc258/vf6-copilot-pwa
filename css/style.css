@@ -1519,3 +1519,173 @@ canvas#start-mochi {
     font-size: min(52vh, 58vw);
   }
 }
+
+/* ============================================================
+   VF6 Copilot v3 — iPhone 12 Pro portrait-first redesign
+   Fixes class-name drift between index.html and the v2 stylesheet,
+   fills the portrait viewport, and modernizes screens 1–5.
+   ============================================================ */
+:root{
+  --bar-h:56px; --dots-h:30px;
+  --glass:rgba(255,255,255,.055);
+  --glass-strong:rgba(255,255,255,.09);
+  --shadow:0 18px 44px rgba(0,0,0,.42);
+}
+body{background:radial-gradient(120% 70% at 50% -10%,rgba(94,234,212,.13),transparent 55%),radial-gradient(90% 60% at 110% 110%,rgba(196,181,253,.12),transparent 55%),#000}
+#status-bar{height:calc(var(--bar-h) + env(safe-area-inset-top));backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);background:rgba(0,0,0,.72);border-bottom:1px solid rgba(255,255,255,.06)}
+#deck{height:calc(100dvh - var(--bar-h) - var(--dots-h) - env(safe-area-inset-top) - env(safe-area-inset-bottom))}
+.nav-dots{height:calc(var(--dots-h) + env(safe-area-inset-bottom))}
+.screen{padding:10px max(12px,env(safe-area-inset-right)) 10px max(12px,env(safe-area-inset-left));gap:10px}
+.screen-col{min-height:0;min-width:0}
+.card{box-shadow:var(--shadow)}
+.card-subtitle{color:var(--muted);font-size:12.5px;line-height:1.45}
+.mini-btn{min-height:34px;padding:6px 12px;border-radius:999px;font-size:12px;background:var(--glass)}
+/* Settings + install buttons */
+.settings-btn{width:auto!important;min-width:42px;padding:0 12px!important;border-radius:999px!important;gap:6px;position:relative;background:linear-gradient(135deg,rgba(94,234,212,.20),rgba(125,211,252,.12))!important;border-color:rgba(94,234,212,.38)!important;color:var(--mint)}
+.settings-label{font-size:12.5px;font-weight:800}
+.settings-dot{width:7px;height:7px;border-radius:50%;background:var(--pink);box-shadow:0 0 10px var(--pink)}
+.btn-install{min-height:50px;padding:10px 18px;border-radius:999px;border:1px solid rgba(249,168,212,.55);background:linear-gradient(135deg,rgba(249,168,212,.24),rgba(196,181,253,.18));color:#fff;font-weight:800;box-shadow:0 10px 28px rgba(249,168,212,.18)}
+.btn-install.wide{width:100%}
+.install-ic{display:grid;place-items:center;width:24px;height:24px;border-radius:50%;background:rgba(255,255,255,.16)}
+.install-hint{max-width:340px;color:var(--muted);font-size:12.5px;line-height:1.45;text-align:center}
+.start-card{display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center}
+.start-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px}
+#start-perm-list{list-style:none;justify-content:center}
+.setting-help{color:var(--muted);font-size:13px;line-height:1.5;margin:6px 0 10px}
+.setting-group select,.setting-group input[type="range"]{width:100%;margin-top:8px}
+.voice-test{margin-top:10px}
+/* Screen 1 — Mochi fills portrait */
+.mochi-controls{display:flex;flex-direction:column;gap:10px;min-height:0}
+.action-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.action-btn{min-height:58px;border-radius:18px;background:linear-gradient(160deg,var(--glass-strong),rgba(255,255,255,.025));flex-direction:column;gap:4px;font-size:12.5px;padding:8px 6px}
+.action-btn .ic svg{width:21px;height:21px}
+#attn-panel{flex:0 0 auto}
+.attn-header{display:flex;justify-content:space-between;gap:10px;font-weight:800}
+#attn-state-text{color:var(--mint);font-size:13px;text-align:right}
+.attn-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:8px}
+.attn-stats span{background:rgba(255,255,255,.04);border:var(--border);border-radius:12px;padding:7px 6px;color:var(--muted);font-size:10.5px;text-align:center}
+.attn-stats strong{display:block;color:var(--text);font-size:12.5px;margin-top:2px}
+.drive-insight{flex:1;min-height:104px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;align-content:start;background:linear-gradient(150deg,rgba(94,234,212,.13),rgba(196,181,253,.09) 55%,rgba(255,255,255,.03));border:1px solid rgba(94,234,212,.20);border-radius:var(--radius);padding:12px}
+.insight-item{background:rgba(0,0,0,.28);border:var(--border);border-radius:16px;padding:10px}
+.insight-item span{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.insight-item strong{display:block;font-size:17px;margin-top:3px;font-variant-numeric:tabular-nums}
+#insight-tip{grid-column:1/-1;color:#dbe7f5;font-size:13px;line-height:1.5;padding:2px 4px}
+/* Screen 2 — Cockpit */
+.cockpit-left,.cockpit-right{display:flex;flex-direction:column;gap:10px;min-height:0}
+.speed-cluster{position:relative;display:flex;align-items:flex-end;gap:14px;padding:16px 18px;border-radius:26px;background:radial-gradient(90% 130% at 18% 0%,rgba(94,234,212,.20),transparent 58%),linear-gradient(160deg,#101722,#070a10);border:1px solid rgba(94,234,212,.22);box-shadow:var(--shadow);overflow:hidden}
+.speed-cluster::after{content:"VF6 • COCKPIT";position:absolute;right:16px;top:12px;color:rgba(255,255,255,.34);font-size:10px;font-weight:900;letter-spacing:.16em}
+#ck-speed{font-size:clamp(84px,24vw,124px)}
+.speed-meta{display:flex;flex-direction:column;align-items:center;gap:8px;padding-bottom:10px}
+#ck-unit{color:var(--muted);font-weight:800}
+.limit-sign{width:58px;height:58px;border-radius:50%;background:#fff;color:#111;border:6px solid #e11d48;display:grid;place-items:center;font-size:21px;font-weight:900;box-shadow:0 8px 24px rgba(225,29,72,.35)}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.stat-tile{background:linear-gradient(160deg,var(--glass-strong),rgba(255,255,255,.025));border:var(--border);border-radius:18px;padding:12px}
+.stat-label{display:block;color:var(--muted);font-size:11.5px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.stat-val{display:block;font-size:21px;font-weight:900;margin-top:4px;font-variant-numeric:tabular-nums}
+.cockpit-gauges{flex:1;min-height:0;display:grid;grid-template-columns:1.15fr .85fr;gap:10px}
+.gauge-card{margin:0;min-height:0;display:flex;flex-direction:column;gap:6px;background:linear-gradient(170deg,rgba(125,211,252,.10),rgba(255,255,255,.025));border:var(--border);border-radius:22px;padding:10px}
+.gauge-card canvas{flex:1;width:100%;min-height:0}
+.gauge-card figcaption{text-align:center;color:var(--muted);font-size:12px;font-weight:800}
+.cockpit-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.cockpit-actions .action-btn{flex-direction:row;min-height:52px}
+/* Screen 3 — Chill */
+.chill-stage{display:flex;flex-direction:column;min-height:0}
+.chill-preview-wrap{position:relative;flex:1;min-height:0;border-radius:var(--radius);overflow:hidden;border:var(--border);background:#05070c}
+.chill-preview-bar{position:absolute;left:12px;right:12px;bottom:12px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:4}
+#chill-scene-name{position:static}
+#btn-chill-full{position:static;width:46px;height:46px;min-height:46px}
+.chill-controls{display:flex;flex-direction:column;gap:9px;min-height:0}
+.chill-filters{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.chill-filters::-webkit-scrollbar{display:none}
+.chill-filter{min-height:36px;padding:7px 13px;border-radius:999px;font-size:12.5px;white-space:nowrap;background:var(--glass)}
+.chill-filter.active{background:rgba(94,234,212,.18);border-color:var(--mint);color:var(--mint)}
+#chill-grid{grid-template-columns:repeat(3,1fr);overflow-y:auto;padding-right:2px}
+.chill-card{min-height:64px;justify-content:flex-end}
+.chill-card[hidden]{display:none!important}
+.chill-card[data-scene="forest"]{background:linear-gradient(150deg,#04140d,#14532d 58%,#86efac)}
+.chill-card[data-scene="sunset"]{background:linear-gradient(150deg,#2b1055,#c2410c 58%,#fbbf24)}
+.chill-card[data-scene="snow"]{background:linear-gradient(150deg,#0f172a,#334155 58%,#e0f2fe)}
+.chill-card[data-scene="galaxy"]{background:linear-gradient(150deg,#020617,#581c87 58%,#f9a8d4)}
+.chill-card[data-scene="zen"]{background:linear-gradient(150deg,#111827,#365314 58%,#d9f99d)}
+.chill-card[data-scene="focusroad"]{background:linear-gradient(150deg,#020617,#1e3a8a 58%,#5eead4)}
+.chill-card[data-scene="city"]{background:linear-gradient(150deg,#09090b,#701a75 58%,#22d3ee)}
+.chill-card[data-scene="coffee"]{background:linear-gradient(150deg,#1c1008,#78350f 58%,#fcd34d)}
+.chill-toolbar{display:flex;align-items:center;gap:7px;background:var(--card);border:var(--border);border-radius:999px;padding:6px 8px}
+.chill-toolbar .tool-btn{min-height:40px;padding:7px 10px;border-radius:999px;font-size:12px;white-space:nowrap}
+.chill-toolbar input[type="range"]{flex:1;min-width:52px;accent-color:var(--mint)}
+/* Screen 4 — Trip */
+.trip-left,.trip-right{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;scrollbar-width:none}
+.trip-left::-webkit-scrollbar,.trip-right::-webkit-scrollbar{display:none}
+.trip-card,.parking-card,.history-card{background:linear-gradient(165deg,rgba(255,255,255,.065),rgba(255,255,255,.022));border:1px solid rgba(255,255,255,.09);border-radius:24px;padding:14px;box-shadow:var(--shadow)}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.card-head h2,.history-card h2,.profile-card h2,.horoscope-card h2{font-size:17px;letter-spacing:-.01em}
+.card-actions{display:flex;gap:7px}
+.card-actions button{min-height:42px;border-radius:999px;padding:8px 13px}
+.trip-metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.metric-item{background:rgba(0,0,0,.30);border:var(--border);border-radius:17px;padding:11px}
+.metric-item:first-child{grid-column:1/-1;background:linear-gradient(135deg,rgba(94,234,212,.18),rgba(125,211,252,.08))}
+.metric-label{display:block;color:var(--muted);font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.06em}
+.metric-val{display:block;font-size:20px;font-weight:900;margin-top:3px;font-variant-numeric:tabular-nums}
+#parking-timer{font-size:24px;font-weight:900;color:var(--peach);font-variant-numeric:tabular-nums}
+#parking-coords{color:var(--muted);font-size:13px;margin-bottom:11px;word-break:break-word}
+.parking-actions{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+#trip-history-list{display:flex;flex-direction:column;gap:8px;margin-top:11px}
+.trip-history-item{background:rgba(255,255,255,.045)!important;border:1px solid rgba(255,255,255,.08)!important;border-radius:17px;padding:12px!important}
+.empty-state{color:var(--muted);text-align:center;padding:22px 12px;border:1px dashed rgba(255,255,255,.14);border-radius:17px}
+.gas-config{margin-top:12px;color:var(--muted)}
+.gas-form{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.gas-form input,.profile-card input,.led-card input{width:100%;min-height:48px;border-radius:14px;border:var(--border);background:rgba(0,0,0,.34);padding:11px 13px;outline:none}
+.gas-form input:focus,.profile-card input:focus,.led-card input:focus{border-color:var(--mint);box-shadow:0 0 0 3px rgba(94,234,212,.16)}
+/* Screen 5 — Daily, profile, LED */
+.daily-left,.daily-right{display:flex;flex-direction:column;gap:10px;min-height:0;overflow-y:auto;scrollbar-width:none}
+.daily-left::-webkit-scrollbar,.daily-right::-webkit-scrollbar{display:none}
+.profile-card label,.led-card label{display:block;font-size:12.5px;font-weight:800;color:var(--muted);margin:10px 0 6px}
+.profile-summary{margin-top:11px;padding:11px 12px;border-radius:15px;background:linear-gradient(135deg,rgba(196,181,253,.16),rgba(249,168,212,.10));border:1px solid rgba(196,181,253,.28);font-size:13px;line-height:1.5}
+.horoscope-card p{line-height:1.6;color:#e6edf7}
+.lucky-row{display:flex;align-items:center;gap:12px;margin-top:12px}
+.led-save-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:9px 0;color:var(--mint);font-size:12px;font-weight:700}
+.led-history{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+.led-chip{min-height:34px;padding:7px 11px;border-radius:999px;font-size:12px;background:rgba(251,191,36,.10);border-color:rgba(251,191,36,.32);color:#fde68a;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.daily-actions{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.daily-actions .action-btn{flex-direction:row;min-height:54px}
+/* Settings sheet */
+#settings-sheet{max-height:90dvh;border-radius:28px 28px 0 0;background:linear-gradient(180deg,#10141d,#07090f)}
+.sheet-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:8px}
+.setting-group{padding:13px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.setting-group>label{font-weight:850}
+.setting-group select{min-height:48px;border-radius:14px;border:var(--border);background:#0b0d12;padding:10px 12px}
+.sim-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:10px 0}
+.sim-btn{min-height:42px;border-radius:14px;font-size:12px;padding:7px}
+/* Portrait: use the whole iPhone 12 Pro height instead of leaving a void */
+@media (orientation:portrait){
+  #st-speed{display:none}
+  .settings-label{display:none}
+  .settings-btn{width:42px!important;padding:0!important}
+  .screen{grid-template-columns:1fr;grid-template-rows:minmax(0,1.02fr) minmax(0,1fr);grid-auto-rows:minmax(0,1fr);align-content:stretch;overflow:hidden;padding-bottom:10px}
+  #scr-0{grid-template-rows:minmax(250px,42%) minmax(0,58%)}
+  #scr-1{grid-template-rows:minmax(0,54%) minmax(0,46%)}
+  #scr-2{grid-template-rows:minmax(230px,40%) minmax(0,60%)}
+  #scr-3,#scr-4{grid-template-rows:minmax(0,1fr) minmax(0,1fr)}
+  .mochi-stage{min-height:0!important}
+  .mochi-controls{overflow:hidden}
+  .action-grid{grid-template-columns:repeat(3,1fr)}
+  .action-btn{min-height:54px}
+  .attn-stats{grid-template-columns:repeat(4,1fr)}
+  .drive-insight{min-height:92px}
+  .cockpit-left,.cockpit-right{overflow:hidden}
+  .stats-grid{grid-template-columns:repeat(4,1fr)}
+  .stat-tile{padding:9px}
+  .stat-val{font-size:16px}
+  .cockpit-gauges{min-height:0}
+  .chill-stage{min-height:0!important}
+  #chill-grid{grid-template-columns:repeat(3,1fr)}
+  .chill-card{min-height:58px;font-size:12px;padding:8px}
+  .trip-left,.trip-right,.daily-left,.daily-right{overflow-y:auto}
+  #start-overlay.open{grid-template-columns:1fr;align-content:center}
+}
+@media (orientation:landscape){
+  .screen{grid-template-columns:1.05fr 1fr}
+  .action-grid{grid-template-columns:repeat(3,1fr)}
+  #chill-grid{grid-template-columns:repeat(4,1fr)}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}

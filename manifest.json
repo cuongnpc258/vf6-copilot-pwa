@@ -1,7 +1,7 @@
 {
   "name": "VF6 Copilot — Mochi AI",
   "short_name": "VF6 Copilot",
-  "description": "Trợ lý lái xe Mochi AI rảnh tay, Mắt thần chống buồn ngủ bằng camera trước, Cockpit Ly nước & Chill Studio toàn màn hình cho iPhone OLED.",
+  "description": "Trợ lý lái xe Mochi AI, Mắt thần chống buồn ngủ, Cockpit, Chill Studio và tử vi cá nhân cho iPhone 12 Pro.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
@@ -9,7 +9,11 @@
   "background_color": "#000000",
   "theme_color": "#000000",
   "lang": "vi",
-  "categories": ["navigation", "utilities", "auto"],
+  "categories": [
+    "navigation",
+    "utilities",
+    "auto"
+  ],
   "icons": [
     {
       "src": "icons/icon-192.png",
@@ -23,5 +27,10 @@
       "type": "image/png",
       "purpose": "any maskable"
     }
+  ],
+  "id": "./index.html",
+  "display_override": [
+    "standalone",
+    "minimal-ui"
   ]
 }

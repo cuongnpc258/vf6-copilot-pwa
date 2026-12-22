@@ -67,6 +67,10 @@
   const YAWN_COOLDOWN_MS = 60000;
   const YAWN_DISPLAY_LATCH_MS = 2000;
   const NOFACE_ALERT_SEC = 4.0;
+  const MICROSLEEP_SEC = 0.8;
+  const PHONE_DOWN_PITCH_DEG = 17;
+  const PHONE_DOWN_TRIGGER_SEC = 1.15;
+  const HEAD_NOD_RANGE_DEG = 15;
 
   // --- Tham chiếu DOM ---
   let elBtnToggle = null;
@@ -143,6 +147,13 @@
   let yawnLatchUntil = 0;
   let nofaceDur = 0;
   let perclosWindow = []; // { t, dt, closed }
+  let blinkEvents = [];
+  let wasEyeClosed = false;
+  let eyeCloseStartMs = 0;
+  let pitchHistory = [];
+  let nodLatchUntil = 0;
+  let phoneDownDur = 0;
+  let lastMetrics = { perclos: 0, blinkRate: 0, gaze: '--', quality: 0, score: 0 };
 
   // Trạng thái phát sự kiện & chống lặp
   let lastEmittedState = '';
@@ -156,6 +167,10 @@
     distracted: 0,
     drowsy: 0,
     yawns: 0,
+    microsleeps: 0,
+    headNods: 0,
+    phoneDown: 0,
+    metrics: lastMetrics,
     since: Date.now()
   };
 
@@ -303,6 +318,7 @@
     let blinkR = 0;
     let jawOpen = 0;
     let maxEyeLook = 0;
+    let eyeLookDown = 0;
 
     if (bsList && bsList.length > 0 && bsList[0].categories) {
       const cats = bsList[0].categories;
@@ -318,6 +334,7 @@
           jawOpen = score;
         } else if (EYE_LOOK_KEYS.indexOf(name) !== -1) {
           if (score > maxEyeLook) maxEyeLook = score;
+          if ((name === 'eyeLookDownLeft' || name === 'eyeLookDownRight') && score > eyeLookDown) eyeLookDown = score;
         }
       }
     }
@@ -325,7 +342,8 @@
     return {
       eyeClosedRaw: (blinkL + blinkR) * 0.5,
       jawOpen: jawOpen,
-      maxEyeLook: maxEyeLook
+      maxEyeLook: maxEyeLook,
+      eyeLookDown: eyeLookDown
     };
   }
 
@@ -365,6 +383,18 @@
     if (elStateText && elStateText.textContent !== text) {
       elStateText.textContent = text;
     }
+  }
+
+  function updateStatsDom() {
+    const setText = function (id, value) {
+      const el = document.getElementById(id);
+      if (el && el.textContent !== value) el.textContent = value;
+    };
+    setText('attn-perclos', Math.round(lastMetrics.perclos * 100) + '%');
+    setText('attn-blink-rate', lastMetrics.blinkRate ? String(lastMetrics.blinkRate) + '/phút' : '--/phút');
+    setText('attn-gaze', lastMetrics.gaze);
+    setText('attn-quality', lastMetrics.quality ? String(lastMetrics.quality) + '%' : '--%');
+    stats.metrics = lastMetrics;
   }
 
   function syncToggleBtn(isOn) {
@@ -431,7 +461,7 @@
     if (!text) {
       switch (state) {
         case 'focused':
-          text = 'Đang tập trung';
+          text = 'Đang tập trung • ' + Math.round(score) + '%';
           break;
         case 'glance':
           text = 'Liếc nhìn';
@@ -643,8 +673,14 @@
     if (level >= 2) {
       const alreadySameSevere = (lastEmittedState === state && lastEmittedLevel >= 2);
       if (!alreadySameSevere) {
-        if (state === 'distracted') stats.distracted += 1;
-        else if (state === 'drowsy') stats.drowsy += 1;
+        if (state === 'distracted') {
+          stats.distracted += 1;
+          if (phoneDownDur >= PHONE_DOWN_TRIGGER_SEC) stats.phoneDown += 1;
+        }
+        else if (state === 'drowsy') {
+          stats.drowsy += 1;
+          if (eyeClosedDur >= MICROSLEEP_SEC) stats.microsleeps += 1;
+        }
         else if (state === 'yawn') stats.yawns += 1;
       }
     }
@@ -845,6 +881,14 @@
     sEyeClosed = 0;
     sFocusScore = 100;
     perclosWindow = [];
+    blinkEvents = [];
+    wasEyeClosed = false;
+    eyeCloseStartMs = 0;
+    pitchHistory = [];
+    nodLatchUntil = 0;
+    phoneDownDur = 0;
+    lastMetrics = { perclos: 0, blinkRate: 0, gaze: '--', quality: 0, score: 100 };
+    updateStatsDom();
     autoSamples = [];
     bootSamples = [];
     bootStartMs = 0;
@@ -1247,6 +1291,47 @@
     }
     const perclos = updatePerclos(nowMs, dtSec, sEyeClosed > PERCLOS_EYE_THRESHOLD);
 
+    // --- Mắt thần v3: chớp mắt, gật đầu, cúi nhìn điện thoại, chất lượng khuôn mặt ---
+    const eyeClosedNow = sEyeClosed > EYE_DROWSY_THRESHOLD;
+    if (eyeClosedNow && !wasEyeClosed) eyeCloseStartMs = nowMs;
+    if (!eyeClosedNow && wasEyeClosed) {
+      const blinkDur = (nowMs - eyeCloseStartMs) / 1000;
+      if (blinkDur >= 0.05 && blinkDur <= 0.45) blinkEvents.push(nowMs);
+    }
+    wasEyeClosed = eyeClosedNow;
+    blinkEvents = blinkEvents.filter(function (t) { return nowMs - t <= 60000; });
+    const blinkRate = blinkEvents.length;
+
+    pitchHistory.push({ t: nowMs, pitch: sPitch });
+    pitchHistory = pitchHistory.filter(function (x) { return nowMs - x.t <= 2600; });
+    let pitchMin = Infinity, pitchMax = -Infinity;
+    pitchHistory.forEach(function (x) { pitchMin = Math.min(pitchMin, x.pitch); pitchMax = Math.max(pitchMax, x.pitch); });
+    if (pitchHistory.length > 8 && pitchMax - pitchMin >= HEAD_NOD_RANGE_DEG && eyeClosedDur >= 0.25 && nowMs >= nodLatchUntil) {
+      nodLatchUntil = nowMs + 8000;
+      stats.headNods += 1;
+    }
+    const isHeadNodding = nowMs < nodLatchUntil;
+
+    const isPhoneDownPose = dPitch <= -PHONE_DOWN_PITCH_DEG || (dPitch <= -11 && (bs.eyeLookDown || 0) > 0.55);
+    if (isPhoneDownPose) phoneDownDur += dtSec; else phoneDownDur = 0;
+
+    let faceQuality = 0;
+    try {
+      let minX = 1, maxX = 0, minY = 1, maxY = 0;
+      for (let i = 0; i < faceLm.length; i += 12) {
+        const pt = faceLm[i];
+        if (!pt) continue;
+        minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+        minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+      }
+      const area = Math.max(0, maxX - minX) * Math.max(0, maxY - minY);
+      const centerDist = Math.hypot(((minX + maxX) / 2) - 0.5, ((minY + maxY) / 2) - 0.5);
+      faceQuality = Math.round(clamp((area / 0.16) * 72 + (1 - clamp(centerDist / 0.42, 0, 1)) * 28, 0, 100));
+    } catch (_) {}
+    const gazeLabel = isPhoneDownPose ? 'Cúi xuống' : (Math.abs(dYaw) > Math.abs(dPitch) && Math.abs(dYaw) > 12 ? (dYaw > 0 ? 'Lệch phải' : 'Lệch trái') : (dPitch > 12 ? 'Ngẩng lên' : 'Thẳng'));
+    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: faceQuality, score: Math.round(sFocusScore) };
+    updateStatsDom();
+
     // Ngáp
     if (bs.jawOpen > YAWN_JAW_THRESHOLD) {
       yawnDur += dtSec;
@@ -1275,7 +1360,19 @@
     let level = 0;
     let sec = 0;
 
-    if (eyeClosedDur >= th.drowsyDur && eyeClosedDur >= BLINK_IGNORE_SEC) {
+    if (eyeClosedDur >= MICROSLEEP_SEC) {
+      state = 'drowsy';
+      level = 3;
+      sec = eyeClosedDur;
+    } else if (isHeadNodding) {
+      state = 'drowsy';
+      level = 2;
+      sec = Math.max(eyeClosedDur, 1);
+    } else if (phoneDownDur >= PHONE_DOWN_TRIGGER_SEC && moving) {
+      state = 'distracted';
+      level = 2;
+      sec = phoneDownDur;
+    } else if (eyeClosedDur >= th.drowsyDur && eyeClosedDur >= BLINK_IGNORE_SEC) {
       state = 'drowsy';
       level = 3;
       sec = eyeClosedDur;
@@ -1316,7 +1413,13 @@
     else if (state === 'yawn') rawScore = Math.min(rawScore, 45);
     else if (state === 'distracted' && level >= 2) rawScore = Math.min(rawScore, 30);
     rawScore = clamp(rawScore, 0, 100);
+    rawScore -= clamp(perclos * 55, 0, 24);
+    if (blinkRate > 0 && (blinkRate < 7 || blinkRate > 32)) rawScore -= 7;
+    if (phoneDownDur > 0.4) rawScore -= clamp(phoneDownDur * 9, 0, 24);
+    if (faceQuality > 0 && faceQuality < 42) rawScore -= 8;
+    rawScore = clamp(rawScore, 0, 100);
     sFocusScore = sFocusScore + EMA_SCORE_ALPHA * (rawScore - sFocusScore);
+    lastMetrics.score = Math.round(sFocusScore);
 
     // 8) Phát sự kiện & cập nhật giao diện
     emitAttention(state, level, sec, false);

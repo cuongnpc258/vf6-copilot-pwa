@@ -8,6 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VF6 Copilot">
   <meta name="theme-color" content="#000000">
+  <meta name="description" content="VF6 Copilot — trợ lý lái xe Mochi AI, Mắt thần chống buồn ngủ, Cockpit và Chill Studio cho iPhone 12 Pro.">
   <title>VF6 Copilot</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
@@ -23,7 +24,9 @@
       <div class="start-actions">
         <button id="btn-start" type="button" class="btn-primary">Bắt đầu hành trình</button>
         <button id="btn-demo" type="button" class="btn-secondary">Chạy thử tại chỗ</button>
+        <button id="btn-install-app" type="button" class="btn-install"><span class="install-ic" aria-hidden="true">⬇</span><span>Cài app lên iPhone</span></button>
       </div>
+      <p id="install-hint" class="install-hint">Mở bằng Safari → Chia sẻ → Thêm vào Màn hình chính để dùng như app thật, toàn màn hình và offline.</p>
       <ul id="start-perm-list">
         <li data-perm="motion"><span class="ic" data-icon="gauge"></span><span class="lbl">Cảm biến chuyển động</span></li>
         <li data-perm="voice"><span class="ic" data-icon="volume"></span><span class="lbl">Âm thanh &amp; Giọng nói</span></li>
@@ -46,7 +49,7 @@
     <div class="st-group st-right">
       <span id="st-attn" class="off"><span class="ic" data-icon="eye"></span><span class="lbl">Tắt</span></span>
       <button id="btn-mute" type="button" class="icon-btn" aria-label="Bật hoặc tắt âm thanh"><span class="ic" data-icon="volume"></span></button>
-      <button id="btn-settings" type="button" class="icon-btn" aria-label="Cài đặt"><span class="ic" data-icon="settings"></span></button>
+      <button id="btn-settings" type="button" class="icon-btn settings-btn" aria-label="Mở cài đặt"><span class="ic" data-icon="settings"></span><span class="settings-label">Cài đặt</span><span class="settings-dot" aria-hidden="true"></span></button>
     </div>
   </header>
 
@@ -74,10 +77,22 @@
           <div id="attn-meter">
             <div id="attn-meter-fill"></div>
           </div>
+          <div class="attn-stats" aria-label="Chỉ số Mắt thần">
+            <span>PERCLOS <strong id="attn-perclos">--%</strong></span>
+            <span>Chớp mắt <strong id="attn-blink-rate">--/phút</strong></span>
+            <span>Hướng nhìn <strong id="attn-gaze">--</strong></span>
+            <span>Chất lượng mặt <strong id="attn-quality">--%</strong></span>
+          </div>
           <div id="attn-cam-preview">
             <video id="attn-video" playsinline muted autoplay></video>
             <canvas id="attn-overlay"></canvas>
           </div>
+        </div>
+        <div class="drive-insight" aria-label="Tổng quan lái xe">
+          <div class="insight-item"><span>Tốc độ</span><strong id="insight-speed">0 km/h</strong></div>
+          <div class="insight-item"><span>Tập trung</span><strong id="insight-focus">--%</strong></div>
+          <div class="insight-item"><span>Kinh nghiệm</span><strong id="insight-xp">+0 XP</strong></div>
+          <p id="insight-tip">Mochi đang canh đường cùng bạn. Chạm vào Mochi để nghe một câu dễ thương.</p>
         </div>
       </div>
     </section>
@@ -112,8 +127,8 @@
       </div>
       <div class="screen-col cockpit-right">
         <div class="cockpit-gauges">
-          <canvas id="water-canvas" width="180" height="220" aria-label="Ly nước cân bằng"></canvas>
-          <canvas id="ck-gball" width="180" height="180" aria-label="La bàn lực G"></canvas>
+          <figure class="gauge-card"><canvas id="water-canvas" width="180" height="220" aria-label="Ly nước cân bằng"></canvas><figcaption>Ly nước êm ái</figcaption></figure>
+          <figure class="gauge-card"><canvas id="ck-gball" width="180" height="180" aria-label="La bàn lực G"></canvas><figcaption>Lực G trực tiếp</figcaption></figure>
         </div>
         <div class="cockpit-actions">
           <button id="btn-hud" type="button" class="action-btn"><span class="ic" data-icon="flip"></span><span class="lbl">HUD gương</span></button>
@@ -133,15 +148,30 @@
         </div>
       </div>
       <div class="screen-col chill-controls">
-        <div id="chill-grid">
-          <button type="button" class="chill-card" data-scene="rain">Mưa đêm</button>
-          <button type="button" class="chill-card" data-scene="ocean">Đại dương</button>
-          <button type="button" class="chill-card active" data-scene="aurora">Cực quang</button>
-          <button type="button" class="chill-card" data-scene="firefly">Đom đóm</button>
-          <button type="button" class="chill-card" data-scene="lava">Đèn lava</button>
-          <button type="button" class="chill-card" data-scene="synthwave">Synthwave</button>
-          <button type="button" class="chill-card" data-scene="spectrum">Phổ nhạc</button>
-          <button type="button" class="chill-card" data-scene="vinyl">Đĩa than</button>
+        <div class="chill-filters" role="tablist" aria-label="Nhóm chủ đề Chill">
+            <button type="button" class="chill-filter active" data-filter="all">Tất cả</button>
+            <button type="button" class="chill-filter" data-filter="relax">Thư giãn</button>
+            <button type="button" class="chill-filter" data-filter="focus">Tập trung lái</button>
+            <button type="button" class="chill-filter" data-filter="sleep">Ru ngủ nhẹ</button>
+            <button type="button" class="chill-filter" data-filter="music">Theo nhạc</button>
+          </div>
+          <div id="chill-grid">
+          <button type="button" class="chill-card" data-scene="rain" data-category="sleep">Mưa đêm</button>
+          <button type="button" class="chill-card" data-scene="ocean" data-category="relax">Đại dương</button>
+          <button type="button" class="chill-card active" data-scene="aurora" data-category="relax">Cực quang</button>
+          <button type="button" class="chill-card" data-scene="firefly" data-category="sleep">Đom đóm</button>
+          <button type="button" class="chill-card" data-scene="lava" data-category="relax">Đèn lava</button>
+          <button type="button" class="chill-card" data-scene="synthwave" data-category="music">Synthwave</button>
+          <button type="button" class="chill-card" data-scene="spectrum" data-category="music">Phổ nhạc</button>
+          <button type="button" class="chill-card" data-scene="vinyl" data-category="music">Đĩa than</button>
+          <button type="button" class="chill-card" data-scene="forest" data-category="relax">Rừng thông sương</button>
+          <button type="button" class="chill-card" data-scene="sunset" data-category="relax">Hoàng hôn biển</button>
+          <button type="button" class="chill-card" data-scene="snow" data-category="sleep">Tuyết rơi đêm</button>
+          <button type="button" class="chill-card" data-scene="galaxy" data-category="sleep">Dải ngân hà</button>
+          <button type="button" class="chill-card" data-scene="zen" data-category="focus">Vườn Zen tĩnh tâm</button>
+          <button type="button" class="chill-card" data-scene="focusroad" data-category="focus">Đường đêm tập trung</button>
+          <button type="button" class="chill-card" data-scene="city" data-category="focus">Phố đêm neon</button>
+          <button type="button" class="chill-card" data-scene="coffee" data-category="relax">Quán cà phê mưa</button>
         </div>
         <div class="chill-toolbar">
           <button id="btn-chill-sound" type="button" class="tool-btn"><span class="ic" data-icon="volume"></span><span class="lbl">Âm thanh</span></button>
@@ -156,7 +186,7 @@
       <div class="screen-col trip-left">
         <div class="card trip-card">
           <div class="card-head">
-            <h2>Chuyến đi</h2>
+            <h2>Chuyến đi hiện tại</h2>
             <div class="card-actions">
               <button id="btn-trip-toggle" type="button" class="btn-primary"><span class="ic" data-icon="route"></span><span class="lbl">Bắt đầu ghi</span></button>
               <button id="btn-sync-trips" type="button" class="btn-secondary"><span class="ic" data-icon="cloud"></span><span class="lbl">Đồng bộ</span></button>
@@ -202,7 +232,7 @@
 
       <div class="screen-col trip-right">
         <div class="card history-card">
-          <h2>Lịch sử hành trình</h2>
+          <h2>Lịch sử hành trình</h2><p class="card-subtitle">Quãng đường, tốc độ và trạng thái đồng bộ của các chuyến gần đây.</p>
           <div id="trip-history-list"></div>
           <details class="gas-config">
             <summary>Cấu hình đồng bộ</summary>
@@ -221,6 +251,15 @@
         <div class="card calendar-card">
           <div id="week-calendar"></div>
         </div>
+        <div class="card profile-card">
+          <h2>Hồ sơ tử vi của bạn</h2>
+          <p class="card-subtitle">Nhập một lần, app tự lưu trên máy và cá nhân hóa lời chúc mỗi ngày.</p>
+          <label for="profile-name">Họ và tên</label>
+          <input id="profile-name" type="text" placeholder="Ví dụ: Nguyễn Văn Cường" autocomplete="name" maxlength="60">
+          <label for="profile-dob">Ngày tháng năm sinh</label>
+          <input id="profile-dob" type="date">
+          <div id="profile-summary" class="profile-summary">Chưa có hồ sơ — nhập họ tên và ngày sinh để Mochi chúc riêng cho bạn.</div>
+        </div>
         <div class="card horoscope-card">
           <h2 id="daily-horoscope-title">Thông điệp hôm nay</h2>
           <p id="daily-horoscope-text">Chúc bạn một ngày lái xe bình an và nhiều năng lượng tích cực.</p>
@@ -234,6 +273,8 @@
         <div class="card led-card">
           <label for="led-text-input">Bảng chữ LED kính xe</label>
           <input id="led-text-input" type="text" placeholder="Nhập thông điệp chạy LED..." maxlength="120">
+          <div class="led-save-row"><span id="led-save-state">Tự động lưu khi bạn nhập</span><button id="btn-led-clear" type="button" class="mini-btn">Xóa lịch sử</button></div>
+          <div id="led-history" class="led-history" aria-label="Nội dung LED đã lưu"></div>
           <button id="btn-led-fullscreen" type="button" class="btn-primary"><span class="ic" data-icon="led"></span><span class="lbl">Mở bảng LED</span></button>
         </div>
         <div class="daily-actions">
@@ -329,6 +370,20 @@
         <input id="set-show-cam" type="checkbox">
       </div>
 
+      <div class="setting-group setting-install">
+        <label>Cài VF6 Copilot lên iPhone</label>
+        <p class="setting-help">Khi đã đẩy lên GitHub Pages, mở link bằng Safari rồi thêm vào Màn hình chính. App sẽ chạy toàn màn hình, giữ quyền camera/GPS và dùng offline sau lần tải đầu.</p>
+        <button id="btn-install-app-settings" type="button" class="btn-install wide"><span class="install-ic" aria-hidden="true">⬇</span><span>Cài app / xem hướng dẫn</span></button>
+      </div>
+      <div class="setting-group">
+        <label for="set-voice-style">Giọng Mochi</label>
+        <select id="set-voice-style">
+          <option value="cute" selected>Nữ dễ thương (ưu tiên giọng Linh)</option>
+          <option value="natural">Nữ tự nhiên</option>
+          <option value="soft">Nữ nhẹ nhàng, chậm rãi</option>
+        </select>
+        <button id="btn-voice-test" type="button" class="mini-btn voice-test">Nghe thử giọng Mochi</button>
+      </div>
       <div class="setting-group sim-section">
         <h3>Giả lập sự kiện</h3>
         <div class="sim-grid">
@@ -362,5 +417,6 @@
   <script src="js/attention.js"></script>
   <script src="js/cockpit.js"></script>
   <script src="js/chill.js"></script>
+  <script src="js/upgrade.js"></script>
 </body>
 </html>

@@ -4,6 +4,8 @@
   const STORAGE_SETTINGS_KEY = 'vf6_settings';
   const STORAGE_XP_KEY = 'vf6_xp';
   const STORAGE_LED_KEY = 'vf6_led';
+  const STORAGE_PROFILE_KEY = 'vf6_profile';
+  const STORAGE_LED_HISTORY_KEY = 'vf6_led_history';
   const DEMO_BASE_LAT = 10.7769;
   const DEMO_BASE_LNG = 106.7009;
   const DAY_LABELS = ['T2', 'T3', 'T4', 'T5', 'T6', 'T7', 'CN'];
@@ -231,6 +233,7 @@
         speedLimit: state.speedLimit,
         attnSensitivity: state.attnSensitivity,
         voiceRate: state.voiceRate,
+        voiceStyle: state.voiceStyle,
         showCam: state.showCam,
         ttsEnabled: state.ttsEnabled
       };
@@ -270,6 +273,7 @@
       return Number.isFinite(r) ? Math.min(1.3, Math.max(0.8, r)) : 1.0;
     })(),
     showCam: Boolean(saved.showCam),
+    voiceStyle: ['cute', 'natural', 'soft'].indexOf(saved.voiceStyle) >= 0 ? saved.voiceStyle : 'cute',
     attention: 'off',
     lastGps: null
   };
@@ -631,13 +635,23 @@
 
   function pickViVoice() {
     if (cachedVoices.length === 0) refreshVoices();
+    const femaleNames = ['linh', 'mai', 'thao', 'thảo', 'huong', 'hương', 'lan', 'ngoc', 'ngọc', 'female', 'woman', 'zira', 'samantha'];
     let best = null;
+    let bestScore = -Infinity;
     for (let i = 0; i < cachedVoices.length; i++) {
       const v = cachedVoices[i];
       const lang = String(v.lang || '').toLowerCase();
-      const name = String(v.name || '');
-      if (name.toLowerCase().indexOf('linh') !== -1 && lang.indexOf('vi') === 0) return v;
-      if (!best && (lang === 'vi-vn' || lang.indexOf('vi') === 0)) best = v;
+      const name = String(v.name || '').toLowerCase();
+      let score = 0;
+      if (lang === 'vi-vn') score += 100;
+      else if (lang.indexOf('vi') === 0) score += 80;
+      else continue;
+      for (let j = 0; j < femaleNames.length; j++) {
+        if (name.indexOf(femaleNames[j]) !== -1) score += 60 - j;
+      }
+      if (name.indexOf('premium') !== -1 || name.indexOf('enhanced') !== -1) score += 18;
+      if (v.localService) score += 6;
+      if (score > bestScore) { bestScore = score; best = v; }
     }
     return best;
   }
@@ -725,8 +739,9 @@
         const voice = pickViVoice();
         if (voice) u.voice = voice;
         u.lang = voice && voice.lang ? voice.lang : 'vi-VN';
-        u.rate = rate;
-        u.pitch = 1.0;
+        const style = state.voiceStyle || 'cute';
+        u.rate = style === 'soft' ? Math.max(0.8, rate * 0.92) : (style === 'cute' ? Math.min(1.18, rate * 1.03) : rate);
+        u.pitch = style === 'cute' ? 1.22 : (style === 'soft' ? 1.12 : 1.05);
         u.volume = 1.0;
         u.onend = function () { finish(false); };
         u.onerror = function () { finish(false); };
@@ -1437,8 +1452,10 @@
     const attnSel = $('set-attn-sensitivity');
     const rateInput = $('set-voice-rate');
     const camChk = $('set-show-cam');
+    const voiceStyleSel = $('set-voice-style');
 
     if (chatSel) chatSel.value = state.chatLevel;
+    if (voiceStyleSel) voiceStyleSel.value = state.voiceStyle || 'cute';
     if (limitSel) limitSel.value = String(state.speedLimit);
     if (attnSel) attnSel.value = state.attnSensitivity;
     if (rateInput) rateInput.value = String(state.voiceRate);
@@ -1512,6 +1529,22 @@
         const val = parseFloat(rateInput.value);
         if (Number.isFinite(val)) state.voiceRate = Math.min(1.3, Math.max(0.8, val));
         emitSettingsChanged();
+      });
+    }
+    const voiceStyleSel = $('set-voice-style');
+    if (voiceStyleSel) {
+      voiceStyleSel.addEventListener('change', function () {
+        state.voiceStyle = voiceStyleSel.value;
+        emitSettingsChanged();
+        speak('Mochi đổi giọng rồi nè, nghe có dễ thương hơn không?', { priority: 3, mood: 'happy' });
+      });
+    }
+    const voiceTestBtn = $('btn-voice-test');
+    if (voiceTestBtn) {
+      voiceTestBtn.addEventListener('click', function () {
+        state.ttsEnabled = true;
+        updateMuteButtonUI();
+        speak('Xin chào bác tài, Mochi đây! Mình sẽ đồng hành thật nhẹ nhàng và tỉnh táo trên mọi cung đường nhé.', { priority: 3, mood: 'happy' });
       });
     }
     const camChk = $('set-show-cam');
@@ -1689,19 +1722,113 @@
     }
   }
 
+  let cachedProfile = null;
+  function readProfile() {
+    if (cachedProfile) return { name: cachedProfile.name, dob: cachedProfile.dob };
+    try {
+      const raw = localStorage.getItem(STORAGE_PROFILE_KEY);
+      const p = raw ? JSON.parse(raw) : {};
+      cachedProfile = { name: String(p.name || '').trim(), dob: String(p.dob || '').trim() };
+    } catch (_) { cachedProfile = { name: '', dob: '' }; }
+    return { name: cachedProfile.name, dob: cachedProfile.dob };
+  }
+  function saveProfile(profile) {
+    cachedProfile = { name: String(profile.name || '').trim(), dob: String(profile.dob || '').trim() };
+    try { localStorage.setItem(STORAGE_PROFILE_KEY, JSON.stringify(cachedProfile)); } catch (_) {}
+  }
+  function zodiacInfo(dob) {
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(dob || '');
+    if (!m) return null;
+    const year = Number(m[1]); const month = Number(m[2]); const day = Number(m[3]);
+    const animals = ['Thân','Dậu','Tuất','Hợi','Tý','Sửu','Dần','Mão','Thìn','Tỵ','Ngọ','Mùi'];
+    const stems = ['Canh','Tân','Nhâm','Quý','Giáp','Ất','Bính','Đinh','Mậu','Kỷ'];
+    const napAm = ['Hải Trung Kim','Lư Trung Hỏa','Đại Lâm Mộc','Lộ Bàng Thổ','Kiếm Phong Kim','Sơn Đầu Hỏa','Giản Hạ Thủy','Thành Đầu Thổ','Bạch Lạp Kim','Dương Liễu Mộc','Tuyền Trung Thủy','Ốc Thượng Thổ','Tích Lịch Hỏa','Tùng Bách Mộc','Trường Lưu Thủy','Sa Trung Kim','Sơn Hạ Hỏa','Bình Địa Mộc','Bích Thượng Thổ','Kim Bạch Kim','Phúc Đăng Hỏa','Thiên Hà Thủy','Đại Dịch Thổ','Thoa Xuyến Kim','Tang Đố Mộc','Đại Khê Thủy','Sa Trung Thổ','Thiên Thượng Hỏa','Thạch Lựu Mộc','Đại Hải Thủy'];
+    const cycleIdx = ((year - 1984) % 60 + 60) % 60;
+    const signs = [[1,19,'Ma Kết'],[2,18,'Bảo Bình'],[3,20,'Song Ngư'],[4,19,'Bạch Dương'],[5,20,'Kim Ngưu'],[6,20,'Song Tử'],[7,22,'Cự Giải'],[8,22,'Sư Tử'],[9,22,'Xử Nữ'],[10,22,'Thiên Bình'],[11,21,'Bọ Cạp'],[12,21,'Nhân Mã'],[12,31,'Ma Kết']];
+    let sign = 'Ma Kết';
+    for (let i = 0; i < signs.length; i++) {
+      if (month < signs[i][0] || (month === signs[i][0] && day <= signs[i][1])) { sign = signs[i][2]; break; }
+    }
+    const age = Math.max(0, new Date().getFullYear() - year);
+    return { canChi: stems[year % 10] + ' ' + animals[year % 12], element: napAm[Math.floor(cycleIdx / 2)], sign: sign, age: age };
+  }
+  function renderProfileSummary() {
+    const el = $('profile-summary');
+    if (!el) return;
+    const profile = readProfile();
+    const z = zodiacInfo(profile.dob);
+    if (!profile.name && !z) {
+      el.textContent = 'Chưa có hồ sơ — nhập họ tên và ngày sinh để Mochi chúc riêng cho bạn.';
+      return;
+    }
+    el.textContent = (profile.name || 'Bạn') + (z ? ' • ' + z.canChi + ' • mệnh ' + z.element + ' • ' + z.sign + ' • ' + z.age + ' tuổi' : '') + '. Hồ sơ đã tự lưu trên máy này.';
+  }
   function renderDailyHoroscope() {
-    const list = currentPack && Array.isArray(currentPack.horoscopes)
-      ? currentPack.horoscopes
-      : FALLBACK_PACK.horoscopes;
-    const idx = (new Date().getDay() + 6) % 7;
-    const item = list[idx] || list[0];
+    const list = currentPack && Array.isArray(currentPack.horoscopes) ? currentPack.horoscopes : FALLBACK_PACK.horoscopes;
+    const now = new Date();
+    const profile = readProfile();
+    const z = zodiacInfo(profile.dob);
+    let seed = now.getFullYear() * 372 + (now.getMonth() + 1) * 31 + now.getDate();
+    const seedText = profile.name + '|' + profile.dob;
+    for (let i = 0; i < seedText.length; i++) seed += seedText.charCodeAt(i) * (i + 3);
+    const item = list[Math.abs(seed) % list.length] || list[0];
     if (!item) return;
+    const firstName = profile.name ? profile.name.split(/\s+/).pop() : '';
     const t = $('daily-horoscope-title');
     const body = $('daily-horoscope-text');
     const lucky = $('daily-lucky-number');
-    if (t) t.textContent = item.title || '';
-    if (body) body.textContent = item.advice || '';
-    if (lucky) lucky.textContent = item.luckyNumber || '';
+    if (t) t.textContent = firstName ? ('Lời chúc cho ' + firstName + ' hôm nay') : (item.title || 'Thông điệp hôm nay');
+    if (body) {
+      body.textContent = (z ? ('Tuổi ' + z.canChi + ', mệnh ' + z.element + ', cung ' + z.sign + '. ') : '') + (item.advice || '');
+    }
+    if (lucky) lucky.textContent = String((Math.abs(seed) % 89) + 10);
+    renderProfileSummary();
+  }
+  function initProfileUI() {
+    const nameInput = $('profile-name');
+    const dobInput = $('profile-dob');
+    const profile = readProfile();
+    if (nameInput) nameInput.value = profile.name;
+    if (dobInput) dobInput.value = profile.dob;
+    const onChange = function () {
+      saveProfile({ name: nameInput ? nameInput.value.trim() : '', dob: dobInput ? dobInput.value : '' });
+      renderDailyHoroscope();
+    };
+    if (nameInput) nameInput.addEventListener('input', onChange);
+    if (dobInput) dobInput.addEventListener('change', onChange);
+    renderProfileSummary();
+  }
+  let cachedLedHistory = null;
+  function readLedHistory() {
+    if (cachedLedHistory) return cachedLedHistory.slice();
+    try {
+      const raw = localStorage.getItem(STORAGE_LED_HISTORY_KEY);
+      const arr = raw ? JSON.parse(raw) : [];
+      cachedLedHistory = Array.isArray(arr) ? arr.filter(function (x) { return typeof x === 'string' && x.trim(); }).slice(0, 8) : [];
+    } catch (_) { cachedLedHistory = []; }
+    return cachedLedHistory.slice();
+  }
+  function renderLedHistory() {
+    const wrap = $('led-history');
+    const input = $('led-text-input');
+    if (!wrap) return;
+    wrap.innerHTML = '';
+    readLedHistory().forEach(function (text) {
+      const chip = document.createElement('button');
+      chip.type = 'button'; chip.className = 'led-chip'; chip.textContent = text; chip.title = text;
+      chip.addEventListener('click', function () {
+        if (input) { input.value = text; input.dispatchEvent(new Event('input', { bubbles: true })); }
+      });
+      wrap.appendChild(chip);
+    });
+  }
+  function rememberLedText(text) {
+    const clean = String(text || '').trim();
+    if (!clean) return;
+    const next = [clean].concat(readLedHistory().filter(function (x) { return x !== clean; })).slice(0, 8);
+    cachedLedHistory = next.slice();
+    try { localStorage.setItem(STORAGE_LED_HISTORY_KEY, JSON.stringify(next)); } catch (_) {}
+    renderLedHistory();
   }
 
   function stopSosOverlay() {
@@ -1715,6 +1842,7 @@
 
   function initScreen5Utilities() {
     renderWeekCalendar();
+    initProfileUI();
     renderDailyHoroscope();
 
     const ledInput = $('led-text-input');
@@ -1729,10 +1857,24 @@
       } catch (_) {
         ledInput.value = 'XIN CHÀO';
       }
+      renderLedHistory();
+      let ledSaveTimer = null;
       ledInput.addEventListener('input', function () {
-        try {
-          localStorage.setItem(STORAGE_LED_KEY, ledInput.value);
-        } catch (_) {}
+        try { localStorage.setItem(STORAGE_LED_KEY, ledInput.value); } catch (_) {}
+        const saveState = $('led-save-state');
+        if (saveState) saveState.textContent = 'Đang tự lưu…';
+        window.clearTimeout(ledSaveTimer);
+        ledSaveTimer = window.setTimeout(function () {
+          rememberLedText(ledInput.value);
+          if (saveState) saveState.textContent = 'Đã tự lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' });
+        }, 650);
+      });
+      const ledClear = $('btn-led-clear');
+      if (ledClear) ledClear.addEventListener('click', function () {
+        cachedLedHistory = [];
+        try { localStorage.removeItem(STORAGE_LED_HISTORY_KEY); } catch (_) {}
+        renderLedHistory();
+        toast('Đã xóa lịch sử LED');
       });
     }
 
@@ -1741,6 +1883,7 @@
         sfx('tick');
         const val = ledInput && ledInput.value.trim() ? ledInput.value.trim() : 'XIN CHÀO';
         if (ledText) ledText.textContent = val;
+        rememberLedText(val);
         ledOverlay.classList.add('open');
       });
     }
