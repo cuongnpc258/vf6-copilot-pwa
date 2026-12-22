@@ -559,9 +559,16 @@
     const elCoords = document.getElementById('parking-coords');
     const saved = getSavedParking();
 
+    const btnSave = document.getElementById('btn-park-save');
+    const elSavedAt = document.getElementById('parking-saved-at');
     if (!saved || typeof saved.lat !== 'number' || typeof saved.lng !== 'number') {
       if (elTimer) elTimer.textContent = '00:00:00';
       if (elCoords) elCoords.textContent = 'Chưa lưu vị trí đỗ xe';
+      if (elSavedAt) elSavedAt.textContent = '';
+      if (btnSave) {
+        btnSave.classList.remove('park-saved');
+        const l = btnSave.querySelector('.lbl'); if (l) l.textContent = 'Lưu vị trí đỗ xe';
+      }
       if (parkingTimerInterval) {
         clearInterval(parkingTimerInterval);
         parkingTimerInterval = null;
@@ -571,6 +578,13 @@
 
     if (elCoords) {
       elCoords.textContent = `${saved.lat.toFixed(6)}, ${saved.lng.toFixed(6)}`;
+    }
+    if (elSavedAt && saved.timestamp) {
+      elSavedAt.textContent = 'Đã lưu lúc ' + new Date(saved.timestamp).toLocaleString('vi-VN');
+    }
+    if (btnSave) {
+      btnSave.classList.add('park-saved');
+      const l = btnSave.querySelector('.lbl'); if (l) l.textContent = 'Đã lưu — cập nhật vị trí';
     }
 
     const renderTick = () => {
@@ -594,6 +608,7 @@
       };
       localStorage.setItem(PARKING_STORAGE_KEY, JSON.stringify(payload));
       updateParkingUI();
+      if (window.VF6.bus) window.VF6.bus.emit('settings', {});
 
       if (window.VF6.toast) window.VF6.toast('Đã ghim vị trí đỗ xe VF6!');
       if (window.VF6.speak) window.VF6.speak('Đã lưu tọa độ đỗ xe của bạn.');
@@ -621,6 +636,35 @@
         ? `https://www.google.com/maps/dir/?api=1&destination=${saved.lat},${saved.lng}`
         : 'https://www.google.com/maps';
     window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  async function shareParking() {
+    const saved = getSavedParking();
+    if (!saved || typeof saved.lat !== 'number') {
+      if (window.VF6.toast) window.VF6.toast('Chưa lưu vị trí đỗ xe. Bấm “Lưu vị trí đỗ xe” trước nhé.');
+      return;
+    }
+    const url = 'https://www.google.com/maps/dir/?api=1&destination=' + saved.lat + ',' + saved.lng;
+    const text = 'Vị trí đỗ xe VF6 của tôi: ' + url;
+    try {
+      if (navigator.share) { await navigator.share({ title: 'Vị trí đỗ xe VF6', text: text, url: url }); return; }
+      throw new Error('no-share');
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+      try {
+        await navigator.clipboard.writeText(text);
+        if (window.VF6.toast) window.VF6.toast('Đã sao chép link vị trí đỗ xe.');
+      } catch (_) {
+        if (window.VF6.toast) window.VF6.toast(url);
+      }
+    }
+  }
+
+  function clearParking() {
+    try { localStorage.removeItem(PARKING_STORAGE_KEY); } catch (_) {}
+    updateParkingUI();
+    if (window.VF6.bus) window.VF6.bus.emit('settings', {});
+    if (window.VF6.toast) window.VF6.toast('Đã xóa vị trí đỗ xe đã lưu.');
   }
 
   // =========================================================================
@@ -659,6 +703,10 @@
     if (btnParkGmaps) {
       btnParkGmaps.addEventListener('click', openParkingGoogleMaps);
     }
+    const btnParkShare = document.getElementById('btn-park-share');
+    if (btnParkShare) btnParkShare.addEventListener('click', shareParking);
+    const btnParkClear = document.getElementById('btn-park-clear');
+    if (btnParkClear) btnParkClear.addEventListener('click', clearParking);
 
     // Khôi phục giao diện lịch sử chuyến đi & bộ đếm đỗ xe khi tải trang
     renderTripHistory();
@@ -671,7 +719,10 @@
     stopTrip,
     renderTripHistory,
     saveParkingLocation,
-    updateParkingUI
+    updateParkingUI,
+    shareParking,
+    clearParking,
+    getSavedParking
   };
 
   if (document.readyState === 'loading') {

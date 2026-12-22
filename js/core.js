@@ -234,6 +234,7 @@
         attnSensitivity: state.attnSensitivity,
         voiceRate: state.voiceRate,
         voiceStyle: state.voiceStyle,
+        voiceName: state.voiceName || '',
         showCam: state.showCam,
         ttsEnabled: state.ttsEnabled
       };
@@ -275,6 +276,7 @@
     })(),
     showCam: Boolean(saved.showCam),
     voiceStyle: ['cute', 'natural', 'soft'].indexOf(saved.voiceStyle) >= 0 ? saved.voiceStyle : 'cute',
+    voiceName: typeof saved.voiceName === 'string' ? saved.voiceName : '',
     attention: 'off',
     lastGps: null
   };
@@ -636,7 +638,14 @@
 
   function pickViVoice() {
     if (cachedVoices.length === 0) refreshVoices();
+    /* v6: người dùng chọn giọng cụ thể trong Cài đặt thì ưu tiên tuyệt đối. */
+    if (state.voiceName) {
+      for (let k = 0; k < cachedVoices.length; k++) {
+        if (cachedVoices[k].name === state.voiceName) return cachedVoices[k];
+      }
+    }
     const femaleNames = ['linh', 'mai', 'thao', 'thảo', 'huong', 'hương', 'lan', 'ngoc', 'ngọc', 'female', 'woman', 'zira', 'samantha'];
+    const maleNames = ['nam', 'minh', 'hung', 'hùng', 'dung', 'dũng', 'male', 'man '];
     let best = null;
     let bestScore = -Infinity;
     for (let i = 0; i < cachedVoices.length; i++) {
@@ -650,7 +659,11 @@
       for (let j = 0; j < femaleNames.length; j++) {
         if (name.indexOf(femaleNames[j]) !== -1) score += 60 - j;
       }
-      if (name.indexOf('premium') !== -1 || name.indexOf('enhanced') !== -1) score += 18;
+      if (name.indexOf('premium') !== -1 || name.indexOf('enhanced') !== -1) score += 30;
+      if (name.indexOf('neural') !== -1 || name.indexOf('natural') !== -1) score += 22;
+      for (let m = 0; m < maleNames.length; m++) {
+        if (name.indexOf(maleNames[m]) !== -1) score -= 50;
+      }
       if (v.localService) score += 6;
       if (score > bestScore) { bestScore = score; best = v; }
     }
@@ -741,8 +754,8 @@
         if (voice) u.voice = voice;
         u.lang = voice && voice.lang ? voice.lang : 'vi-VN';
         const style = state.voiceStyle || 'cute';
-        u.rate = style === 'soft' ? Math.max(0.8, rate * 0.92) : (style === 'cute' ? Math.min(1.18, rate * 1.03) : rate);
-        u.pitch = style === 'cute' ? 1.22 : (style === 'soft' ? 1.12 : 1.05);
+        u.rate = style === 'soft' ? Math.max(0.8, rate * 0.92) : (style === 'cute' ? Math.min(1.15, rate * 1.02) : rate);
+        u.pitch = style === 'cute' ? 1.3 : (style === 'soft' ? 1.15 : 1.08);
         u.volume = 1.0;
         u.onend = function () { finish(false); };
         u.onerror = function () { finish(false); };
@@ -831,6 +844,15 @@
     mochi: null,
     chill: null,
     stopSpeaking: function () { clearSpeakQueue(); stopSpeakingNow(); },
+    listVoices: function () {
+      refreshVoices();
+      return cachedVoices.map(function (v) { return { name: v.name, lang: v.lang, localService: !!v.localService }; });
+    },
+    setVoiceName: function (name) {
+      state.voiceName = String(name || '');
+      saveSettings();
+      bus.emit('settings', { state: state });
+    },
     saveProfile: function (profile) { saveProfile(profile); renderDailyHoroscope(); }
   };
   window.VF6 = VF6;

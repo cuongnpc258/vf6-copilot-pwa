@@ -1,0 +1,77 @@
+/* VF6 Copilot v6.0.0 — lớp bổ sung: padding đáy chống nav che thẻ,
+   chip Online/độ tin cậy, chớp cảnh báo lơ là, theme đồng hồ, đỗ xe. */
+
+/* Thẻ cuối màn không bị bottom nav che: chừa khoảng cuộn đủ lớn */
+.screen{padding-bottom:calc(28px + env(safe-area-inset-bottom))!important;
+  scroll-padding-bottom:calc(28px + env(safe-area-inset-bottom))}
+
+/* Chip Online/Offline ở thanh trên */
+.v6-online-chip{display:inline-flex;align-items:center;min-height:44px;padding:0 10px;
+  border-radius:14px;font-size:calc(12px*var(--fs));font-weight:850;white-space:nowrap;
+  color:#FCA5A5;background:rgba(220,38,38,.16);border:1px solid rgba(248,113,113,.45)}
+.v6-online-chip.on{color:#6EE7B7;background:rgba(16,185,129,.14);border-color:rgba(52,211,153,.45)}
+
+/* Độ tin cậy Mắt thần: ngay dưới chip tâm trạng, không cần cuộn */
+.v6-confidence{position:absolute;left:12px;top:54px;max-width:calc(100% - 24px);overflow:hidden;text-overflow:ellipsis;
+  z-index:5;padding:8px 14px;border-radius:999px;white-space:nowrap;
+  font-size:calc(14px*var(--fs));font-weight:900;color:#ECFDF5;
+  background:rgba(2,6,23,.72);border:1px solid rgba(94,234,212,.55);
+  box-shadow:0 8px 24px rgba(0,0,0,.45);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.v6-confidence.low{color:#FDE68A;border-color:rgba(251,191,36,.7)}
+.attn-confidence{font-weight:900;color:#6EE7B7;font-size:calc(14px*var(--fs));white-space:nowrap}
+.attn-header{flex-wrap:wrap;gap:8px}
+
+/* Chớp màn hình khi lơ là tới mốc đầu */
+@keyframes v6Flash{0%,100%{box-shadow:inset 0 0 0 0 rgba(248,113,113,0)}
+  25%,75%{box-shadow:inset 0 0 0 10px rgba(248,113,113,.95)}}
+body.v6-flash{animation:v6Flash .45s ease-in-out 3}
+
+/* Form v6 */
+.v6-input{width:100%;min-height:56px;border-radius:16px;border:1px solid rgba(148,163,184,.3);
+  background:rgba(2,6,23,.55);color:#F8FAFC;padding:12px 14px;margin-top:8px}
+.v6-grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px}
+.v6-grid3 .v5-field input{width:100%;min-height:54px;border-radius:16px;
+  border:1px solid rgba(148,163,184,.3);background:rgba(2,6,23,.55);color:#F8FAFC;padding:12px}
+.v6-grid3 .v5-field label{display:block;font-size:calc(12.5px*var(--fs));font-weight:800;
+  color:var(--v5-muted);margin-bottom:4px;line-height:1.3}
+
+/* Đỗ xe: nút đổi màu khi đã lưu */
+#btn-park-save.park-saved{background:linear-gradient(135deg,#34D399,#0EA5E9)!important;
+  color:#04211C!important;border-color:transparent!important;font-weight:900}
+
+/* Đồng hồ: picker + LED điện tử */
+.v6-clock-picker{display:grid;grid-template-columns:repeat(auto-fit,minmax(100px,1fr));gap:8px;width:100%}
+.v6-clock-picker button{min-height:52px;font-size:calc(13.5px*var(--fs));font-weight:850;padding:8px}
+.v6-clock-picker button.on{border-color:var(--mint);color:#04211C;
+  background:linear-gradient(135deg,var(--mint),var(--sky))}
+.v6-led-clock{display:none;font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace;
+  font-size:clamp(54px,16vw,92px);font-weight:900;letter-spacing:.04em;line-height:1.05;
+  font-variant-numeric:tabular-nums;text-align:center;padding:18px 10px;border-radius:24px;
+  background:#020617;border:1px solid rgba(148,163,184,.3);width:100%}
+[data-clock-theme^="led-"] .v6-led-clock{display:block}
+[data-clock-theme^="led-"] .v4-flip-clock{display:none}
+[data-clock-theme="led-green"] .v6-led-clock{color:#4ADE80;text-shadow:0 0 18px rgba(74,222,128,.85),0 0 46px rgba(74,222,128,.45)}
+[data-clock-theme="led-amber"] .v6-led-clock{color:#FBBF24;text-shadow:0 0 18px rgba(251,191,36,.85),0 0 46px rgba(251,191,36,.45)}
+[data-clock-theme="led-rainbow"] .v6-led-clock{
+  background:linear-gradient(90deg,#F87171,#FBBF24,#4ADE80,#38BDF8,#C084FC);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(192,132,252,.55))}
+[data-clock-theme="flip-neon"] .v4-flip-digit{background:#0B1220;border:1px solid rgba(94,234,212,.65);
+  box-shadow:0 0 22px rgba(94,234,212,.35)}
+[data-clock-theme="flip-neon"] .v4-flip-val{color:#5EEAD4;text-shadow:0 0 16px rgba(94,234,212,.8)}
+[data-clock-theme="flip-pink"] .v4-flip-digit{background:linear-gradient(165deg,#500724,#831843);
+  border:1px solid rgba(249,168,212,.65);box-shadow:0 0 22px rgba(236,72,153,.35)}
+[data-clock-theme="flip-pink"] .v4-flip-val{color:#FBCFE8;text-shadow:0 0 14px rgba(244,114,182,.8)}
+
+#mochi-bubble{top:98px!important}
+
+/* Thanh trên không được đẩy deck rộng hơn viewport (chip Online mới) */
+body{grid-template-columns:minmax(0,1fr)}
+#status-bar{min-width:0;overflow:hidden}
+#deck{width:100%;max-width:100vw}
+.st-left{min-width:0}
+#st-gps{max-width:112px}
+@media (max-width:420px){canvas#st-mochi{display:none}}
+#st-gps{font-size:calc(11.5px*var(--fs));padding:0 8px}
+.nav-dots.v5-nav .v5-tab{font-size:calc(11.5px*var(--fs))}
+.parking-actions .action-btn{height:auto;min-height:78px}

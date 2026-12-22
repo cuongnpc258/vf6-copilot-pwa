@@ -233,9 +233,45 @@
     }));
   }
 
+  /* v6: 2 chế độ độc lập — Tập trung (lơ là) & Cảnh báo buồn ngủ.
+     Cài đặt ở localStorage vf6_v6_attn, chỉnh trong Cài đặt (js/v6.js). */
+  function attnSettings() {
+    var d = { focusOn: true, drowsyOn: true, flashSec: 3, bellSec: 5, strongSec: 10,
+      focusSens: 'medium', drowsySens: 'medium' };
+    try {
+      var raw = JSON.parse(localStorage.getItem('vf6_v6_attn') || 'null');
+      if (raw && typeof raw === 'object') {
+        d.focusOn = raw.focusOn !== false;
+        d.drowsyOn = raw.drowsyOn !== false;
+        ['flashSec', 'bellSec', 'strongSec'].forEach(function (k) {
+          var v = Number(raw[k]);
+          if (isFinite(v) && v > 0) d[k] = Math.min(60, Math.max(1, v));
+        });
+        if (THRESHOLDS[raw.focusSens]) d.focusSens = raw.focusSens;
+        if (THRESHOLDS[raw.drowsySens]) d.drowsySens = raw.drowsySens;
+      }
+    } catch (_) {}
+    if (d.bellSec < d.flashSec) d.bellSec = d.flashSec;
+    if (d.strongSec < d.bellSec) d.strongSec = d.bellSec;
+    return d;
+  }
+  /* Thang leo thang lơ là: >=flash chớp (1), >=bell chuông (2), >=strong mạnh (3). */
+  function focusLevelFor(sec, cfg) {
+    if (sec >= cfg.strongSec) return 3;
+    if (sec >= cfg.bellSec) return 2;
+    if (sec >= cfg.flashSec) return 1;
+    return 0;
+  }
   function getThresholds() {
-    const sens = (VF6.state && VF6.state.attnSensitivity) || 'medium';
-    return THRESHOLDS[sens] || THRESHOLDS.medium;
+    return THRESHOLDS[attnSettings().focusSens] || THRESHOLDS.medium;
+  }
+  function drowsyThresholds() {
+    var sens = attnSettings().drowsySens;
+    return {
+      microsleepSec: sens === 'high' ? 0.6 : (sens === 'low' ? 1.1 : MICROSLEEP_SEC),
+      perclosRatio: sens === 'high' ? 0.18 : (sens === 'low' ? 0.32 : PERCLOS_ALERT_RATIO),
+      drowsyDur: (THRESHOLDS[sens] || THRESHOLDS.medium).drowsyDur
+    };
   }
 
   function isVehicleMoving() {
@@ -507,10 +543,10 @@
           text = 'Liếc nhìn';
           break;
         case 'distracted':
-          text = 'Lơ là ' + Math.max(1, Math.round(sec)) + 's!';
+          text = 'Lơ là ' + Math.max(1, Math.round(sec)) + 's' + (level >= 3 ? ' — cảnh báo mạnh!' : level === 2 ? ' — chuông cảnh báo' : level === 1 ? ' — chớp nhắc' : '');
           break;
         case 'drowsy':
-          text = 'Buồn ngủ!';
+          text = level >= 3 ? 'Buồn ngủ nặng!' : 'Có dấu hiệu buồn ngủ';
           break;
         case 'yawn':
           text = 'Đang ngáp';
@@ -703,7 +739,7 @@
     }
 
     const changed = (state !== lastEmittedState) || (level !== lastEmittedLevel);
-    const shouldRepeat = (level >= 2) && (now - lastEmittedMs >= 1000);
+    const shouldRepeat = (level >= 1) && (now - lastEmittedMs >= 1000);
 
     if (!forceEmit && !changed && !shouldRepeat) {
       return;
@@ -1224,20 +1260,25 @@
         return;
       }
 
-      const moving = isVehicleMoving();
+      const cfgNF = attnSettings();
       let state = 'focused';
       let level = 0;
       let sec = 0;
       let rawScore = sFocusScore;
 
-      if (nofaceDur >= NOFACE_ALERT_SEC) {
+      if (cfgNF.focusOn && nofaceDur >= Math.min(NOFACE_ALERT_SEC, cfgNF.flashSec)) {
+        /* Mất mặt lâu = lơ là: leo thang 3s chớp / 5s chuông / 10s mạnh,
+           không còn phụ thuộc xe có đang chạy hay không. */
         state = 'noface';
-        level = moving ? 2 : 0;
+        level = Math.max(1, focusLevelFor(nofaceDur, cfgNF));
         sec = nofaceDur;
         rawScore = 0;
       } else {
         rawScore = Math.max(0, sFocusScore - dtSec * 15);
       }
+      lastMetrics = { perclos: lastMetrics.perclos || 0, blinkRate: lastMetrics.blinkRate || 0,
+        gaze: 'Không thấy mặt', quality: 0, confidence: 0, score: Math.round(sFocusScore) };
+      stats.metrics = lastMetrics;
 
       sFocusScore = sFocusScore + EMA_SCORE_ALPHA * (rawScore - sFocusScore);
       publishGaze(0, 0, false, nowMs);
@@ -1376,7 +1417,7 @@
       faceQuality = Math.round(clamp((area / 0.16) * 72 + (1 - clamp(centerDist / 0.42, 0, 1)) * 28, 0, 100));
     } catch (_) {}
     const gazeLabel = isPhoneDownPose ? 'Cúi xuống' : (Math.abs(dYaw) > Math.abs(dPitch) && Math.abs(dYaw) > 12 ? (dYaw > 0 ? 'Lệch phải' : 'Lệch trái') : (dPitch > 12 ? 'Ngẩng lên' : 'Thẳng'));
-    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: faceQuality, score: Math.round(sFocusScore) };
+    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: faceQuality, confidence: faceQuality, score: Math.round(sFocusScore) };
     updateStatsDom();
 
     // Ngáp
@@ -1402,46 +1443,47 @@
       }
     }
 
-    // 6) Phân loại theo thứ tự ưu tiên: drowsy > noface > yawn > distracted > glance > focused
+    // 6) Phân loại v6 — 2 chế độ độc lập:
+    //    Cảnh báo buồn ngủ (drowsy/yawn) và Tập trung (lơ là/mất mặt/cúi điện thoại).
+    //    Chế độ nào tắt thì nhóm cảnh báo đó không phát. Thang lơ là leo thang
+    //    theo thời gian liên tục (mặc định 3s chớp, 5s chuông, >10s mạnh) và
+    //    KHÔNG còn bị chặn khi xe đứng yên/GPS chưa có tốc độ — đó là một
+    //    nguyên nhân khiến lơ là 20s trước đây không cảnh báo.
+    const cfg = attnSettings();
+    const dth = drowsyThresholds();
     let state = 'focused';
     let level = 0;
     let sec = 0;
 
-    if (eyeClosedDur >= MICROSLEEP_SEC) {
+    const severeDrowsy = eyeClosedDur >= dth.microsleepSec ||
+      (eyeClosedDur >= dth.drowsyDur && eyeClosedDur >= BLINK_IGNORE_SEC);
+    if (cfg.drowsyOn && severeDrowsy) {
       state = 'drowsy';
       level = 3;
       sec = eyeClosedDur;
-    } else if (isHeadNodding) {
+    } else if (cfg.drowsyOn && isHeadNodding) {
       state = 'drowsy';
       level = 2;
       sec = Math.max(eyeClosedDur, 1);
-    } else if (phoneDownDur >= PHONE_DOWN_TRIGGER_SEC && moving) {
-      state = 'distracted';
-      level = 2;
-      sec = phoneDownDur;
-    } else if (eyeClosedDur >= th.drowsyDur && eyeClosedDur >= BLINK_IGNORE_SEC) {
-      state = 'drowsy';
-      level = 3;
-      sec = eyeClosedDur;
-    } else if (perclos > PERCLOS_ALERT_RATIO) {
+    } else if (cfg.drowsyOn && perclos > dth.perclosRatio) {
       state = 'drowsy';
       level = 2;
       sec = perclos * 60;
-    } else if (isYawning) {
+    } else if (cfg.drowsyOn && isYawning) {
       state = 'yawn';
       level = 2;
       sec = Math.max(yawnDur, YAWN_HOLD_TRIGGER_SEC);
-    } else if (distractDur >= effT1) {
+    } else if (cfg.focusOn && phoneDownDur >= PHONE_DOWN_TRIGGER_SEC) {
+      state = 'distracted';
+      sec = Math.max(phoneDownDur, distractDur);
+      level = Math.max(1, focusLevelFor(sec, cfg));
+      if (sec < cfg.flashSec) level = 1;
+    } else if (cfg.focusOn && distractDur >= Math.min(effT1, cfg.flashSec)) {
       state = 'distracted';
       sec = distractDur;
-      if (!moving) {
-        level = 0; // Đứng yên: cho phép xem điện thoại khi dừng đèn đỏ
-      } else if (distractDur >= effT1 + 1.5) {
-        level = 2;
-      } else {
-        level = 1;
-      }
-    } else if (isDeviated) {
+      level = focusLevelFor(distractDur, cfg);
+      if (level === 0 && distractDur >= effT1) level = 0; // chưa tới mốc chớp: chỉ hiển thị
+    } else if (cfg.focusOn && isDeviated) {
       state = 'glance';
       level = 0;
       sec = distractDur;
@@ -1450,6 +1492,9 @@
       level = 0;
       sec = 0;
     }
+    lastMetrics.focusSec = state === 'distracted' ? Math.round(sec * 10) / 10 : 0;
+    lastMetrics.focusOn = cfg.focusOn;
+    lastMetrics.drowsyOn = cfg.drowsyOn;
 
     // 7) Điểm tập trung 0-100 (làm mượt)
     let rawScore = 100;

@@ -2,7 +2,7 @@
  * gas/Code.gs
  * Google Apps Script Backend cho VF6 Copilot PWA
  * - doPost(e): Nhận dữ liệu hành trình từ PWA và lưu vào Google Sheet 'Trips';
- *              v4: saveUiConfig/getUiConfig; v5: saveUserSettings/getUserSettings
+ *              v4: saveUiConfig/getUiConfig; v5/v6: saveUserSettings/getUserSettings
  *              (cài đặt theo passcode đã băm SHA-256 phía client, server chỉ lưu hash)
  * - doGet(e): Trả gói dữ liệu AI mới qua Gemini 2.5 Flash (hoặc gói fallback nếu chưa cấu hình API key)
  */
@@ -90,7 +90,8 @@ function getOrCreateTripsSheet() {
    phân quyền Google Sheet/Apps Script.
    ============================================================ */
 const UI_CONFIG_SHEET_NAME = 'UIConfig';
-const UI_SCREEN_IDS = ['mochi', 'cockpit', 'garage', 'trip', 'chill', 'daily', 'horoscope', 'led', 'flip'];
+const UI_SCREEN_IDS = ['mochi', 'trip', 'chill', 'today', 'led', 'flip'];
+const LEGACY_SCREEN_MAP = { daily: 'today', horoscope: 'today' };
 const ADMIN_CODE_HASH = '5f15730b083f82d6';
 
 function hashAdminCode_(code) {
@@ -130,12 +131,14 @@ function getOrCreateUiConfigSheet_() {
 function normalizeUiConfig_(raw) {
   const src = raw && typeof raw === 'object' ? raw : {};
   const order = [];
-  (Array.isArray(src.order) ? src.order : []).forEach(function (id) {
+  (Array.isArray(src.order) ? src.order : []).forEach(function (rawId) {
+    const id = LEGACY_SCREEN_MAP[rawId] || rawId;
     if (UI_SCREEN_IDS.indexOf(id) >= 0 && order.indexOf(id) === -1) order.push(id);
   });
   UI_SCREEN_IDS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
   const favorites = [];
-  (Array.isArray(src.favorites) ? src.favorites : []).forEach(function (id) {
+  (Array.isArray(src.favorites) ? src.favorites : []).forEach(function (rawId) {
+    const id = LEGACY_SCREEN_MAP[rawId] || rawId;
     if (UI_SCREEN_IDS.indexOf(id) >= 0 && favorites.indexOf(id) === -1) favorites.push(id);
   });
   return {
@@ -152,7 +155,7 @@ function saveUiConfig_(config) {
     ['order', JSON.stringify(clean.order), clean.updatedAt],
     ['favorites', JSON.stringify(clean.favorites), clean.updatedAt],
     ['updatedAt', clean.updatedAt, clean.updatedAt],
-    ['version', '5.0.0', clean.updatedAt]
+    ['version', '6.0.0', clean.updatedAt]
   ];
   // Ghi đè 4 dòng cấu hình ngay dưới header, giữ sheet gọn và dễ đọc
   sheet.getRange(2, 1, rows.length, 3).setValues(rows);

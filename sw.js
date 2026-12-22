@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vf6-copilot-v5.0.1';
+const CACHE_NAME = 'vf6-copilot-v6.0.0';
 const MEDIAPIPE_CACHE = 'vf6-mediapipe-v1';
 
 const STATIC_ASSETS = [
@@ -7,6 +7,7 @@ const STATIC_ASSETS = [
   './manifest.json',
   './css/style.css',
   './css/v5.css',
+  './css/v6.css',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/apple-touch-icon.png',
@@ -15,11 +16,11 @@ const STATIC_ASSETS = [
   './js/sync.js',
   './js/mochi.js',
   './js/attention.js',
-  './js/cockpit.js',
   './js/chill.js',
   './js/upgrade.js',
   './js/v4.js',
   './js/v5.js',
+  './js/v6.js',
   './data/offline-pack.json'
 ];
 

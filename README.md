@@ -1,20 +1,23 @@
-# VF6 Copilot AI v5 — PWA cho iPhone 12 Pro
+# VF6 Copilot AI v6 — PWA cho iPhone 12 Pro
 
-## Bản v5.0.1 — Giao diện dọc hoàn toàn mới
+## Bản v6.0.0 — Đăng nhập 1 lần, Mắt thần 2 chế độ, gọn menu
 
-- **Layout dọc 1 cột/màn** (390×844, Safari + PWA): bỏ chia hàng % cứng và cuộn lồng nhau gây lệch/chồng lấn; mỗi màn cuộn dọc mượt, vuốt ngang chuyển màn, safe-area + `dvh`, vùng chạm ≥48px, icon kèm nhãn chữ.
-- **Thanh dưới 5 tab**: Mochi · Lái xe · Xe & Sạc · Chill · Thêm (Thêm chứa mọi màn + Cài đặt). Bỏ thanh nhanh cuộn ngang + chấm vị trí trùng lặp.
-- **Gộp trùng lặp**: Daily → **Hôm nay** (lịch + thông điệp + tiện ích nhanh); hồ sơ tử vi chỉ còn 1 form ở màn Tử vi; Cockpit → **Lái xe**; bỏ mục cài đặt cũ trùng và danh sách ý tưởng.
-- **Màn mới Xe & Sạc**: checklist trước chuyến (reset mỗi ngày), ước lượng tầm chạy/chi phí sạc theo thông số bạn nhập, nhật ký sạc theo tháng, nhắc bảo dưỡng theo ODO, gọi khẩn cấp 113/114/115 và chia sẻ vị trí xe.
-- **Chữ to hơn mặc định** (mức Lớn), đổi được Nhỏ/Vừa/Lớn/Rất lớn trong Cài đặt, áp dụng toàn app.
-- **3 chế độ tự nói của Mochi** (Cài đặt, hoặc chạm nút "Nói: …" ở màn Mochi):
-  - *Thường xuyên*: tự nói mỗi 3–5 phút.
-  - *Mặc định*: tự nói thưa trên 10 phút (11–15 phút), chạm vào Mochi là nói ngay.
-  - *Auto theo Mắt thần*: im lặng, chỉ cảnh báo khi độ tập trung = 0% liên tục trong 3 giây, hoặc ngay khi buồn ngủ nặng mức 3 (ngoại lệ an toàn, vd nhắm mắt quá lâu); vẫn có nút "Tôi đã tỉnh" / tắt chuông 60 giây); chạm vào Mochi vẫn nói.
-- **Đồng bộ cài đặt theo passcode** (Cài đặt → Đồng bộ cài đặt): lưu/khôi phục theme, cỡ chữ, chế độ nói, thứ tự/yêu thích màn hình, hồ sơ tử vi, LED, dữ liệu Xe & Sạc, XP và URL máy chủ qua Google Sheet. Passcode được băm SHA-256 ngay trên máy; máy chủ lưu tiếp bản băm của bản băm đó làm khóa trong tab `UserSettings` (đọc được Sheet cũng không dùng lại trực tiếp khóa đó để gọi API). **Cần deploy lại Apps Script** (`gas/Code.gs` bản v5) thì tính năng này mới hoạt động. Lưu ý: passcode ngắn vẫn yếu (bản băm bị chặn bắt trên đường truyền vẫn dùng lại được; khóa trên Sheet vẫn có thể bị dò ngược offline nếu passcode ngắn) — đây là khóa tiện ích cá nhân, không thay thế tài khoản.
-- File mới: `css/v5.css`, `js/v5.js`. Cache service worker: `vf6-copilot-v5.0.1`.
+- **Đăng nhập passcode 1 lần duy nhất** (Cài đặt → Tài khoản passcode): chỉ còn MỘT ô nhập passcode trong toàn app (đã bỏ ô Admin riêng và ô đồng bộ cũ). App chỉ lưu bản băm SHA-256 trên máy, mở app tự đăng nhập lại; chỉ khi bấm **Đăng xuất** mới phải nhập lại. Đăng nhập xong tự khôi phục cài đặt từ Google Sheet, thay đổi cài đặt/menu/vị trí đỗ xe tự lưu lên Sheet khi có mạng (gộp chờ ~45 giây, không đồng bộ dồn dập).
+- **Offline là mặc định**: không mạng app chạy đầy đủ, không toast lỗi làm phiền; chip **Online/Offline** ở thanh trên. Có mạng thì tự đồng bộ Google Sheet và tự nạp thêm bộ nhớ AI tối đa mỗi 15 phút.
+- **Mắt thần 2 chế độ riêng** (Cài đặt → Mắt thần — 2 chế độ riêng):
+  - *Tập trung* (lơ là): lơ là liên tục **3 giây chớp màn hình → 5 giây đổ chuông → trên 10 giây cảnh báo mạnh** (đỏ + chuông + giọng). Ba mốc và độ nhạy chỉnh được. Thang này không còn bị chặn khi xe đứng yên/GPS chưa có tốc độ. Lưu ý: chế độ tự nói **Auto** vẫn chặn thang lơ là để không xao nhãng (Auto thắng); muốn nghe thang lơ là hãy dùng Mặc định/Thường xuyên.
+  - *Cảnh báo buồn ngủ*: ngưỡng/độ nhạy riêng (nhắm mắt, PERCLOS, ngáp, gật đầu). Buồn ngủ nặng luôn cảnh báo ngay, kể cả ở Auto. Tắt chế độ nào thì nhóm cảnh báo đó không phát.
+  - **% Độ tin cậy Mắt thần** (từ chất lượng khuôn mặt camera nhận diện được) hiện ngay trên màn Mochi, không cần cuộn; thẻ Mắt thần cuộn thấy trọn, không bị thanh dưới che.
+- **Menu sửa là trang chính đổi ngay**: sắp xếp/yêu thích trong Cài đặt (cần đăng nhập) cập nhật bottom nav + sheet Thêm tức thì và tự đồng bộ Sheet. 4 màn đầu hiện ở thanh dưới, còn lại trong Thêm.
+- **Xóa màn Lái xe và Xe & Sạc** (kèm `js/cockpit.js` — hãy xóa file này trên GitHub). Còn 6 màn: Mochi · Hành trình · Chill · Hôm nay & Tử vi · LED · Đồng hồ. Cấu hình menu cũ tự được chuyển đổi, không vỡ app.
+- **Hôm nay + Tử vi gộp 1 màn**: lịch tuần + thông điệp ở trên, tử vi + hồ sơ ở dưới; bỏ tiện ích nhanh/tối OLED/SOS khỏi trang này.
+- **Vị trí đỗ xe** (màn Hành trình): nút Lưu đổi màu xanh khi đã lưu kèm thời gian lưu, cập nhật/xóa vị trí, mở Waze/Google Maps, chia sẻ khác qua share sheet iOS (fallback sao chép link). Vị trí đồng bộ theo passcode.
+- **Đồng hồ nhiều theme**: Flip cổ điển/neon/hồng cute + LED điện tử xanh lá/hổ phách/cầu vồng vui nhộn, chọn ngay trong màn Đồng hồ, lưu lựa chọn.
+- **Giọng Mochi dễ thương hơn**: ưu tiên giọng nữ tiếng Việt chất lượng cao (premium/enhanced/neural) nếu iOS có, pitch cao hơn; chọn giọng cụ thể trong Cài đặt nếu máy liệt kê được. Giọng thực tế phụ thuộc iOS.
+- File mới: `css/v6.css`, `js/v6.js`. File xóa: `js/cockpit.js`. Cache service worker: `vf6-copilot-v6.0.0`. Nên deploy lại Apps Script (`gas/Code.gs` v6, tạo new version của deployment cũ để giữ URL) để cấu hình menu phía Sheet cũng hiểu 6 màn mới; đồng bộ cài đặt vẫn chạy với bản GAS v5.
 
 ---
+
 
 
 Web App PWA thuần **HTML5 + CSS3 + Vanilla JavaScript**, thiết kế riêng cho màn hình OLED iPhone 12 Pro (tự xoay Dọc `390×844` ↔ Ngang `844×390`) đặt trên taplo xe VF6, chạy **100% offline** sau lần tải đầu tiên.

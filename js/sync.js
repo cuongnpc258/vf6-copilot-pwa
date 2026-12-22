@@ -127,24 +127,25 @@
   /**
    * Nạp gói nội dung AI mới (thoại, đố vui, chuyện cười, tử vi) từ GAS + Gemini
    */
-  async function prefetchAI() {
+  async function prefetchAI(opts) {
+    const silent = !!(opts && opts.silent);
     const gasUrl = getGasUrl();
     if (!gasUrl) {
-      if (window.VF6.toast) {
+      if (!silent && window.VF6.toast) {
         window.VF6.toast('Vui lòng nhập và lưu Google Apps Script URL trước!');
       }
       return null;
     }
 
     if (!navigator.onLine) {
-      if (window.VF6.toast) {
+      if (!silent && window.VF6.toast) {
         window.VF6.toast('Không có kết nối Internet để nạp não AI mới.');
       }
       return null;
     }
 
     try {
-      if (window.VF6.toast) {
+      if (!silent && window.VF6.toast) {
         window.VF6.toast('Đang kết nối Gemini AI để nạp gói nội dung mới...');
       }
 
@@ -178,17 +179,17 @@
         window.VF6.bus.emit('pack:updated', data);
       }
 
-      if (window.VF6.toast) {
+      if (!silent && window.VF6.toast) {
         window.VF6.toast('Đã nạp não AI mới thành công!');
       }
-      if (window.VF6.speak) {
+      if (!silent && window.VF6.speak) {
         window.VF6.speak('Đã nạp não AI mới thành công! Hôm nay tôi có nhiều câu đố và chuyện cười mới cho bạn đây.');
       }
 
       return data;
     } catch (err) {
-      console.error('[VF6 Sync] Lỗi prefetchAI:', err);
-      if (window.VF6.toast) {
+      if (!silent) console.error('[VF6 Sync] Lỗi prefetchAI:', err);
+      if (!silent && window.VF6.toast) {
         window.VF6.toast(`Nạp não AI thất bại: ${err.message || 'Lỗi mạng'}`);
       }
       return null;

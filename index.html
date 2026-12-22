@@ -8,13 +8,14 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VF6 Copilot">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="VF6 Copilot v5 — giao diện dọc mới, Mochi AI, Mắt thần, Lái xe, Xe &amp; Sạc, Chill, Tử vi, LED neon và Flip Clock cho iPhone 12 Pro.">
+  <meta name="description" content="VF6 Copilot v6 — Mochi AI, Mắt thần 2 chế độ Tập trung/Buồn ngủ, Hành trình + đỗ xe, Chill, Hôm nay &amp; Tử vi, LED neon và Đồng hồ nhiều theme cho iPhone 12 Pro.">
   <title>VF6 Copilot</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/v5.css">
+  <link rel="stylesheet" href="css/v6.css">
 </head>
 <body>
   <div id="start-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="start-title">
@@ -73,6 +74,7 @@
         <div id="attn-panel" class="card">
           <div class="attn-header">
             <span class="attn-title">Mắt thần</span>
+            <span id="attn-confidence" class="attn-confidence">Độ tin cậy --%</span>
             <span id="attn-state-text">Đang tắt</span>
           </div>
           <div id="attn-meter">
@@ -83,6 +85,7 @@
             <span>Chớp mắt <strong id="attn-blink-rate">--/phút</strong></span>
             <span>Hướng nhìn <strong id="attn-gaze">--</strong></span>
             <span>Chất lượng mặt <strong id="attn-quality">--%</strong></span>
+            <span>Chế độ <strong id="attn-modes">Tập trung · Buồn ngủ</strong></span>
           </div>
           <div id="attn-cam-preview">
             <video id="attn-video" playsinline muted autoplay></video>
@@ -94,46 +97,6 @@
           <div class="insight-item"><span>Tập trung</span><strong id="insight-focus">--%</strong></div>
           <div class="insight-item"><span>Kinh nghiệm</span><strong id="insight-xp">+0 XP</strong></div>
           <p id="insight-tip">Mochi đang canh đường cùng bạn. Chạm vào Mochi để nghe một câu dễ thương.</p>
-        </div>
-      </div>
-    </section>
-
-    <section id="scr-1" data-screen-id="cockpit" class="screen" aria-label="Lái xe">
-      <div class="screen-col cockpit-left">
-        <div class="speed-cluster">
-          <div id="ck-speed">0</div>
-          <div class="speed-meta">
-            <span id="ck-unit">km/h</span>
-            <span class="limit-sign" id="ck-limit">80</span>
-          </div>
-        </div>
-        <div class="stats-grid">
-          <div class="stat-tile">
-            <span class="stat-label">Lực G</span>
-            <span id="ck-gforce" class="stat-val">0.00 G</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-label">Độ êm</span>
-            <span id="ck-smooth" class="stat-val">100%</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-label">Kinh nghiệm</span>
-            <span id="ck-xp" class="stat-val">+0 XP</span>
-          </div>
-          <div class="stat-tile">
-            <span class="stat-label">Thời gian</span>
-            <span id="ck-trip-time" class="stat-val">--</span>
-          </div>
-        </div>
-      </div>
-      <div class="screen-col cockpit-right">
-        <div class="cockpit-gauges">
-          <figure class="gauge-card"><canvas id="water-canvas" width="180" height="220" aria-label="Ly nước cân bằng"></canvas><figcaption>Ly nước êm ái</figcaption></figure>
-          <figure class="gauge-card"><canvas id="ck-gball" width="180" height="180" aria-label="La bàn lực G"></canvas><figcaption>Lực G trực tiếp</figcaption></figure>
-        </div>
-        <div class="cockpit-actions">
-          <button id="btn-hud" type="button" class="action-btn"><span class="ic" data-icon="flip"></span><span class="lbl">HUD gương</span></button>
-          <button id="btn-cup-reset" type="button" class="action-btn"><span class="ic" data-icon="droplet"></span><span class="lbl">Rót đầy</span></button>
         </div>
       </div>
     </section>
@@ -183,68 +146,6 @@
       </div>
     </section>
 
-<section id="scr-garage" data-screen-id="garage" class="screen" aria-label="Xe và Sạc">
-      <div class="screen-col">
-        <div class="card">
-          <h2>Checklist trước chuyến</h2>
-          <p class="card-subtitle" id="v5-check-progress">Kiểm tra nhanh trước khi lăn bánh, tự reset mỗi ngày.</p>
-          <div id="v5-check-list" class="v5-check-list"></div>
-        </div>
-        <div class="card">
-          <h2>Pin &amp; tầm chạy dự kiến</h2>
-          <p class="card-subtitle">Nhập theo xe của bạn — số liệu chỉ để ước lượng, hãy theo đồng hồ xe là chính.</p>
-          <div class="v5-grid2">
-            <div class="v5-field"><label for="v5-battery-pct">Pin hiện tại (%)</label>
-              <input id="v5-battery-pct" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
-            <div class="v5-field"><label for="v5-capacity">Dung lượng khả dụng (kWh)</label>
-              <input id="v5-capacity" type="number" inputmode="decimal" min="0" step="0.1"></div>
-            <div class="v5-field"><label for="v5-consumption">Tiêu thụ (kWh/100km)</label>
-              <input id="v5-consumption" type="number" inputmode="decimal" min="1" step="0.1"></div>
-            <div class="v5-field"><label for="v5-price">Giá điện (đ/kWh)</label>
-              <input id="v5-price" type="number" inputmode="numeric" min="0" step="100"></div>
-          </div>
-          <div class="v5-result">
-            <div><span>Tầm chạy còn lại</span><strong id="v5-range-km">-- km</strong></div>
-            <div><span>Điện còn trong pin</span><strong id="v5-energy-left">-- kWh</strong></div>
-            <div><span>Sạc đầy từ mức này</span><strong id="v5-topup-cost">-- đ</strong></div>
-            <div><span>Sạc đầy từ 0%</span><strong id="v5-full-cost">-- đ</strong></div>
-          </div>
-        </div>
-        <div class="card">
-          <h2>Nhật ký sạc</h2>
-          <p class="card-subtitle" id="v5-charge-summary">Theo dõi kWh và chi phí sạc theo tháng.</p>
-          <div class="v5-grid2">
-            <div class="v5-field"><label for="v5-charge-kwh">Số kWh đã sạc</label>
-              <input id="v5-charge-kwh" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ví dụ: 32.5"></div>
-            <div class="v5-field"><label for="v5-charge-cost">Số tiền (đ, để trống tự tính)</label>
-              <input id="v5-charge-cost" type="number" inputmode="numeric" min="0" step="1000" placeholder="Ví dụ: 120000"></div>
-          </div>
-          <button id="v5-charge-add" type="button" class="btn-primary v5-wide">Ghi lần sạc này</button>
-          <div id="v5-charge-log" class="v5-log"></div>
-        </div>
-        <div class="card">
-          <h2>Bảo dưỡng</h2>
-          <div class="v5-grid2">
-            <div class="v5-field"><label for="v5-odo">ODO hiện tại (km)</label>
-              <input id="v5-odo" type="number" inputmode="numeric" min="0" step="1"></div>
-            <div class="v5-field"><label for="v5-next-service">Mốc bảo dưỡng tới (km)</label>
-              <input id="v5-next-service" type="number" inputmode="numeric" min="0" step="1"></div>
-          </div>
-          <p class="card-subtitle" id="v5-service-status" style="margin-top:12px"></p>
-        </div>
-        <div class="card">
-          <h2>Khẩn cấp &amp; tiện ích</h2>
-          <p class="card-subtitle">Chỉ dùng khi đã dừng xe an toàn. Số khẩn cấp tại Việt Nam:</p>
-          <div class="v5-emergency">
-            <a href="tel:113">113<small>Công an</small></a>
-            <a href="tel:114">114<small>Cứu hỏa</small></a>
-            <a href="tel:115">115<small>Cấp cứu</small></a>
-          </div>
-          <button id="v5-share-location" type="button" class="btn-secondary v5-wide">Chia sẻ vị trí xe</button>
-        </div>
-      </div>
-    </section>
-
     <section id="scr-3" data-screen-id="trip" class="screen" aria-label="Hành trình">
       <div class="screen-col trip-left">
         <div class="card trip-card">
@@ -284,11 +185,14 @@
             <h2>Vị trí đỗ xe</h2>
             <span id="parking-timer">00:00</span>
           </div>
-          <p id="parking-coords">Chưa lưu vị trí</p>
+          <p id="parking-coords">Chưa lưu vị trí đỗ xe</p>
+          <p id="parking-saved-at" class="card-subtitle"></p>
           <div class="parking-actions">
-            <button id="btn-park-save" type="button" class="action-btn"><span class="ic" data-icon="parking"></span><span class="lbl">Lưu đỗ xe</span></button>
+            <button id="btn-park-save" type="button" class="action-btn"><span class="ic" data-icon="parking"></span><span class="lbl">Lưu vị trí đỗ xe</span></button>
             <button id="btn-park-waze" type="button" class="action-btn"><span class="ic" data-icon="navigation"></span><span class="lbl">Waze</span></button>
-            <button id="btn-park-gmaps" type="button" class="action-btn"><span class="ic" data-icon="map-pin"></span><span class="lbl">Maps</span></button>
+            <button id="btn-park-gmaps" type="button" class="action-btn"><span class="ic" data-icon="map-pin"></span><span class="lbl">Google Maps</span></button>
+            <button id="btn-park-share" type="button" class="action-btn"><span class="ic" data-icon="cloud"></span><span class="lbl">Chia sẻ khác</span></button>
+            <button id="btn-park-clear" type="button" class="action-btn"><span class="ic" data-icon="x"></span><span class="lbl">Xóa vị trí</span></button>
           </div>
         </div>
       </div>
@@ -309,15 +213,11 @@
       </div>
     </section>
 
-    <section id="scr-4" data-screen-id="daily" class="screen" aria-label="Hôm nay">
-      <div class="screen-col daily-left">
+    <section id="scr-today" data-screen-id="today" class="screen v4-screen" aria-label="Hôm nay và Tử vi">
+      <div class="screen-col v4-col">
         <div class="card calendar-card">
+          <h2>Lịch tuần</h2>
           <div id="week-calendar"></div>
-        </div>
-        <div class="card profile-card">
-          <h2>Hồ sơ của bạn</h2>
-          <div id="profile-summary" class="profile-summary">Chưa có hồ sơ — mở màn Tử vi để nhập họ tên và ngày sinh, Mochi sẽ chúc riêng cho bạn.</div>
-          <button type="button" class="btn-secondary v5-wide" data-go-screen="horoscope">Nhập hồ sơ ở màn Tử vi</button>
         </div>
         <div class="card horoscope-card">
           <h2 id="daily-horoscope-title">Thông điệp hôm nay</h2>
@@ -328,25 +228,7 @@
           </div>
         </div>
       </div>
-      <div class="screen-col daily-right">
-        <div class="card v4-shortcut-card">
-          <h2>Tiện ích nhanh</h2>
-          <p class="card-subtitle">Đi nhanh tới các màn hay dùng. Thanh dưới cùng có 5 tab chính, nút Thêm chứa mọi màn hình.</p>
-          <div class="v4-shortcut-grid">
-            <button type="button" class="action-btn" data-go-screen="horoscope"><span class="ic" data-icon="moon"></span><span class="lbl">Tử vi</span></button>
-            <button type="button" class="action-btn" data-go-screen="led"><span class="ic" data-icon="led"></span><span class="lbl">LED neon</span></button>
-            <button type="button" class="action-btn" data-go-screen="flip"><span class="ic" data-icon="flip"></span><span class="lbl">Đồng hồ</span></button>
-            <button type="button" class="action-btn" data-go-screen="garage"><span class="ic" data-icon="led"></span><span class="lbl">Xe &amp; Sạc</span></button>
-          </div>
-        </div>
-        <div class="daily-actions">
-          <button id="btn-oled-dim" type="button" class="action-btn"><span class="ic" data-icon="moon"></span><span class="lbl">Tối OLED</span></button>
-          <button id="btn-sos-toggle" type="button" class="action-btn danger"><span class="ic" data-icon="siren"></span><span class="lbl">Cảnh báo SOS</span></button>
-        </div>
-      </div>
-    </section>
 
-    <section id="scr-horoscope" data-screen-id="horoscope" class="screen v4-screen" aria-label="Tử vi">
       <div class="screen-col v4-col">
         <div class="card v4-horo-head">
           <h2>Tử vi của bạn</h2>
@@ -397,7 +279,7 @@
           <button id="v4-horo-test" type="button" class="mini-btn">Nghe thử 1 câu tử vi</button>
         </div>
       </div>
-    </section>
+        </section>
 
     <section id="scr-led" data-screen-id="led" class="screen v4-screen" aria-label="LED">
       <div class="screen-col v4-col v4-led-main">
@@ -470,7 +352,7 @@
   <nav class="nav-dots v4-nav" aria-label="Chuyển màn hình">
     <div class="v4-nav-top">
       <div id="v4-nav-dots" class="v4-nav-dots" aria-label="Chấm vị trí màn hình"></div>
-      <span id="v4-screen-pos" class="v4-screen-pos">1/8 · Mochi</span>
+      <span id="v4-screen-pos" class="v4-screen-pos">1/6 · Mochi</span>
     </div>
     <div id="v4-quick-nav" class="v4-quick-nav" aria-label="Điều hướng nhanh"></div>
   </nav>
@@ -494,14 +376,6 @@
   <div id="led-overlay" role="dialog" aria-modal="true" aria-label="Bảng chạy chữ LED">
     <div id="led-marquee-text">VF6 COPILOT</div>
     <button id="btn-led-close" type="button" class="icon-btn" aria-label="Đóng bảng LED"><span class="ic" data-icon="x"></span></button>
-  </div>
-
-  <div id="sos-overlay" role="dialog" aria-modal="true" aria-label="Cảnh báo khẩn cấp SOS">
-    <div class="sos-content">
-      <span class="sos-title">SOS</span>
-      <p class="sos-desc">Đèn cảnh báo khẩn cấp đang bật</p>
-    </div>
-    <button id="btn-sos-close" type="button" class="icon-btn" aria-label="Tắt SOS"><span class="ic" data-icon="x"></span></button>
   </div>
 
   <div id="dim-overlay" aria-label="Chế độ màn hình tối OLED"><button id="btn-dim-close" type="button">Chạm để sáng lại</button></div>
@@ -616,21 +490,14 @@
         </div>
       </div>
       <div class="setting-group v4-setting-group v4-admin-group">
-        <label>Admin — Sắp xếp &amp; yêu thích màn hình</label>
-        <p class="setting-help">Khu vực setup được khóa bằng passcode Admin. Thứ tự/yêu thích lưu trên máy và có thể đẩy/tải qua Google Sheet.</p>
-        <div id="v4-admin-lock">
-          <input id="v4-admin-passcode" type="password" inputmode="numeric" autocomplete="off" placeholder="Nhập passcode Admin" aria-label="Passcode Admin">
-          <button id="v4-admin-unlock" type="button" class="btn-primary v4-wide-btn">Mở khóa Admin</button>
-        </div>
+        <label>Sắp xếp &amp; yêu thích màn hình (menu)</label>
+        <p class="setting-help">Đăng nhập bằng passcode ở mục trên cùng để sửa menu. Thay đổi lưu ngay trên máy, trang chính cập nhật tức thì và tự đồng bộ lên Google Sheet khi có mạng.</p>
         <div id="v4-admin-panel" hidden>
           <div id="v4-admin-list" class="v4-admin-list"></div>
           <div class="v4-admin-actions">
-            <button id="v4-admin-push" type="button" class="btn-primary">Đẩy cấu hình lên Sheet</button>
-            <button id="v4-admin-pull" type="button" class="btn-secondary">Tải cấu hình từ Sheet</button>
-            <button id="v4-admin-reset" type="button" class="btn-secondary">Khôi phục mặc định</button>
-            <button id="v4-admin-lock-btn" type="button" class="btn-secondary">Khóa Admin</button>
+            <button id="v4-admin-reset" type="button" class="btn-secondary">Khôi phục thứ tự mặc định</button>
           </div>
-          <p class="setting-help">Lưu ý: cần deploy lại Apps Script (gas/Code.gs bản v4) thì đồng bộ cấu hình mới hoạt động. Passcode phía app chỉ là khóa giao diện.</p>
+          <p class="setting-help">4 màn đầu trong thứ tự này hiện ở thanh dưới cùng, các màn còn lại nằm trong nút Thêm.</p>
         </div>
         <p id="v4-admin-status" class="card-subtitle v4-status" aria-live="polite"></p>
       </div>
@@ -683,10 +550,10 @@
   <script src="js/sync.js"></script>
   <script src="js/mochi.js"></script>
   <script src="js/attention.js"></script>
-  <script src="js/cockpit.js"></script>
   <script src="js/chill.js"></script>
   <script src="js/upgrade.js"></script>
   <script src="js/v4.js"></script>
   <script src="js/v5.js"></script>
+  <script src="js/v6.js"></script>
 </body>
 </html>

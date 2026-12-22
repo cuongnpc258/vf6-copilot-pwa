@@ -1832,7 +1832,17 @@
     alarmCount = 0;
   }
 
+  function flashScreen() {
+    document.body.classList.remove('v6-flash');
+    void document.body.offsetWidth;
+    document.body.classList.add('v6-flash');
+    window.setTimeout(function () { document.body.classList.remove('v6-flash'); }, 1400);
+  }
+  let lastFlashTs = 0;
+  let lastBellTs = 0;
+
   function clearAlertUI() {
+    document.body.classList.remove('v6-flash');
     setEdgeGlow(0);
     if (lv2HideTimer) {
       clearTimeout(lv2HideTimer);
@@ -1931,7 +1941,9 @@
     /* v5 Auto Mắt thần: không cảnh báo/nói ở các mức thường; chỉ phát cảnh
        báo lv3 khi độ tập trung = 0% liên tục 3 giây (zeroFocusWatcher),
        HOẶC ngoại lệ an toàn: buồn ngủ nặng (drowsy mức 3, vd nhắm mắt quá
-       lâu) thì cảnh báo ngay, không chờ điểm xuống đúng 0%. */
+       lâu) thì cảnh báo ngay, không chờ điểm xuống đúng 0%.
+       v6: thang leo thang lơ là 3/5/10s bị Auto chặn (Auto thắng) để không
+       xao nhãng; muốn nghe thang lơ là hãy dùng chế độ Mặc định/Thường xuyên. */
     const severeDrowsy = state === 'drowsy' && level >= 3;
     if (talkMode() === 'auto' && !zeroFocusAlerting && !severeDrowsy) {
       if (level <= 0) { attnLevel = 0; prevAttnLevel = 0; setEdgeGlow(0); }
@@ -1963,6 +1975,12 @@
       triggerMiniNudge();
       setMood('suspicious', 2200);
       setEdgeGlow(1);
+      /* v6 mốc chớp màn hình (mặc định lơ là 3s) */
+      if ((state === 'distracted' || state === 'noface') && now - lastFlashTs >= 3000) {
+        lastFlashTs = now;
+        flashScreen();
+        showToast('Bác tài đang lơ là ' + Math.round(Number(data.sec) || 0) + ' giây — nhìn thẳng phía trước nhé!');
+      }
       if (attnLevel !== 1 || now - lastLv1PopTs > 5000) {
         lastLv1PopTs = now;
         playSfx('pop');
@@ -2025,6 +2043,12 @@
         }
       }, 4000);
 
+      /* v6 mốc đổ chuông (mặc định lơ là 5s): chuông + giọng nhắc */
+      if ((state === 'distracted' || state === 'noface') && now - lastBellTs >= 5000) {
+        lastBellTs = now;
+        playSfx('alarm');
+        flashScreen();
+      }
       if (now - lastLv2SpeakTs >= 20000) {
         lastLv2SpeakTs = now;
         playSfx('boing');
@@ -2058,7 +2082,9 @@
         dom.alertBox.classList.add('show', 'lv3');
       }
       if (dom.alertText) {
-        dom.alertText.textContent = 'Bác tài ơi! Tỉnh lại nào!';
+        dom.alertText.textContent = state === 'drowsy'
+          ? 'Bác tài ơi! Tỉnh lại nào!'
+          : 'Lơ là quá lâu rồi! Nhìn thẳng phía trước ngay nhé!';
       }
 
       if (isNewEpisode) {
@@ -2067,10 +2093,10 @@
           return now - ts < 600000;
         });
         drowsyLv3Timestamps.push(now);
-        const needRestAdvice = drowsyLv3Timestamps.length >= 2;
+        const needRestAdvice = state === 'drowsy' && drowsyLv3Timestamps.length >= 2;
 
         startAlarmLoop();
-        const wakeText = getLine('drowsy') || 'Bác tài ơi! Tỉnh lại nào!';
+        const wakeText = state === 'drowsy' ? (getLine('drowsy') || 'Bác tài ơi! Tỉnh lại nào!') : 'Bác tài ơi, mình đang lơ là quá lâu rồi. Nhìn thẳng phía trước và tập trung lái nhé!';
         const sp = safeSpeak(wakeText, { priority: 3, mood: 'alert' });
         if (needRestAdvice) {
           waitForSpeakFinish(sp, function () { return true; }, 12000).then(function () {

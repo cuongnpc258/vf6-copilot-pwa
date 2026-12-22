@@ -1,4 +1,4 @@
-/* VF6 Copilot v5.0.0 (nền v4) — Tử vi offline, LED neon nhạc, Mochi nhìn theo gaze,
+/* VF6 Copilot v6.0.0 (nền v4/v5) — Tử vi offline, LED neon nhạc, Mochi nhìn theo gaze,
    Flip Clock, yêu thích/sắp xếp màn hình + Admin + đồng bộ cấu hình UI.
    Không thêm thư viện; mọi nội dung tử vi sinh offline theo seed. */
 (function () {
@@ -8,15 +8,16 @@
 
   var SCREEN_REGISTRY = [
     { id: 'mochi', name: 'Mochi', short: 'Mochi', icon: 'sparkles' },
-    { id: 'cockpit', name: 'Lái xe', short: 'Lái xe', icon: 'gauge' },
-    { id: 'garage', name: 'Xe & Sạc', short: 'Xe & Sạc', icon: 'led' },
     { id: 'trip', name: 'Hành trình', short: 'Hành trình', icon: 'route' },
     { id: 'chill', name: 'Chill', short: 'Chill', icon: 'music' },
-    { id: 'daily', name: 'Hôm nay', short: 'Hôm nay', icon: 'calendar' },
-    { id: 'horoscope', name: 'Tử vi', short: 'Tử vi', icon: 'moon' },
+    { id: 'today', name: 'Hôm nay & Tử vi', short: 'Hôm nay', icon: 'calendar' },
     { id: 'led', name: 'LED', short: 'LED', icon: 'led' },
-    { id: 'flip', name: 'Flip Clock', short: 'Đồng hồ', icon: 'flip' }
+    { id: 'flip', name: 'Đồng hồ', short: 'Đồng hồ', icon: 'flip' }
   ];
+  /* v6: config cũ -> màn mới (daily+horoscope gộp thành today;
+     cockpit/garage đã xóa nên bị loại bỏ). */
+  var LEGACY_SCREEN_MAP = { daily: 'today', horoscope: 'today' };
+  function mapScreenId(id) { return LEGACY_SCREEN_MAP[id] || id; }
   var SCREEN_IDS = SCREEN_REGISTRY.map(function (s) { return s.id; });
 
   var LED_EFFECTS = [
@@ -253,12 +254,14 @@
   function normalizeUiConfig(raw) {
     var src = raw && typeof raw === 'object' ? raw : {};
     var order = [];
-    (Array.isArray(src.order) ? src.order : []).forEach(function (id) {
+    (Array.isArray(src.order) ? src.order : []).forEach(function (rawId) {
+      var id = mapScreenId(rawId);
       if (SCREEN_IDS.indexOf(id) >= 0 && order.indexOf(id) === -1) order.push(id);
     });
     SCREEN_IDS.forEach(function (id) { if (order.indexOf(id) === -1) order.push(id); });
     var favorites = [];
-    (Array.isArray(src.favorites) ? src.favorites : []).forEach(function (id) {
+    (Array.isArray(src.favorites) ? src.favorites : []).forEach(function (rawId) {
+      var id = mapScreenId(rawId);
       if (SCREEN_IDS.indexOf(id) >= 0 && favorites.indexOf(id) === -1) favorites.push(id);
     });
     return {
@@ -287,6 +290,7 @@
     periodKey: periodKey,
     seededHoroscope: seededHoroscope,
     normalizeUiConfig: normalizeUiConfig,
+    mapScreenId: mapScreenId,
     formatFlipDate: formatFlipDate
   };
   if (typeof module !== 'undefined' && module.exports) {
@@ -328,11 +332,14 @@
   var adminUnlocked = false;
   var adminCodeMemory = ''; // chỉ giữ trong RAM phiên này để gửi GAS, không lưu local
   var viewMode = settings.favOnly ? 'fav' : 'all'; // all | fav | focus
-  var FOCUS_IDS = ['mochi', 'cockpit', 'garage'];
+  var FOCUS_IDS = ['mochi', 'trip', 'chill'];
 
   function saveUiConfig() {
     uiConfig.updatedAt = new Date().toISOString();
     writeJSON(LS_UI, uiConfig);
+    /* v6: báo cho bottom nav/sheet Thêm vẽ lại ngay + đồng bộ tự động. */
+    if (VF6.bus) VF6.bus.emit('uiconfig', { config: JSON.parse(JSON.stringify(uiConfig)) });
+    if (VF6.v5 && typeof VF6.v5.refreshNav === 'function') VF6.v5.refreshNav();
   }
   function saveSettings() { writeJSON(LS_SET, settings); }
 
@@ -356,7 +363,8 @@
     return vis[clamp(idx, 0, vis.length - 1)] || 'mochi';
   }
 
-  function goToScreenId(id, instant) {
+  function goToScreenId(rawId, instant) {
+    var id = mapScreenId(rawId);
     var vis = visibleIds();
     var idx = vis.indexOf(id);
     if (idx === -1) return false;
@@ -486,7 +494,7 @@
           }
           saveUiConfig();
           applyOrderAndVisibility(currentScreenId());
-          setAdminStatus('Đã lưu trên máy lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + '. Bấm “Đẩy cấu hình lên Sheet” để đồng bộ.');
+          setAdminStatus('Đã lưu lúc ' + new Date().toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit' }) + ' — trang chính đã cập nhật, sẽ tự đồng bộ lên Sheet khi có mạng.');
         });
       });
       wrap.appendChild(row);
@@ -498,13 +506,22 @@
     var el = $('v4-admin-status');
     if (el) el.textContent = msg;
   }
+  function isLoggedIn() {
+    try { var a = JSON.parse(localStorage.getItem('vf6_v6_auth') || 'null'); return !!(a && a.hash); }
+    catch (_) { return false; }
+  }
   function setAdminUnlocked(unlocked) {
-    adminUnlocked = unlocked;
-    var lockBox = $('v4-admin-lock');
+    adminUnlocked = !!unlocked;
     var panel = $('v4-admin-panel');
-    if (lockBox) lockBox.hidden = unlocked;
-    if (panel) panel.hidden = !unlocked;
-    if (!unlocked) adminCodeMemory = '';
+    if (panel) panel.hidden = !adminUnlocked;
+    if (!adminUnlocked) adminCodeMemory = '';
+    if (!adminUnlocked) {
+      setAdminStatus('Hãy đăng nhập bằng passcode ở mục đầu tiên trong Cài đặt để sửa menu.');
+    }
+  }
+  function refreshAdminGate() {
+    setAdminUnlocked(isLoggedIn());
+    if (adminUnlocked) buildAdminList();
   }
 
   function gasUrl() {
@@ -555,43 +572,19 @@
   }
 
   function initAdminUI() {
-    var btnUnlock = $('v4-admin-unlock');
-    var input = $('v4-admin-passcode');
-    if (btnUnlock && input) {
-      var tryUnlock = function () {
-        var code = input.value.trim();
-        if (verifyAdminCode(code)) {
-          adminCodeMemory = code;
-          input.value = '';
-          setAdminUnlocked(true);
-          buildAdminList();
-          setAdminStatus('Đã mở khóa Admin cho phiên này. Sắp xếp/yêu thích sẽ lưu ngay trên máy.');
-          toast('Đã mở khóa Admin');
-        } else {
-          setAdminStatus('Passcode chưa đúng, thử lại nhé.');
-          input.select();
-        }
-      };
-      btnUnlock.addEventListener('click', tryUnlock);
-      input.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') tryUnlock(); });
-    }
-    var btnLock = $('v4-admin-lock-btn');
-    if (btnLock) btnLock.addEventListener('click', function () {
-      setAdminUnlocked(false);
-      setAdminStatus('Đã khóa Admin.');
-    });
-    var btnPush = $('v4-admin-push');
-    if (btnPush) btnPush.addEventListener('click', pushUiConfigToSheet);
-    var btnPull = $('v4-admin-pull');
-    if (btnPull) btnPull.addEventListener('click', pullUiConfigFromSheet);
+    /* v6: không còn ô passcode Admin riêng — dùng chung đăng nhập passcode
+       duy nhất (js/v6.js). Menu tự đồng bộ qua gói cài đặt người dùng. */
     var btnReset = $('v4-admin-reset');
     if (btnReset) btnReset.addEventListener('click', function () {
       uiConfig = normalizeUiConfig(null);
       saveUiConfig();
       applyOrderAndVisibility(currentScreenId());
-      setAdminStatus('Đã khôi phục thứ tự mặc định và xóa yêu thích trên máy.');
+      setAdminStatus('Đã khôi phục thứ tự mặc định, trang chính đã cập nhật và sẽ tự đồng bộ.');
     });
-    setAdminUnlocked(false);
+    if (VF6.bus && typeof VF6.bus.on === 'function') {
+      VF6.bus.on('auth', refreshAdminGate);
+    }
+    refreshAdminGate();
   }
 
   /* ---- Tử vi: hồ sơ, hiển thị 4 kỳ, Mochi nói thưa ---- */
@@ -1423,7 +1416,7 @@
     document.querySelectorAll('[data-go-screen]').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var id = btn.getAttribute('data-go-screen');
-        if (visibleIds().indexOf(id) === -1) setViewMode('all');
+        if (visibleIds().indexOf(mapScreenId(id)) === -1) setViewMode('all');
         window.setTimeout(function () { goToScreenId(id); }, 30);
       });
     });
@@ -1439,7 +1432,7 @@
       if (ledStream) { stopLedMicOwn(); updateLedUI(); }
     }
     if (id === 'flip') startFlipClock(); else stopFlipClock();
-    if (id === 'horoscope') renderHoroscope();
+    if (id === 'today') renderHoroscope();
     if (id !== 'flip' && document.body.classList.contains('v4-nav-hidden')) {
       document.body.classList.remove('v4-nav-hidden');
     }
@@ -1465,7 +1458,7 @@
           if (ledStream && id !== 'led') { stopLedMicOwn(); updateLedUI(); }
         }
         if (id === 'flip') startFlipClock(); else stopFlipClock();
-        if (id === 'horoscope') renderHoroscope();
+        if (id === 'today') renderHoroscope();
       });
     }
     document.addEventListener('visibilitychange', function () {
@@ -1489,7 +1482,7 @@
     applyAutoDim();
     window.setInterval(function () { breakReminderTick(); applyAutoDim(); }, 30000);
     VF6.v4 = {
-      version: '5.0.0',
+      version: '6.0.0',
       goToScreenId: goToScreenId,
       getUiConfig: function () { return JSON.parse(JSON.stringify(uiConfig)); },
       horoscope: function (period) { return seededHoroscope(readProfile(), period || horoPeriod, new Date()); },
