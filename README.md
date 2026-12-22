@@ -1,3 +1,22 @@
+# VF6 Copilot AI v6.2 — PWA cho iPhone 12 Pro
+
+## Bản v6.2.0 — Phiên bản rõ ràng, Mochi theo tốc độ, lịch âm, LED dọc
+
+- **Dòng tên + phiên bản cuối trang**: `VF6 Copilot · v6.2.0` hiện cố định phía trên thanh điều hướng dưới (cùng một nguồn version, cũng hiện ở màn khởi động và cuối Cài đặt) để dễ phân biệt bản đang chạy.
+- **Hai thanh dọc mảnh hơn**: nhãn rút gọn **Tin cậy** (trái, xanh dương) và **Tập trung** (phải, xanh lá), cùng kích thước/kiểu số %/trạng thái `--%`, khung hẹp hơn bản v6.1 và không che linh vật Mochi.
+- **Mochi nhí nhảnh theo tốc độ GPS**: tăng tốc thì hào hứng nghiêng/lắc, giảm tốc nhẹ nhàng, tốc độ đều thư thái, dừng xe nghỉ ngơi. Gia tốc suy từ GPS có làm mượt, chặn nhiễu và cooldown bong bóng thoại; không spam giọng nói, chế độ Auto vẫn im lặng.
+- **Tiết kiệm pin ngay ở màn Mochi**: công tắc **Tiết kiệm pin: BẬT/TẮT** đặt cạnh chữ **Chế độ** trong thẻ Mắt thần, đồng bộ hai chiều với công tắc trong Cài đặt.
+- **Mắt thần nhận diện tốt hơn**: xin camera 640×480@24fps (tự hạ 320×240 nếu máy không đáp ứng), làm mượt EMA theo thời gian thực, chặn outlier pose/mắt, hysteresis 2 ngưỡng cho mắt nhắm/PERCLOS, quality gating (mặt quá nhỏ/mờ/lệch tâm thì hạ độ tin cậy, không kết luận vội; kém kéo dài thì cảnh báo như mất mặt), chỉ học baseline khi mặt rõ và nhìn gần thẳng, FPS thích ứng 5–12 theo tốc độ/trạng thái/nhiệt độ máy. Không hứa phần trăm chính xác cố định: hiệu quả còn phụ thuộc ánh sáng, góc đặt máy và kính râm; hãy test trên iPhone thật ở vị trí taplo quen thuộc.
+- **Đồng hồ thêm 12 theme** (tổng 18): Thiên hà tím, Cực quang Bắc, Đại dương sâu, Tên lửa nhí, Kẹo ngọt pastel, Truyện tranh Pop, Arcade 8-bit, Tối giản Pro, Carbon thể thao, Hoàng gia vàng, Pha lê băng, Sakura Nhật — đủ nhóm khoa học/vũ trụ, vui nhộn, trẻ con, tinh nghịch, chuyên nghiệp, sang trọng. **Sửa lỗi mất nút tắt toàn màn hình**: nguyên nhân là nút cũ gắn ngoài phần tử được đưa vào Fullscreen API nên iOS không hiển thị; bản này dùng lớp phủ trong app và nút **✕ Thoát toàn màn hình** lớn ở **dưới** màn hình, trên vùng an toàn, luôn nhìn thấy.
+- **Não AI lưu được bao nhiêu**: gói `data/offline-pack.json` hiện tại là 26.214 byte với 136 câu thoại theo ngữ cảnh, 20 chuyện cười, 18 điều thú vị, 18 câu đố và 7 tử vi tuần. Bản v6.2 bổ sung 206 câu mới trong code (nựng/khen/cảnh báo/tốc độ đều). Cài đặt trên máy lưu ở localStorage (giới hạn thực tế Safari iOS thường quanh 5 MB/trang web, kho câu chỉ vài chục KB nên còn chứa hàng nghìn câu), hành trình + gói AI nạp thêm lưu ở IndexedDB theo dung lượng trống của máy, còn cài đặt đồng bộ Google Sheet bị giới hạn 45.000 ký tự/lần lưu trong `gas/Code.gs` hiện tại. Đề xuất lưu thêm theo thứ tự: câu theo ngữ cảnh chuyến đi, nhắc bảo dưỡng/sạc theo quãng đường, địa danh/ẩm thực theo tỉnh thành, rồi kho chuyện cười lớn hơn. **Đã triển khai nói khi tốc độ đều**: GPS ổn định trong ±10 km/h khoảng 75 giây thì Mochi thỉnh thoảng nói câu vui tai/hay (sự thật thú vị, mẹo an toàn, đố vui, văn hóa/ẩm thực Việt, chăm xe VF6, biết ơn, tử vi ngắn), có cooldown dài, chống lặp, tôn trọng 3 chế độ nói và không nói khi cảnh báo.
+- **LED chữ ngang + dọc**: chọn hướng rõ ràng, xem trước, chỉnh tốc độ chạy 1–10 và 6 màu chữ, lưu lựa chọn và đồng bộ cài đặt; chữ dọc chạy dọc màn hình, giữ nguyên lịch sử chữ LED cũ, nút đóng bảng LED lớn ở dưới.
+- **LED neon nhạc thêm 10 theme** (tổng 19 hiệu ứng): Sóng cực quang, Xoáy thiên hà, Lăng kính pha lê, Mưa neon Tokyo, Bão mặt trời, Bong bóng pop, Lưới laser retro, Sóng tim hồng, Mưa sao băng, Rãnh đĩa than neon. Ngẫu nhiên liên tục vẫn chạy, rời màn LED mic/animation tự dừng như cũ.
+- **Lịch âm dạng tháng** ở màn Hôm nay, đặt **bên dưới Chỉ số tham khảo**: lưới tháng dương kèm ngày âm, nổi bật hôm nay/mùng 1/rằm, chuyển tháng trước/sau, ghi tháng âm + Can Chi, tính offline theo lịch âm Việt Nam múi giờ UTC+7 (đã kiểm chứng mùng 1 Tết 29/01/2025 và 17/02/2026).
+- **Kho câu chống nhàm**: nựng 24 câu, khen tập trung 16, lơ là 16 + lần hai 12, buồn ngủ 14, buồn ngủ nặng 10, ngáp 10, mất mặt 10, cộng 70 câu khi tốc độ đều. Cơ chế shuffle-bag: rút hết kho mới xáo lại, tránh trùng câu vừa nói, lưu trạng thái qua lần mở app. Cảnh báo vẫn rõ ràng và thúc nhìn đường/dừng nghỉ trước khi dễ thương.
+- File mới: `css/v6_2.css`, `js/v6_2.js`. Cache service worker: `vf6-copilot-v6.2.0`. **Không sửa `gas/Code.gs`, không cần deploy lại Apps Script.**
+
+---
+
 # VF6 Copilot AI v6 — PWA cho iPhone 12 Pro
 
 ## Bản v6.1.0 — Đồng hồ full màn hình, cột dọc 2 bên Mochi, tiết kiệm pin, ảnh đỗ xe

@@ -29,7 +29,17 @@
     { id: 'matrix', name: 'Mưa matrix' },
     { id: 'heartbeat', name: 'Tim đập' },
     { id: 'dotcircle', name: 'Vòng dot-matrix' },
-    { id: 'mirror', name: 'Sóng gương' }
+    { id: 'mirror', name: 'Sóng gương' },
+    { id: 'aurora-wave', name: 'Sóng cực quang' },
+    { id: 'galaxy-spiral', name: 'Xoáy thiên hà' },
+    { id: 'crystal-prism', name: 'Lăng kính pha lê' },
+    { id: 'neon-rain', name: 'Mưa neon Tokyo' },
+    { id: 'solar-flare', name: 'Bão mặt trời' },
+    { id: 'bubble-pop', name: 'Bong bóng pop' },
+    { id: 'laser-grid', name: 'Lưới laser retro' },
+    { id: 'heart-wave', name: 'Sóng tim hồng' },
+    { id: 'starfall', name: 'Mưa sao băng' },
+    { id: 'vinyl-groove', name: 'Rãnh đĩa than neon' }
   ];
 
   function clamp(v, min, max) { return v < min ? min : (v > max ? max : v); }
@@ -1080,6 +1090,190 @@
       ctx.stroke();
       ctx.fillStyle = colors[4] || colors[0];
       ctx.beginPath(); ctx.arc(w / 2, h * 0.24, 8 + ledBeat * 10 + spec.bass * 8, 0, Math.PI * 2); ctx.fill();
+    } else if (effect === 'aurora-wave') {
+      /* Sóng cực quang: dải lụa xanh-tím uốn theo bass */
+      for (var layer2 = 0; layer2 < 4; layer2++) {
+        ctx.beginPath();
+        var grad = ctx.createLinearGradient(0, 0, w, 0);
+        grad.addColorStop(0, '#34D399'); grad.addColorStop(0.5, '#38BDF8'); grad.addColorStop(1, '#A78BFA');
+        ctx.strokeStyle = grad;
+        ctx.globalAlpha = 0.85 - layer2 * 0.16;
+        ctx.lineWidth = 16 - layer2 * 3;
+        ctx.shadowColor = '#38BDF8'; ctx.shadowBlur = 22;
+        for (x = 0; x <= w; x += 5) {
+          var idx2 = Math.floor(x / w * (bins.length - 1));
+          y = h * (0.30 + layer2 * 0.13)
+            + Math.sin(x * 0.018 + t * (1.6 + layer2 * 0.4)) * (18 + bins[idx2] * 42)
+            + Math.sin(x * 0.05 - t * 2.4) * 7 * (1 + ledBeat);
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+    } else if (effect === 'galaxy-spiral') {
+      var gcx = w / 2, gcy = h / 2;
+      for (i = 0; i < 150; i++) {
+        var arm = i % 3;
+        var frac = i / 150;
+        var ang2 = arm * (Math.PI * 2 / 3) + frac * 5.2 + t * (0.35 + spec.bass * 0.5);
+        var rr2 = 8 + frac * Math.min(w, h) * 0.48 * (1 + bins[i % bins.length] * 0.18);
+        x = gcx + Math.cos(ang2) * rr2;
+        y = gcy + Math.sin(ang2) * rr2 * 0.82;
+        ctx.fillStyle = colors[i % colors.length];
+        ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 10;
+        ctx.globalAlpha = 0.35 + frac * 0.65;
+        ctx.beginPath(); ctx.arc(x, y, 1.4 + frac * 2.6 + ledBeat * 1.2, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#FDE68A'; ctx.shadowColor = '#F59E0B'; ctx.shadowBlur = 30;
+      ctx.beginPath(); ctx.arc(gcx, gcy, 7 + spec.bass * 12, 0, Math.PI * 2); ctx.fill();
+    } else if (effect === 'crystal-prism') {
+      var pcx = w / 2, pcy = h / 2;
+      for (var ring2 = 0; ring2 < 3; ring2++) {
+        var pr = Math.min(w, h) * (0.16 + ring2 * 0.13) * (1 + spec.bass * 0.14);
+        ctx.beginPath();
+        for (i = 0; i <= 6; i++) {
+          var pa = (i / 6) * Math.PI * 2 + t * (ring2 % 2 ? -0.5 : 0.5) + ring2 * 0.4;
+          x = pcx + Math.cos(pa) * pr; y = pcy + Math.sin(pa) * pr;
+          if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.strokeStyle = colors[ring2 % colors.length];
+        ctx.lineWidth = 3; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 18 + ledBeat * 14;
+        ctx.stroke();
+        for (i = 0; i < 6; i++) {
+          var pa2 = (i / 6) * Math.PI * 2 + t * (ring2 % 2 ? -0.5 : 0.5) + ring2 * 0.4;
+          ctx.beginPath();
+          ctx.moveTo(pcx, pcy);
+          ctx.lineTo(pcx + Math.cos(pa2) * pr, pcy + Math.sin(pa2) * pr);
+          ctx.globalAlpha = 0.35; ctx.stroke(); ctx.globalAlpha = 1;
+        }
+      }
+    } else if (effect === 'neon-rain') {
+      var cols2 = Math.floor(w / 16);
+      ctx.lineCap = 'round';
+      for (i = 0; i < cols2; i++) {
+        var v5 = bins[Math.floor(i / cols2 * bins.length)];
+        var speed2 = 90 + v5 * 260 + ledBeat * 90;
+        var yy = ((t * speed2 + i * 67) % (h + 90)) - 45;
+        var len = 26 + v5 * 58;
+        ctx.strokeStyle = colors[i % colors.length];
+        ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14;
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(i * 16 + 8, yy); ctx.lineTo(i * 16 + 4, yy + len); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(i * 16 + 4, yy + len, 2.2, 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (effect === 'solar-flare') {
+      var scx = w / 2, scy = h / 2;
+      var sr = Math.min(w, h) * 0.20 * (1 + spec.bass * 0.22 + ledBeat * 0.10);
+      var sgrad = ctx.createRadialGradient(scx, scy, 2, scx, scy, sr * 1.7);
+      sgrad.addColorStop(0, '#FEF3C7'); sgrad.addColorStop(0.45, '#F59E0B');
+      sgrad.addColorStop(0.8, 'rgba(220,38,38,0.55)'); sgrad.addColorStop(1, 'rgba(220,38,38,0)');
+      ctx.fillStyle = sgrad; ctx.shadowColor = '#F59E0B'; ctx.shadowBlur = 34;
+      ctx.beginPath(); ctx.arc(scx, scy, sr * 1.7, 0, Math.PI * 2); ctx.fill();
+      for (i = 0; i < 36; i++) {
+        var sa = (i / 36) * Math.PI * 2 + t * 0.25;
+        var sv = bins[Math.floor(i / 36 * bins.length)];
+        var r1 = sr * 1.05, r2 = sr * (1.35 + sv * 1.15 + ledBeat * 0.3);
+        ctx.strokeStyle = i % 3 ? '#FBBF24' : '#F87171';
+        ctx.lineWidth = 3.4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 16;
+        ctx.beginPath();
+        ctx.moveTo(scx + Math.cos(sa) * r1, scy + Math.sin(sa) * r1);
+        ctx.lineTo(scx + Math.cos(sa + 0.10) * r2, scy + Math.sin(sa + 0.10) * r2);
+        ctx.stroke();
+      }
+    } else if (effect === 'bubble-pop') {
+      for (i = 0; i < 34; i++) {
+        var seed = i * 137.5;
+        var bx = (Math.sin(seed) * 0.5 + 0.5) * w + Math.sin(t * 1.7 + i) * 9;
+        var rise = ((t * (26 + (i % 5) * 9 + spec.bass * 46) + i * 53) % (h + 70));
+        var by = h + 34 - rise;
+        var br = 6 + (i % 6) * 3.4 + bins[i % bins.length] * 9 + ledBeat * 2;
+        ctx.strokeStyle = colors[i % colors.length];
+        ctx.fillStyle = 'rgba(255,255,255,0.07)';
+        ctx.lineWidth = 2.4; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 13;
+        ctx.beginPath(); ctx.arc(bx, by, br, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = 'rgba(255,255,255,0.85)'; ctx.shadowBlur = 0;
+        ctx.beginPath(); ctx.arc(bx - br * 0.34, by - br * 0.34, Math.max(1.6, br * 0.17), 0, Math.PI * 2); ctx.fill();
+      }
+    } else if (effect === 'laser-grid') {
+      var horizon = h * 0.42;
+      ctx.strokeStyle = '#E879F9'; ctx.shadowColor = '#D946EF'; ctx.shadowBlur = 13;
+      ctx.lineWidth = 2;
+      for (i = 0; i <= 12; i++) {
+        var lx = (i / 12) * w;
+        ctx.beginPath();
+        ctx.moveTo(w / 2 + (lx - w / 2) * 0.16, horizon);
+        ctx.lineTo(lx + (lx - w / 2) * 0.55, h);
+        ctx.stroke();
+      }
+      for (i = 0; i < 9; i++) {
+        var p2 = ((i / 9) + (t * (0.24 + spec.bass * 0.3)) % (1 / 9));
+        var ly = horizon + Math.pow(p2, 1.8) * (h - horizon);
+        ctx.strokeStyle = i % 2 ? '#38BDF8' : '#E879F9';
+        ctx.shadowColor = ctx.strokeStyle;
+        ctx.globalAlpha = 0.25 + p2 * 0.75;
+        ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(w, ly); ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#FDE68A'; ctx.shadowColor = '#F59E0B'; ctx.shadowBlur = 26;
+      ctx.beginPath(); ctx.arc(w / 2, horizon - 26 - ledBeat * 8, 24 + spec.bass * 10, Math.PI, 0); ctx.fill();
+    } else if (effect === 'heart-wave') {
+      for (var layer3 = 0; layer3 < 3; layer3++) {
+        ctx.beginPath();
+        ctx.strokeStyle = ['#F9A8D4', '#FB7185', '#F472B6'][layer3];
+        ctx.lineWidth = 3.4 - layer3 * 0.6;
+        ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 17;
+        for (x = 0; x <= w; x += 4) {
+          var idx3 = Math.floor(x / w * (bins.length - 1));
+          var bump = Math.exp(-Math.pow((x / w - 0.5) * 4.4, 2));
+          y = h * (0.54 + layer3 * 0.07)
+            - bump * (26 + spec.bass * 54 + ledBeat * 20)
+            + Math.sin(x * 0.045 + t * (3 + layer3)) * bins[idx3] * 15;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      var hs = 15 + spec.bass * 13 + ledBeat * 7;
+      ctx.fillStyle = '#FB7185'; ctx.shadowColor = '#F43F5E'; ctx.shadowBlur = 24;
+      ctx.beginPath();
+      ctx.moveTo(w / 2, h * 0.34 + hs * 0.9);
+      ctx.bezierCurveTo(w / 2 - hs * 1.7, h * 0.34 - hs * 0.25, w / 2 - hs * 0.75, h * 0.34 - hs * 1.35, w / 2, h * 0.34 - hs * 0.45);
+      ctx.bezierCurveTo(w / 2 + hs * 0.75, h * 0.34 - hs * 1.35, w / 2 + hs * 1.7, h * 0.34 - hs * 0.25, w / 2, h * 0.34 + hs * 0.9);
+      ctx.fill();
+    } else if (effect === 'starfall') {
+      for (i = 0; i < 46; i++) {
+        var sx0 = (Math.sin(i * 91.7) * 0.5 + 0.5) * (w + 120) - 60;
+        var prog = ((t * (0.10 + (i % 5) * 0.028 + spec.bass * 0.10) + i * 0.173) % 1);
+        x = sx0 - prog * 150;
+        y = prog * (h + 60) - 30;
+        var tail = 22 + bins[i % bins.length] * 46 + ledBeat * 16;
+        ctx.strokeStyle = colors[i % colors.length];
+        ctx.lineWidth = 2.6; ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 14;
+        ctx.globalAlpha = 0.25 + prog * 0.75;
+        ctx.beginPath(); ctx.moveTo(x + tail * 0.72, y - tail * 0.72); ctx.lineTo(x, y); ctx.stroke();
+        ctx.fillStyle = '#FFFFFF';
+        ctx.beginPath(); ctx.arc(x, y, 2.3, 0, Math.PI * 2); ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    } else if (effect === 'vinyl-groove') {
+      var vcx = w / 2, vcy = h / 2;
+      var vmax = Math.min(w, h) * 0.46;
+      for (var ring3 = 9; ring3 >= 1; ring3--) {
+        var vr = vmax * (ring3 / 9) * (1 + bins[ring3 * 5 % bins.length] * 0.05);
+        ctx.beginPath();
+        ctx.strokeStyle = colors[ring3 % colors.length];
+        ctx.globalAlpha = 0.30 + (ring3 / 9) * 0.62;
+        ctx.lineWidth = ring3 % 3 === 0 ? 3.4 : 1.8;
+        ctx.shadowColor = ctx.strokeStyle; ctx.shadowBlur = 11;
+        ctx.arc(vcx, vcy, vr, t * (0.5 + ring3 * 0.05), t * (0.5 + ring3 * 0.05) + Math.PI * (1.25 + bins[ring3 * 7 % bins.length]));
+        ctx.stroke();
+      }
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = '#111827'; ctx.shadowBlur = 0;
+      ctx.beginPath(); ctx.arc(vcx, vcy, vmax * 0.30, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = colors[4] || colors[0]; ctx.shadowColor = ctx.fillStyle; ctx.shadowBlur = 18;
+      ctx.beginPath(); ctx.arc(vcx, vcy, 8 + spec.bass * 11 + ledBeat * 6, 0, Math.PI * 2); ctx.fill();
     } else if (effect === 'fireworks') {
       // Nền sao mờ + hạt pháo hoa nổ theo beat
       ctx.fillStyle = 'rgba(255,255,255,0.5)'; ctx.shadowBlur = 0;

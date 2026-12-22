@@ -1,0 +1,193 @@
+/* VF6 Copilot v6.2.0 — dòng phiên bản cuối trang, 2 thanh Tin cậy/Tập
+   trung mảnh tương đương, Mochi theo tốc độ, eco toggle ở màn Mochi,
+   nút tắt đồng hồ full ở dưới, theme đồng hồ mới, LED chữ ngang/dọc,
+   lịch âm tháng. Nạp sau css/v6_1.css. */
+
+/* ---- 1) Dòng tên + phiên bản ở cuối trang (trên bottom nav) ---- */
+body{grid-template-rows:auto minmax(0,1fr) auto auto}
+#v62-version-footer{display:flex;align-items:center;justify-content:center;
+  min-height:26px;padding:3px 12px;text-align:center;
+  font-size:calc(12px*var(--fs));font-weight:850;letter-spacing:.04em;
+  color:#A7B4C8;background:rgba(15,23,42,.94);
+  border-top:1px solid rgba(148,163,184,.16)}
+body.v61-clock-full #v62-version-footer,
+body.v62-clock-full #v62-version-footer,
+body.v4-nav-hidden #v62-version-footer{display:none!important}
+.v62-start-version{margin:2px 0 0;text-align:center;font-weight:900;
+  font-size:calc(13px*var(--fs));color:#7DD3FC;letter-spacing:.03em}
+.v62-version-big{font-size:calc(20px*var(--fs));font-weight:950;color:#7DD3FC;margin:4px 0}
+
+/* ---- 2) Hai thanh dọc: mảnh hơn, tương đương, không che linh vật ---- */
+.v61-col.v62-col{width:34px;top:48px;bottom:10px;padding:7px 2px;gap:5px;
+  border-radius:14px;background:rgba(2,6,23,.42);border-width:1px}
+.v61-col-left.v62-col{left:6px}
+.v61-col-right.v62-col{right:6px}
+.v62-col .v61-col-label{font-size:calc(10.5px*var(--fs));letter-spacing:.01em}
+.v62-col .v61-col-track{width:8px}
+.v62-col .v61-col-val{font-size:calc(12.5px*var(--fs));line-height:1.1}
+#mochi-bubble{max-width:calc(100% - 96px)!important}
+#mochi-mood-chip{max-width:calc(100% - 96px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ---- 3) Mochi phản ứng theo tốc độ GPS ---- */
+canvas#mochi-canvas{transition:transform .45s ease;transform-origin:50% 72%}
+.mochi-stage[data-v62-speed="accelerating"] canvas#mochi-canvas{
+  transform:rotate(var(--v62-tilt,-4deg)) translateY(-4px) scale(1.03)}
+.mochi-stage[data-v62-speed="decelerating"] canvas#mochi-canvas{
+  transform:rotate(var(--v62-tilt,3deg)) translateY(2px)}
+.mochi-stage[data-v62-speed="cruising"] canvas#mochi-canvas{transform:translateY(-1px)}
+.mochi-stage[data-v62-speed="stopped"] canvas#mochi-canvas{transform:translateY(2px) scale(.99)}
+@keyframes v62Wiggle{0%,100%{margin-left:0}25%{margin-left:-3px}75%{margin-left:3px}}
+canvas#mochi-canvas.v62-speed-wiggle{animation:v62Wiggle .5s ease-in-out 3}
+@media (prefers-reduced-motion:reduce){
+  canvas#mochi-canvas{transition:none;transform:none!important;animation:none!important}
+}
+
+/* ---- 4) Công tắc Tiết kiệm pin cạnh chữ Chế độ ---- */
+.attn-stats .v62-modes-row{grid-column:1/-1;display:flex;align-items:center;
+  flex-wrap:wrap;gap:8px}
+.v62-modes-row #attn-modes{order:3;flex:1 1 100%}
+.v62-modes-row .v62-eco-toggle{order:2}
+.v62-eco-toggle{margin-left:auto;min-height:52px;padding:10px 14px;border-radius:999px;
+  font-size:calc(13.5px*var(--fs));font-weight:950;color:#FCA5A5;
+  background:rgba(220,38,38,.14);border:1px solid rgba(248,113,113,.55)}
+.v62-eco-toggle.on{color:#04211C;border-color:transparent;
+  background:linear-gradient(135deg,#34D399,#38BDF8)}
+
+/* ---- 6) Đồng hồ full: nút tắt LỚN ở DƯỚI, trong màn đồng hồ ---- */
+#v62-clock-exit{display:none}
+body.v62-clock-full #status-bar,
+body.v62-clock-full .nav-dots{display:none!important}
+body.v62-clock-full [data-screen-id="flip"]{position:fixed!important;inset:0;z-index:900;
+  width:100vw;height:100dvh;background:#000;overflow:hidden!important}
+body.v62-clock-full .v4-flip-wrap{height:100%;justify-content:center!important;
+  padding:24px 10px calc(118px + env(safe-area-inset-bottom))}
+body.v62-clock-full .v5-screen-head,
+body.v62-clock-full .v6-clock-picker,
+body.v62-clock-full .v4-flip-actions,
+body.v62-clock-full .v4-flip-hint,
+body.v62-clock-full .v4-flip-sub{display:none!important}
+body.v62-clock-full #v62-clock-exit{display:flex;align-items:center;justify-content:center;
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(18px + env(safe-area-inset-bottom));z-index:1001;
+  width:min(340px,calc(100vw - 40px));min-height:64px;padding:14px 20px;
+  border-radius:999px;font-size:calc(17px*var(--fs));font-weight:950;color:#fff;
+  background:rgba(220,38,38,.94);border:2px solid rgba(254,202,202,.85);
+  box-shadow:0 14px 34px rgba(0,0,0,.65)}
+/* Ẩn nút thoát cũ ở trên (đã thay bằng nút dưới trong section) */
+#v61-clock-exit{display:none!important}
+
+/* ---- 6) Theme đồng hồ mới (12) ---- */
+/* LED-kind mới: hiện đồng hồ LED, ẩn flip */
+[data-clock-theme="led-aurora"] .v6-led-clock,
+[data-clock-theme="led-candy"] .v6-led-clock,
+[data-clock-theme="led-arcade"] .v6-led-clock,
+[data-clock-theme="led-carbon"] .v6-led-clock,
+[data-clock-theme="led-crystal"] .v6-led-clock,
+[data-clock-theme="led-ocean"] .v6-led-clock{display:block}
+[data-clock-theme="led-aurora"] .v4-flip-clock,
+[data-clock-theme="led-candy"] .v4-flip-clock,
+[data-clock-theme="led-arcade"] .v4-flip-clock,
+[data-clock-theme="led-carbon"] .v4-flip-clock,
+[data-clock-theme="led-crystal"] .v4-flip-clock,
+[data-clock-theme="led-ocean"] .v4-flip-clock{display:none}
+/* Khoa học / vũ trụ */
+[data-clock-theme="flip-galaxy"] .v4-flip-digit{background:linear-gradient(165deg,#1E1B4B,#312E81);
+  border:1px solid rgba(167,139,250,.7);box-shadow:0 0 24px rgba(139,92,246,.45)}
+[data-clock-theme="flip-galaxy"] .v4-flip-val{color:#DDD6FE;text-shadow:0 0 16px rgba(167,139,250,.9)}
+[data-clock-theme="led-aurora"] .v6-led-clock{
+  background:linear-gradient(90deg,#34D399,#38BDF8,#A78BFA);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 16px rgba(52,211,153,.55))}
+[data-clock-theme="led-ocean"] .v6-led-clock{color:#38BDF8;
+  text-shadow:0 0 18px rgba(56,189,248,.85),0 0 48px rgba(14,116,233,.5)}
+/* Vui nhộn / trẻ con */
+[data-clock-theme="flip-rocket"] .v4-flip-digit{background:linear-gradient(165deg,#7C2D12,#C2410C);
+  border:2px solid rgba(253,186,116,.8);border-radius:22px;box-shadow:0 0 22px rgba(249,115,22,.45)}
+[data-clock-theme="flip-rocket"] .v4-flip-val{color:#FFEDD5;text-shadow:0 0 14px rgba(251,146,60,.9)}
+[data-clock-theme="led-candy"] .v6-led-clock{
+  background:linear-gradient(90deg,#F9A8D4,#FDE68A,#6EE7B7,#93C5FD);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 14px rgba(249,168,212,.6))}
+/* Tinh nghịch */
+[data-clock-theme="flip-comic"] .v4-flip-digit{background:#FDE047;border:3px solid #111827;
+  border-radius:10px;box-shadow:5px 5px 0 #111827}
+[data-clock-theme="flip-comic"] .v4-flip-val{color:#111827;text-shadow:none}
+[data-clock-theme="led-arcade"] .v6-led-clock{color:#A3E635;
+  font-family:"Courier New",ui-monospace,monospace;letter-spacing:.08em;
+  text-shadow:3px 3px 0 #365314,0 0 20px rgba(163,230,53,.7)}
+/* Chuyên nghiệp */
+[data-clock-theme="flip-minimal"] .v4-flip-digit{background:#F8FAFC;border:1px solid #CBD5E1;
+  border-radius:14px;box-shadow:0 10px 26px rgba(2,6,23,.35)}
+[data-clock-theme="flip-minimal"] .v4-flip-val{color:#0F172A;text-shadow:none}
+[data-clock-theme="led-carbon"] .v6-led-clock{color:#E2E8F0;
+  background:repeating-linear-gradient(45deg,#0B1220 0 10px,#111827 10px 20px);
+  text-shadow:0 0 14px rgba(226,232,240,.55)}
+/* Sang trọng */
+[data-clock-theme="flip-royal"] .v4-flip-digit{background:linear-gradient(165deg,#1C1917,#44403C);
+  border:1px solid rgba(251,191,36,.75);box-shadow:0 0 26px rgba(245,158,11,.4)}
+[data-clock-theme="flip-royal"] .v4-flip-val{
+  background:linear-gradient(180deg,#FEF3C7,#F59E0B);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+[data-clock-theme="led-crystal"] .v6-led-clock{color:#E0F2FE;
+  text-shadow:0 0 12px rgba(186,230,253,.95),0 0 38px rgba(56,189,248,.65)}
+/* Đẹp / thư giãn */
+[data-clock-theme="flip-sakura"] .v4-flip-digit{background:linear-gradient(165deg,#FFF1F2,#FCE7F3);
+  border:1px solid rgba(244,114,182,.55);border-radius:20px;box-shadow:0 0 22px rgba(249,168,212,.45)}
+[data-clock-theme="flip-sakura"] .v4-flip-val{color:#9D174D;text-shadow:0 0 10px rgba(249,168,212,.7)}
+
+/* ---- 8) LED chữ ngang / dọc ---- */
+.v62-seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}
+.v62-seg button{min-height:56px;font-size:calc(15px*var(--fs));font-weight:900}
+.v62-seg button.on{color:#04211C;border-color:transparent;
+  background:linear-gradient(135deg,var(--mint,#5EEAD4),var(--sky,#38BDF8))}
+#v62-led-preview{height:132px;border-radius:18px;background:#000;overflow:hidden;
+  display:flex;align-items:center;border:1px solid rgba(148,163,184,.3);margin:10px 0}
+#v62-led-preview-text{white-space:nowrap;font-weight:950;font-size:64px;line-height:1;
+  padding-left:100%;animation:v62LedPreview 9s linear infinite}
+#v62-led-preview.vertical{justify-content:center}
+#v62-led-preview.vertical #v62-led-preview-text{writing-mode:vertical-rl;
+  text-orientation:upright;padding-left:0;padding-top:100%;font-size:44px;
+  animation-name:v62LedPreviewV}
+@keyframes v62LedPreview{0%{transform:translateX(0)}100%{transform:translateX(-100%)}}
+@keyframes v62LedPreviewV{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+.v62-led-colors{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}
+.v62-led-colors button{min-height:52px;padding:10px 14px;font-weight:850;
+  color:var(--sw);border:1px solid var(--sw);background:rgba(2,6,23,.55)}
+.v62-led-colors button.on{background:var(--sw);color:#111827}
+#v62-led-speed{width:100%;min-height:48px}
+#led-overlay.v62-led-vertical{justify-content:center}
+#led-overlay.v62-led-vertical #led-marquee-text{
+  writing-mode:vertical-rl;text-orientation:upright;white-space:nowrap;
+  font-size:clamp(72px,24vw,128px);letter-spacing:.06em;
+  padding-left:0;padding-top:100dvh;
+  animation-name:v62LedMarqueeV}
+@keyframes v62LedMarqueeV{0%{transform:translateY(0)}100%{transform:translateY(-100%)}}
+#v62-led-close-bottom{display:none}
+#led-overlay.open #v62-led-close-bottom{display:flex;align-items:center;justify-content:center;
+  position:absolute;left:50%;transform:translateX(-50%);
+  bottom:calc(18px + env(safe-area-inset-bottom));z-index:5;
+  width:min(320px,calc(100vw - 40px));min-height:60px;border-radius:999px;
+  font-size:calc(16px*var(--fs));font-weight:950;color:#fff;
+  background:rgba(220,38,38,.92);border:2px solid rgba(254,202,202,.8)}
+
+/* ---- 10) Lịch âm tháng ---- */
+.v62-lunar-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.v62-lunar-nav{display:flex;gap:8px;flex-wrap:wrap}
+.v62-lunar-nav button{min-height:52px;padding:10px 14px;font-weight:900;
+  font-size:calc(14px*var(--fs))}
+.v62-lunar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin:12px 0}
+.v62-lunar-dow{text-align:center;font-weight:950;color:#7DD3FC;
+  font-size:calc(12.5px*var(--fs));padding:4px 0}
+.v62-lunar-cell{min-height:56px;border-radius:14px;padding:6px 2px;text-align:center;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+  background:rgba(2,6,23,.42);border:1px solid rgba(148,163,184,.18)}
+.v62-lunar-cell b{font-size:calc(16px*var(--fs));line-height:1.1;font-variant-numeric:tabular-nums}
+.v62-lunar-cell small{font-size:calc(11.5px*var(--fs));color:#A7B4C8;font-weight:800;line-height:1.1}
+.v62-lunar-cell.empty{background:transparent;border-color:transparent}
+.v62-lunar-cell.sunday b{color:#FCA5A5}
+.v62-lunar-cell.special{border-color:rgba(251,191,36,.65)}
+.v62-lunar-cell.special small{color:#FDE68A}
+.v62-lunar-cell.today{background:linear-gradient(145deg,rgba(52,211,153,.32),rgba(56,189,248,.28));
+  border:2px solid #34D399;box-shadow:0 0 16px rgba(52,211,153,.35)}
+.v62-lunar-cell.today small{color:#D1FAE5}
+#led-overlay #btn-led-close{display:none!important}

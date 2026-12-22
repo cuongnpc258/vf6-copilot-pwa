@@ -16,7 +16,19 @@
   const LS_ATTN_ON = 'vf6_attn_on';
   const LS_BASELINE = 'vf6_attn_baseline';
 
+  /* v6.2: xin camera 640x480@24fps (iPhone 12 Pro xử lý tốt, landmark
+     mắt rõ hơn hẳn 320x240 khi máy đặt xa trên taplo). Nếu thiết bị/
+     trình duyệt không đáp ứng được ràng buộc, tự hạ xuống 320x240. */
   const CAM_CONSTRAINTS = {
+    video: {
+      facingMode: 'user',
+      width: { ideal: 640 },
+      height: { ideal: 480 },
+      frameRate: { ideal: 24, max: 30 }
+    },
+    audio: false
+  };
+  const CAM_CONSTRAINTS_FALLBACK = {
     video: {
       facingMode: 'user',
       width: { ideal: 320 },
@@ -25,6 +37,21 @@
     },
     audio: false
   };
+  function getCameraStream() {
+    return navigator.mediaDevices.getUserMedia(CAM_CONSTRAINTS).catch(function (err) {
+      var name = err && err.name ? err.name : '';
+      /* Chỉ fallback khi lỗi ràng buộc/phần cứng; bị từ chối quyền thì
+         giữ nguyên lỗi để UI báo đúng nguyên nhân. */
+      if (name === 'OverconstrainedError' || name === 'NotReadableError' ||
+          name === 'AbortError' || name === 'NotFoundError') {
+        return navigator.mediaDevices.getUserMedia(CAM_CONSTRAINTS_FALLBACK);
+      }
+      throw err;
+    });
+  }
+  /* Helper thuần v6.2 (quality gating/smoothing) nạp sau file này nhưng
+     chỉ được gọi khi vòng phân tích chạy, lúc đó đã sẵn sàng. */
+  function pure62() { return (VF6 && VF6.v62pure) || null; }
 
   // Landmark để vẽ overlay: mắt ngoài, mũi, cằm, khóe miệng
   const KEY_LANDMARKS = [33, 263, 1, 152, 61, 291];
@@ -149,6 +176,11 @@
   let perclosWindow = []; // { t, dt, closed }
   let blinkEvents = [];
   let wasEyeClosed = false;
+  let eyeClosedHyst = false;    /* hysteresis mắt nhắm (vào .58 / ra .40) */
+  let perclosClosedHyst = false;/* hysteresis PERCLOS (vào .52 / ra .38) */
+  let poorQualityDur = 0;       /* thời lượng mặt quá mờ/nhỏ liên tục */
+  let lastQuality = 0;
+  let lastQualityGate = 'poor';
   let eyeCloseStartMs = 0;
   let pitchHistory = [];
   let nodLatchUntil = 0;
@@ -383,6 +415,8 @@
     const gazeDown = ((look.eyeLookDownLeft || 0) + (look.eyeLookDownRight || 0)) * 0.5;
     const gazeUp = ((look.eyeLookUpLeft || 0) + (look.eyeLookUpRight || 0)) * 0.5;
     return {
+      blinkL: blinkL,
+      blinkR: blinkR,
       eyeClosedRaw: (blinkL + blinkR) * 0.5,
       jawOpen: jawOpen,
       maxEyeLook: maxEyeLook,
@@ -396,11 +430,16 @@
   let gazeSmoothX = 0;
   let gazeSmoothY = 0;
   let gazeLastEventMs = 0;
+  let gazeLastPublishMs = 0;
   function publishGaze(x, y, hasFace, nowMs) {
     const tx = hasFace ? clamp(x, -1, 1) : 0;
     const ty = hasFace ? clamp(y, -1, 1) : 0;
-    gazeSmoothX += (tx - gazeSmoothX) * 0.35;
-    gazeSmoothY += (ty - gazeSmoothY) * 0.35;
+    const P = pure62();
+    const dtG = gazeLastPublishMs ? clamp((nowMs - gazeLastPublishMs) / 1000, 0.01, 0.5) : 0.125;
+    gazeLastPublishMs = nowMs;
+    const alphaG = P ? P.emaAlpha(dtG, 0.16) : 0.35;
+    gazeSmoothX += (tx - gazeSmoothX) * alphaG;
+    gazeSmoothY += (ty - gazeSmoothY) * alphaG;
     if (!hasFace && Math.abs(gazeSmoothX) < 0.02) gazeSmoothX = 0;
     if (!hasFace && Math.abs(gazeSmoothY) < 0.02) gazeSmoothY = 0;
     const payload = {
@@ -916,7 +955,7 @@
     if (!running || destroyed || !navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) return;
     const myGen = runGen;
     try {
-      const nextStream = await navigator.mediaDevices.getUserMedia(CAM_CONSTRAINTS);
+      const nextStream = await getCameraStream();
       if (myGen !== runGen || !running || destroyed) {
         stopStream(nextStream);
         return;
@@ -959,6 +998,11 @@
     perclosWindow = [];
     blinkEvents = [];
     wasEyeClosed = false;
+    eyeClosedHyst = false;
+    perclosClosedHyst = false;
+    poorQualityDur = 0;
+    lastQuality = 0;
+    lastQualityGate = 'poor';
     eyeCloseStartMs = 0;
     pitchHistory = [];
     nodLatchUntil = 0;
@@ -1056,11 +1100,15 @@
     return { yaw: rawYaw, pitch: rawPitch };
   }
 
-  function updateAdaptiveBaseline(nowMs, rawYaw, rawPitch, eyesClear) {
+  function updateAdaptiveBaseline(nowMs, rawYaw, rawPitch, eyesClear, quality, deviation) {
+    /* v6.2: chỉ học baseline khi mặt rõ và đang nhìn gần thẳng, tránh
+       học phải tư thế lơ là/mặt mờ làm chuẩn rồi báo sai về sau. */
+    var learnable = eyesClear && (typeof quality !== 'number' || quality >= 55) &&
+      (typeof deviation !== 'number' || deviation < 14);
     // Tạm dùng trung vị 5s đầu khi chưa có baseline nào
     if (!baseline) {
       if (bootStartMs === 0) bootStartMs = nowMs;
-      if (nowMs - bootStartMs <= BOOT_WINDOW_MS) {
+      if (nowMs - bootStartMs <= BOOT_WINDOW_MS && (typeof quality !== 'number' || quality >= 45)) {
         bootSamples.push({ yaw: rawYaw, pitch: rawPitch });
         if (bootSamples.length >= 3) {
           tempBaseline = {
@@ -1074,7 +1122,7 @@
     // Tự hiệu chỉnh chỉ khi xe chạy > 15 km/h (hoặc demo) & mắt mở
     const speed = (VF6.state && typeof VF6.state.speedKmh === 'number') ? VF6.state.speedKmh : 0;
     const isDemo = !!(VF6.state && VF6.state.demo);
-    if ((speed > 15 || isDemo) && eyesClear) {
+    if ((speed > 15 || isDemo) && learnable) {
       autoSamples.push({ t: nowMs, yaw: rawYaw, pitch: rawPitch });
     }
 
@@ -1134,8 +1182,11 @@
 
   // --- Chọn FPS thích ứng (pin / nhiệt độ iPhone) ---
   function getTargetFps() {
-    if (calState.active) return 8;
-    const base = isFastFpsMode() ? 8 : 4;
+    if (calState.active) return 10;
+    /* v6.2: chạy thật 10fps (12 khi mắt đang nhắm/mặt kém để bắt kịp
+       microsleep), đứng yên 5fps cho mát máy; nhiệt vẫn thắng tất cả. */
+    let base = isFastFpsMode() ? 10 : 5;
+    if (isFastFpsMode() && (eyeClosedHyst || lastQualityGate !== 'good')) base = 12;
     if (thermalThrottleLevel >= 2) return 2;
     if (thermalThrottleLevel === 1) return Math.min(base, 4);
     return base;
@@ -1276,8 +1327,11 @@
       } else {
         rawScore = Math.max(0, sFocusScore - dtSec * 15);
       }
+      lastQuality = 0; lastQualityGate = 'poor';
       lastMetrics = { perclos: lastMetrics.perclos || 0, blinkRate: lastMetrics.blinkRate || 0,
-        gaze: 'Không thấy mặt', quality: 0, confidence: 0, score: Math.round(sFocusScore) };
+        gaze: 'Không thấy mặt', quality: 0, confidence: 0, qualityGate: 'poor',
+        camWidth: elVideo ? elVideo.videoWidth : 0, camHeight: elVideo ? elVideo.videoHeight : 0,
+        fps: targetFps, delegate: activeDelegate, score: Math.round(sFocusScore) };
       stats.metrics = lastMetrics;
 
       sFocusScore = sFocusScore + EMA_SCORE_ALPHA * (rawScore - sFocusScore);
@@ -1294,11 +1348,16 @@
     // 1) Blendshapes
     const bs = extractBlendshapes(result.faceBlendshapes);
     rawEyeClosed = bs.eyeClosedRaw;
+    const P62 = pure62();
     if (!hasSmoothedEye) {
       sEyeClosed = rawEyeClosed;
       hasSmoothedEye = true;
     } else {
-      sEyeClosed = sEyeClosed + EMA_EYE_ALPHA * (rawEyeClosed - sEyeClosed);
+      /* EMA theo thời gian thực (tau 70ms: bắt chớp mắt nhanh nhưng
+         không giật theo 1 frame nhiễu) + chặn nhảy outlier. */
+      const cappedEye = P62 ? P62.clampDelta(sEyeClosed, rawEyeClosed, 0.62) : rawEyeClosed;
+      const alphaEye = P62 ? P62.emaAlpha(dtSec, 0.07) : EMA_EYE_ALPHA;
+      sEyeClosed = sEyeClosed + alphaEye * (cappedEye - sEyeClosed);
     }
 
     // 2) Pose (yaw, pitch, roll)
@@ -1319,9 +1378,16 @@
       sRoll = rawRoll;
       hasSmoothedPose = true;
     } else {
-      sYaw = sYaw + EMA_POSE_ALPHA * (rawYaw - sYaw);
-      sPitch = sPitch + EMA_POSE_ALPHA * (rawPitch - sPitch);
-      sRoll = sRoll + EMA_POSE_ALPHA * (rawRoll - sRoll);
+      /* Chặn outlier pose (đầu thật không quay >~70 độ/giây) rồi EMA
+         theo thời gian thực tau 160ms: mượt như nhau ở mọi fps. */
+      const maxPoseDelta = 70 * dtSec + 4;
+      const cYaw = P62 ? P62.clampDelta(sYaw, rawYaw, maxPoseDelta) : rawYaw;
+      const cPitch = P62 ? P62.clampDelta(sPitch, rawPitch, maxPoseDelta) : rawPitch;
+      const cRoll = P62 ? P62.clampDelta(sRoll, rawRoll, maxPoseDelta) : rawRoll;
+      const alphaPose = P62 ? P62.emaAlpha(dtSec, 0.16) : EMA_POSE_ALPHA;
+      sYaw = sYaw + alphaPose * (cYaw - sYaw);
+      sPitch = sPitch + alphaPose * (cPitch - sPitch);
+      sRoll = sRoll + alphaPose * (cRoll - sRoll);
     }
 
     // Nếu đang hiệu chỉnh thủ công thì chỉ thu thập mẫu trong [collectStartMs, endMs]
@@ -1343,17 +1409,41 @@
       return;
     }
 
-    // 3) Tự hiệu chỉnh & lấy baseline hiện hành
+    // 3) Baseline hiện hành + độ lệch hướng nhìn
     const eyesClearForCal = (rawEyeClosed < 0.35 && sEyeClosed < 0.35);
-    if (matrixData) {
-      updateAdaptiveBaseline(nowMs, rawYaw, rawPitch, eyesClearForCal);
-    }
     const base = getActiveBaseline(rawYaw, rawPitch);
-
-    // 4) Độ lệch hướng nhìn so với baseline
     const th = getThresholds();
     const dYaw = sYaw - base.yaw;
     const dPitch = sPitch - base.pitch;
+
+    /* 3b) Chất lượng khuôn mặt + quality gating (v6.2): mặt quá nhỏ,
+       lệch tâm, góc đầu cực đoan hoặc chớp mắt bất đối xứng thì hạ độ
+       tin cậy và không kết luận vội từ dữ liệu kém. */
+    let faceQuality = 0;
+    try {
+      let minX = 1, maxX = 0, minY = 1, maxY = 0;
+      for (let i = 0; i < faceLm.length; i += 12) {
+        const pt = faceLm[i];
+        if (!pt) continue;
+        minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
+        minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
+      }
+      const area = Math.max(0, maxX - minX) * Math.max(0, maxY - minY);
+      const centerDist = Math.hypot(((minX + maxX) / 2) - 0.5, ((minY + maxY) / 2) - 0.5);
+      faceQuality = P62 ? P62.faceQualityScore({
+        area: area, centerDist: centerDist, yawDev: dYaw, pitchDev: dPitch,
+        blinkAsym: Math.abs((bs.blinkL || 0) - (bs.blinkR || 0))
+      }) : Math.round(clamp((area / 0.16) * 72 + (1 - clamp(centerDist / 0.42, 0, 1)) * 28, 0, 100));
+    } catch (_) {}
+    lastQuality = faceQuality;
+    lastQualityGate = P62 ? P62.qualityGate(faceQuality) : (faceQuality >= 55 ? 'good' : (faceQuality >= 35 ? 'fair' : 'poor'));
+    const qualityWeight = lastQualityGate === 'good' ? 1 : (lastQualityGate === 'fair' ? 0.5 : 0);
+    if (lastQualityGate === 'poor') poorQualityDur += dtSec; else poorQualityDur = 0;
+
+    if (matrixData) {
+      const devForCal = Math.sqrt(dYaw * dYaw + (dPitch * 1.2) * (dPitch * 1.2));
+      updateAdaptiveBaseline(nowMs, rawYaw, rawPitch, eyesClearForCal, faceQuality, devForCal);
+    }
     publishGaze(
       clamp(dYaw / 28 + (bs.eyeGazeX || 0) * 0.55, -1, 1),
       clamp(-dPitch / 22 + (bs.eyeGazeY || 0) * 0.55, -1, 1),
@@ -1371,16 +1461,22 @@
     // 5) Theo dõi thời lượng từng hành vi
     const moving = isVehicleMoving();
 
-    // Mắt nhắm & PERCLOS
-    if (sEyeClosed > EYE_DROWSY_THRESHOLD) {
-      eyeClosedDur += dtSec;
-    } else {
+    /* Mắt nhắm & PERCLOS với hysteresis 2 ngưỡng + quality gating:
+       mặt rõ (good) tính đủ thời gian, mặt vừa (fair) tính nửa, mặt
+       kém (poor) không tích lũy kết luận buồn ngủ từ dữ liệu nhiễu. */
+    eyeClosedHyst = P62 ? P62.hysteresis(eyeClosedHyst, sEyeClosed, 0.58, 0.40)
+      : sEyeClosed > EYE_DROWSY_THRESHOLD;
+    perclosClosedHyst = P62 ? P62.hysteresis(perclosClosedHyst, sEyeClosed, 0.52, 0.38)
+      : sEyeClosed > PERCLOS_EYE_THRESHOLD;
+    if (eyeClosedHyst && qualityWeight > 0) {
+      eyeClosedDur += dtSec * qualityWeight;
+    } else if (!eyeClosedHyst) {
       eyeClosedDur = 0;
     }
-    const perclos = updatePerclos(nowMs, dtSec, sEyeClosed > PERCLOS_EYE_THRESHOLD);
+    const perclos = updatePerclos(nowMs, dtSec * qualityWeight, perclosClosedHyst && qualityWeight > 0);
 
-    // --- Mắt thần v3: chớp mắt, gật đầu, cúi nhìn điện thoại, chất lượng khuôn mặt ---
-    const eyeClosedNow = sEyeClosed > EYE_DROWSY_THRESHOLD;
+    // --- Chớp mắt, gật đầu, cúi nhìn điện thoại ---
+    const eyeClosedNow = eyeClosedHyst && qualityWeight > 0;
     if (eyeClosedNow && !wasEyeClosed) eyeCloseStartMs = nowMs;
     if (!eyeClosedNow && wasEyeClosed) {
       const blinkDur = (nowMs - eyeCloseStartMs) / 1000;
@@ -1401,28 +1497,19 @@
     const isHeadNodding = nowMs < nodLatchUntil;
 
     const isPhoneDownPose = dPitch <= -PHONE_DOWN_PITCH_DEG || (dPitch <= -11 && (bs.eyeLookDown || 0) > 0.55);
-    if (isPhoneDownPose) phoneDownDur += dtSec; else phoneDownDur = 0;
+    if (isPhoneDownPose && qualityWeight > 0) phoneDownDur += dtSec * qualityWeight;
+    else if (!isPhoneDownPose) phoneDownDur = 0;
 
-    let faceQuality = 0;
-    try {
-      let minX = 1, maxX = 0, minY = 1, maxY = 0;
-      for (let i = 0; i < faceLm.length; i += 12) {
-        const pt = faceLm[i];
-        if (!pt) continue;
-        minX = Math.min(minX, pt.x); maxX = Math.max(maxX, pt.x);
-        minY = Math.min(minY, pt.y); maxY = Math.max(maxY, pt.y);
-      }
-      const area = Math.max(0, maxX - minX) * Math.max(0, maxY - minY);
-      const centerDist = Math.hypot(((minX + maxX) / 2) - 0.5, ((minY + maxY) / 2) - 0.5);
-      faceQuality = Math.round(clamp((area / 0.16) * 72 + (1 - clamp(centerDist / 0.42, 0, 1)) * 28, 0, 100));
-    } catch (_) {}
     const gazeLabel = isPhoneDownPose ? 'Cúi xuống' : (Math.abs(dYaw) > Math.abs(dPitch) && Math.abs(dYaw) > 12 ? (dYaw > 0 ? 'Lệch phải' : 'Lệch trái') : (dPitch > 12 ? 'Ngẩng lên' : 'Thẳng'));
-    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: faceQuality, confidence: faceQuality, score: Math.round(sFocusScore) };
+    lastMetrics = { perclos: perclos, blinkRate: blinkRate, gaze: gazeLabel, quality: faceQuality,
+      confidence: faceQuality, qualityGate: lastQualityGate,
+      camWidth: elVideo ? elVideo.videoWidth : 0, camHeight: elVideo ? elVideo.videoHeight : 0,
+      fps: targetFps, delegate: activeDelegate, score: Math.round(sFocusScore) };
     updateStatsDom();
 
-    // Ngáp
-    if (bs.jawOpen > YAWN_JAW_THRESHOLD) {
-      yawnDur += dtSec;
+    // Ngáp (chỉ kết luận khi mặt đủ rõ)
+    if (bs.jawOpen > YAWN_JAW_THRESHOLD && qualityWeight > 0) {
+      yawnDur += dtSec * qualityWeight;
       if (yawnDur >= YAWN_HOLD_TRIGGER_SEC && nowMs >= yawnCooldownUntil) {
         yawnCooldownUntil = nowMs + YAWN_COOLDOWN_MS;
         yawnLatchUntil = nowMs + YAWN_DISPLAY_LATCH_MS;
@@ -1432,9 +1519,9 @@
     }
     const isYawning = nowMs < yawnLatchUntil;
 
-    // Lơ là / liếc nhìn (trễ 2 frame khi quay lại để lọc nhiễu)
-    if (isDeviated) {
-      distractDur += dtSec;
+    // Lơ là / liếc nhìn (trễ 2 frame khi quay lại; mặt kém không tích lũy)
+    if (isDeviated && qualityWeight > 0) {
+      distractDur += dtSec * qualityWeight;
       focusedRecoveryFrames = 0;
     } else if (deviation < th.dev - 2) {
       focusedRecoveryFrames += 1;
@@ -1473,6 +1560,12 @@
       state = 'yawn';
       level = 2;
       sec = Math.max(yawnDur, YAWN_HOLD_TRIGGER_SEC);
+    } else if (cfg.focusOn && poorQualityDur >= Math.min(NOFACE_ALERT_SEC, cfg.flashSec)) {
+      /* Mặt quá mờ/nhỏ kéo dài: app không canh được, cảnh báo như mất
+         mặt theo thang lơ là để bác tài chỉnh máy/ánh sáng khi dừng. */
+      state = 'noface';
+      sec = poorQualityDur;
+      level = Math.max(1, focusLevelFor(poorQualityDur, cfg));
     } else if (cfg.focusOn && phoneDownDur >= PHONE_DOWN_TRIGGER_SEC) {
       state = 'distracted';
       sec = Math.max(phoneDownDur, distractDur);
@@ -1508,9 +1601,10 @@
     rawScore -= clamp(perclos * 55, 0, 24);
     if (blinkRate > 0 && (blinkRate < 7 || blinkRate > 32)) rawScore -= 7;
     if (phoneDownDur > 0.4) rawScore -= clamp(phoneDownDur * 9, 0, 24);
-    if (faceQuality > 0 && faceQuality < 42) rawScore -= 8;
+    if (faceQuality < 55) rawScore -= clamp((55 - faceQuality) * 0.28, 0, 14);
     rawScore = clamp(rawScore, 0, 100);
-    sFocusScore = sFocusScore + EMA_SCORE_ALPHA * (rawScore - sFocusScore);
+    const alphaScore = P62 ? P62.emaAlpha(dtSec, 0.45) : EMA_SCORE_ALPHA;
+    sFocusScore = sFocusScore + alphaScore * (rawScore - sFocusScore);
     lastMetrics.score = Math.round(sFocusScore);
 
     // 8) Phát sự kiện & cập nhật giao diện
@@ -1551,7 +1645,7 @@
     // QUAN TRỌNG (Safari iOS): gọi getUserMedia ĐỒNG BỘ ngay đầu hàm trước mọi await
     let camPromise;
     try {
-      camPromise = navigator.mediaDevices.getUserMedia(CAM_CONSTRAINTS);
+      camPromise = getCameraStream();
     } catch (syncCamErr) {
       syncToggleBtn(false);
       emitAttention('off', 0, 0, true);

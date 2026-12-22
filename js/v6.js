@@ -11,7 +11,19 @@
     { id: 'flip-pink', label: 'Flip hồng cute', kind: 'flip' },
     { id: 'led-green', label: 'LED xanh lá', kind: 'led' },
     { id: 'led-amber', label: 'LED hổ phách', kind: 'led' },
-    { id: 'led-rainbow', label: 'LED cầu vồng vui nhộn', kind: 'led' }
+    { id: 'led-rainbow', label: 'LED cầu vồng vui nhộn', kind: 'led' },
+    { id: 'flip-galaxy', label: 'Thiên hà tím', kind: 'flip' },
+    { id: 'led-aurora', label: 'Cực quang Bắc', kind: 'led' },
+    { id: 'led-ocean', label: 'Đại dương sâu', kind: 'led' },
+    { id: 'flip-rocket', label: 'Tên lửa nhí', kind: 'flip' },
+    { id: 'led-candy', label: 'Kẹo ngọt pastel', kind: 'led' },
+    { id: 'flip-comic', label: 'Truyện tranh Pop', kind: 'flip' },
+    { id: 'led-arcade', label: 'Arcade 8-bit', kind: 'led' },
+    { id: 'flip-minimal', label: 'Tối giản Pro', kind: 'flip' },
+    { id: 'led-carbon', label: 'Carbon thể thao', kind: 'led' },
+    { id: 'flip-royal', label: 'Hoàng gia vàng', kind: 'flip' },
+    { id: 'led-crystal', label: 'Pha lê băng', kind: 'led' },
+    { id: 'flip-sakura', label: 'Sakura Nhật', kind: 'flip' }
   ];
   var LEGACY_SCREEN_MAP = { daily: 'today', horoscope: 'today' };
   var SCREEN_IDS = ['mochi', 'trip', 'chill', 'today', 'led', 'flip'];
@@ -448,7 +460,7 @@
       el.textContent = text;
       el.classList.toggle('low', conf !== null && conf < 45);
     }
-    if (panel) panel.textContent = conf === null ? 'Độ tin cậy --%' : 'Độ tin cậy ' + conf + '%';
+    if (panel) panel.textContent = conf === null ? 'Tin cậy --%' : 'Tin cậy ' + conf + '%';
   }
 
   /* ---------- Đồng hồ nhiều theme ---------- */
@@ -536,7 +548,7 @@
   }
 
   VF6.v6 = {
-    version: '6.1.0',
+    version: '6.2.0',
     pure: PURE,
     isLoggedIn: function () { return !!auth; },
     login: login, logout: logout,

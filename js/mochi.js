@@ -370,6 +370,11 @@
   }
 
   function getLine(category) {
+    /* v6.2: kho câu shuffle-bag chống lặp (nựng/khen/cảnh báo...) */
+    if (typeof VF6.v62line === 'function') {
+      const v62 = VF6.v62line(category);
+      if (v62) return v62;
+    }
     const pack = VF6.pack;
     if (pack && pack.lines && Array.isArray(pack.lines[category]) && pack.lines[category].length) {
       if (typeof VF6.line === 'function') {
@@ -2151,9 +2156,10 @@
         dom.alertBox.classList.remove('lv2');
         dom.alertBox.classList.add('show', 'lv3');
       }
-      if (dom.alertText) {
+      if (dom.alertText && alertActiveLevel !== 3) {
+        /* Chỉ rút 1 câu cảnh báo nặng cho mỗi đợt, tránh đổi chữ liên tục */
         dom.alertText.textContent = state === 'drowsy'
-          ? 'Bác tài ơi! Tỉnh lại nào!'
+          ? (getLine('drowsySevere') || 'Bác tài ơi! Tỉnh lại nào!')
           : 'Lơ là quá lâu rồi! Nhìn thẳng phía trước ngay nhé!';
       }
 
@@ -2166,7 +2172,7 @@
         const needRestAdvice = state === 'drowsy' && drowsyLv3Timestamps.length >= 2;
 
         startAlarmLoop();
-        const wakeText = state === 'drowsy' ? (getLine('drowsy') || 'Bác tài ơi! Tỉnh lại nào!') : 'Bác tài ơi, mình đang lơ là quá lâu rồi. Nhìn thẳng phía trước và tập trung lái nhé!';
+        const wakeText = state === 'drowsy' ? (getLine('drowsySevere') || getLine('drowsy') || 'Bác tài ơi! Tỉnh lại nào!') : 'Bác tài ơi, mình đang lơ là quá lâu rồi. Nhìn thẳng phía trước và tập trung lái nhé!';
         const sp = safeSpeak(wakeText, { priority: 3, mood: 'alert' });
         if (needRestAdvice) {
           waitForSpeakFinish(sp, function () { return true; }, 12000).then(function () {
