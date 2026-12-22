@@ -1,4 +1,4 @@
-const CACHE_NAME = 'vf6-copilot-v1.0.0';
+const CACHE_NAME = 'vf6-copilot-v1.0.1';
 
 const STATIC_ASSETS = [
   './',
