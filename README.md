@@ -1,4 +1,21 @@
-# VF6 Copilot AI v4 — PWA cho iPhone 12 Pro
+# VF6 Copilot AI v5 — PWA cho iPhone 12 Pro
+
+## Bản v5.0.1 — Giao diện dọc hoàn toàn mới
+
+- **Layout dọc 1 cột/màn** (390×844, Safari + PWA): bỏ chia hàng % cứng và cuộn lồng nhau gây lệch/chồng lấn; mỗi màn cuộn dọc mượt, vuốt ngang chuyển màn, safe-area + `dvh`, vùng chạm ≥48px, icon kèm nhãn chữ.
+- **Thanh dưới 5 tab**: Mochi · Lái xe · Xe & Sạc · Chill · Thêm (Thêm chứa mọi màn + Cài đặt). Bỏ thanh nhanh cuộn ngang + chấm vị trí trùng lặp.
+- **Gộp trùng lặp**: Daily → **Hôm nay** (lịch + thông điệp + tiện ích nhanh); hồ sơ tử vi chỉ còn 1 form ở màn Tử vi; Cockpit → **Lái xe**; bỏ mục cài đặt cũ trùng và danh sách ý tưởng.
+- **Màn mới Xe & Sạc**: checklist trước chuyến (reset mỗi ngày), ước lượng tầm chạy/chi phí sạc theo thông số bạn nhập, nhật ký sạc theo tháng, nhắc bảo dưỡng theo ODO, gọi khẩn cấp 113/114/115 và chia sẻ vị trí xe.
+- **Chữ to hơn mặc định** (mức Lớn), đổi được Nhỏ/Vừa/Lớn/Rất lớn trong Cài đặt, áp dụng toàn app.
+- **3 chế độ tự nói của Mochi** (Cài đặt, hoặc chạm nút "Nói: …" ở màn Mochi):
+  - *Thường xuyên*: tự nói mỗi 3–5 phút.
+  - *Mặc định*: tự nói thưa trên 10 phút (11–15 phút), chạm vào Mochi là nói ngay.
+  - *Auto theo Mắt thần*: im lặng, chỉ cảnh báo khi độ tập trung = 0% liên tục trong 3 giây, hoặc ngay khi buồn ngủ nặng mức 3 (ngoại lệ an toàn, vd nhắm mắt quá lâu); vẫn có nút "Tôi đã tỉnh" / tắt chuông 60 giây); chạm vào Mochi vẫn nói.
+- **Đồng bộ cài đặt theo passcode** (Cài đặt → Đồng bộ cài đặt): lưu/khôi phục theme, cỡ chữ, chế độ nói, thứ tự/yêu thích màn hình, hồ sơ tử vi, LED, dữ liệu Xe & Sạc, XP và URL máy chủ qua Google Sheet. Passcode được băm SHA-256 ngay trên máy; máy chủ lưu tiếp bản băm của bản băm đó làm khóa trong tab `UserSettings` (đọc được Sheet cũng không dùng lại trực tiếp khóa đó để gọi API). **Cần deploy lại Apps Script** (`gas/Code.gs` bản v5) thì tính năng này mới hoạt động. Lưu ý: passcode ngắn vẫn yếu (bản băm bị chặn bắt trên đường truyền vẫn dùng lại được; khóa trên Sheet vẫn có thể bị dò ngược offline nếu passcode ngắn) — đây là khóa tiện ích cá nhân, không thay thế tài khoản.
+- File mới: `css/v5.css`, `js/v5.js`. Cache service worker: `vf6-copilot-v5.0.1`.
+
+---
+
 
 Web App PWA thuần **HTML5 + CSS3 + Vanilla JavaScript**, thiết kế riêng cho màn hình OLED iPhone 12 Pro (tự xoay Dọc `390×844` ↔ Ngang `844×390`) đặt trên taplo xe VF6, chạy **100% offline** sau lần tải đầu tiên.
 

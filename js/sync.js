@@ -197,17 +197,17 @@
 
 
   /**
-   * v4: Đẩy cấu hình UI (thứ tự màn, yêu thích) lên Google Sheet qua GAS.
-   * Passcode chỉ gửi qua HTTPS để Apps Script xác thực phía máy chủ.
+   * Đẩy cấu hình UI (thứ tự màn, yêu thích) lên Google Sheet qua GAS.
+   * v5: chỉ gửi bản băm passcode (passcodeHash), không gửi passcode gốc.
    */
-  async function postUiConfigAction(action, config, passcode) {
+  async function postUiConfigAction(action, config, passcodeHash) {
     const gasUrl = getGasUrl();
     if (!gasUrl) return { ok: false, error: 'Chưa cấu hình Google Apps Script URL' };
     if (!navigator.onLine) return { ok: false, error: 'Đang offline' };
     const response = await fetch(gasUrl, {
       method: 'POST',
       headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-      body: JSON.stringify({ action: action, config: config || null, passcode: String(passcode || '') }),
+      body: JSON.stringify({ action: action, config: config || null, passcodeHash: String(passcodeHash || '') }),
       redirect: 'follow'
     });
     if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -215,11 +215,11 @@
     if (!result || typeof result !== 'object') throw new Error('Phản hồi Apps Script không hợp lệ');
     return result;
   }
-  function pushUiConfig(config, passcode) {
-    return postUiConfigAction('saveUiConfig', config, passcode);
+  function pushUiConfig(config, passcodeHash) {
+    return postUiConfigAction('saveUiConfig', config, passcodeHash);
   }
-  function pullUiConfig(passcode) {
-    return postUiConfigAction('getUiConfig', null, passcode);
+  function pullUiConfig(passcodeHash) {
+    return postUiConfigAction('getUiConfig', null, passcodeHash);
   }
 
   /**

@@ -2,7 +2,8 @@
  * gas/Code.gs
  * Google Apps Script Backend cho VF6 Copilot PWA
  * - doPost(e): Nhận dữ liệu hành trình từ PWA và lưu vào Google Sheet 'Trips';
- *              v4 thêm action saveUiConfig/getUiConfig cho cấu hình màn hình
+ *              v4: saveUiConfig/getUiConfig; v5: saveUserSettings/getUserSettings
+ *              (cài đặt theo passcode đã băm SHA-256 phía client, server chỉ lưu hash)
  * - doGet(e): Trả gói dữ liệu AI mới qua Gemini 2.5 Flash (hoặc gói fallback nếu chưa cấu hình API key)
  */
 
@@ -48,6 +49,7 @@ function getSpreadsheet() {
 function setupSheet() {
   const sheet = getOrCreateTripsSheet();
   getOrCreateUiConfigSheet_();
+  getOrCreateUserSettingsSheet_();
   Logger.log('Đã sẵn sàng Google Sheet: ' + sheet.getParent().getName() + ' -> Tab: ' + sheet.getName());
   return {
     ok: true,
@@ -88,7 +90,7 @@ function getOrCreateTripsSheet() {
    phân quyền Google Sheet/Apps Script.
    ============================================================ */
 const UI_CONFIG_SHEET_NAME = 'UIConfig';
-const UI_SCREEN_IDS = ['mochi', 'cockpit', 'chill', 'trip', 'daily', 'horoscope', 'led', 'flip'];
+const UI_SCREEN_IDS = ['mochi', 'cockpit', 'garage', 'trip', 'chill', 'daily', 'horoscope', 'led', 'flip'];
 const ADMIN_CODE_HASH = '5f15730b083f82d6';
 
 function hashAdminCode_(code) {
@@ -150,7 +152,7 @@ function saveUiConfig_(config) {
     ['order', JSON.stringify(clean.order), clean.updatedAt],
     ['favorites', JSON.stringify(clean.favorites), clean.updatedAt],
     ['updatedAt', clean.updatedAt, clean.updatedAt],
-    ['version', '4.0.0', clean.updatedAt]
+    ['version', '5.0.0', clean.updatedAt]
   ];
   // Ghi đè 4 dòng cấu hình ngay dưới header, giữ sheet gọn và dễ đọc
   sheet.getRange(2, 1, rows.length, 3).setValues(rows);
@@ -171,6 +173,86 @@ function readUiConfig_() {
   return normalizeUiConfig_({ order: order, favorites: favorites, updatedAt: map.updatedAt || '' });
 }
 
+/* ============================================================
+   v5 — Cài đặt người dùng theo passcode (đã băm SHA-256 ở client)
+   - Client gửi passcodeHash (64 hex), KHÔNG gửi passcode gốc.
+   - Sheet UserSettings chỉ lưu SHA-256(passcodeHash) làm khóa + JSON cài đặt,
+     nên đọc được Sheet cũng không dùng lại trực tiếp khóa đó để gọi API.
+   - Giới hạn: passcode ngắn vẫn yếu — bản băm bị chặn bắt trên đường truyền
+     vẫn dùng lại được, và khóa lưu trên Sheet vẫn có thể bị dò ngược offline
+     nếu passcode ngắn. Đây là khóa tiện ích cá nhân, không thay thế tài khoản.
+   ============================================================ */
+const USER_SETTINGS_SHEET_NAME = 'UserSettings';
+const USER_SETTINGS_MAX_CHARS = 45000;
+
+function getOrCreateUserSettingsSheet_() {
+  const ss = getSpreadsheet();
+  let sheet = ss.getSheetByName(USER_SETTINGS_SHEET_NAME);
+  if (!sheet) sheet = ss.insertSheet(USER_SETTINGS_SHEET_NAME);
+  if (sheet.getLastRow() === 0) {
+    sheet.appendRow(['SettingsKeyHash', 'SettingsJSON', 'UpdatedAt', 'Version']);
+    const headerRange = sheet.getRange(1, 1, 1, 4);
+    headerRange.setFontWeight('bold');
+    headerRange.setBackground('#0f172a');
+    headerRange.setFontColor('#ffffff');
+    sheet.setFrozenRows(1);
+  }
+  return sheet;
+}
+
+function isValidPasscodeHash_(hash) {
+  return typeof hash === 'string' && /^[a-f0-9]{64}$/.test(hash);
+}
+
+/* Khóa lưu trên Sheet = SHA-256 của bản băm client gửi lên (hash của hash),
+   để giá trị đọc được từ Sheet không dùng lại trực tiếp làm thông tin xác thực. */
+function userSettingsStorageKey_(passcodeHash) {
+  const bytes = Utilities.computeDigest(
+    Utilities.DigestAlgorithm.SHA_256, passcodeHash, Utilities.Charset.UTF_8);
+  return bytes.map(function (b) {
+    return ('0' + (b & 0xff).toString(16)).slice(-2);
+  }).join('');
+}
+
+function findUserSettingsRow_(sheet, hash) {
+  const lastRow = sheet.getLastRow();
+  if (lastRow < 2) return -1;
+  const hashes = sheet.getRange(2, 1, lastRow - 1, 1).getValues();
+  for (let i = 0; i < hashes.length; i++) {
+    if (String(hashes[i][0]) === hash) return i + 2;
+  }
+  return -1;
+}
+
+function saveUserSettings_(hash, settings) {
+  if (!settings || typeof settings !== 'object' || Array.isArray(settings)) {
+    return { ok: false, error: 'Dữ liệu cài đặt không hợp lệ' };
+  }
+  const json = JSON.stringify(settings);
+  if (json.length > USER_SETTINGS_MAX_CHARS) {
+    return { ok: false, error: 'Cài đặt quá lớn để lưu (' + json.length + ' ký tự)' };
+  }
+  const sheet = getOrCreateUserSettingsSheet_();
+  const updatedAt = new Date().toISOString();
+  const storageKey = userSettingsStorageKey_(hash);
+  const row = findUserSettingsRow_(sheet, storageKey);
+  const values = [[storageKey, json, updatedAt, '5.0.0']];
+  if (row > 0) sheet.getRange(row, 1, 1, 4).setValues(values);
+  else sheet.appendRow(values[0]);
+  return { ok: true, updatedAt: updatedAt };
+}
+
+function readUserSettings_(hash) {
+  const sheet = getOrCreateUserSettingsSheet_();
+  const row = findUserSettingsRow_(sheet, userSettingsStorageKey_(hash));
+  if (row < 0) return null;
+  const values = sheet.getRange(row, 1, 1, 4).getValues()[0];
+  let settings = null;
+  try { settings = JSON.parse(String(values[1] || '')); } catch (e) { settings = null; }
+  if (!settings || typeof settings !== 'object') return null;
+  return { settings: settings, updatedAt: String(values[2] || '') };
+}
+
 /**
  * Xử lý POST từ PWA: Ghi log chuyến đi vào Google Sheets
  */
@@ -186,9 +268,26 @@ function doPost(e) {
 
     const body = JSON.parse(e.postData.contents);
 
-    // v4: đồng bộ cấu hình UI, xác thực passcode phía Apps Script
+    // v5: cài đặt người dùng theo passcode đã băm SHA-256 phía client
+    if (body && (body.action === 'saveUserSettings' || body.action === 'getUserSettings')) {
+      if (!isValidPasscodeHash_(body.passcodeHash)) {
+        return jsonResponse({ ok: false, error: 'Thiếu bản băm passcode hợp lệ' });
+      }
+      if (body.action === 'saveUserSettings') {
+        return jsonResponse(saveUserSettings_(body.passcodeHash, body.settings));
+      }
+      const found = readUserSettings_(body.passcodeHash);
+      if (!found) {
+        return jsonResponse({ ok: false, error: 'Chưa có cài đặt nào lưu cho passcode này. Hãy bấm “Lưu cài đặt lên máy chủ” trước.' });
+      }
+      return jsonResponse({ ok: true, settings: found.settings, updatedAt: found.updatedAt });
+    }
+
+    // Cấu hình UI: v5 nhận passcodeHash, vẫn tương thích passcode cũ của v4
     if (body && (body.action === 'saveUiConfig' || body.action === 'getUiConfig')) {
-      if (!isAdminPasscode_(body.passcode)) {
+      const adminOk = (typeof body.passcodeHash === 'string' && body.passcodeHash === ADMIN_CODE_HASH) ||
+        isAdminPasscode_(body.passcode);
+      if (!adminOk) {
         return jsonResponse({ ok: false, error: 'Passcode Admin không đúng' });
       }
       if (body.action === 'saveUiConfig') {
@@ -285,7 +384,7 @@ function doGet(e) {
     ok: true,
     service: 'VF6 Copilot GAS Backend',
     spreadsheetId: SPREADSHEET_ID,
-    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'POST JSON trip', 'POST saveUiConfig/getUiConfig (v4)']
+    endpoints: ['GET ?action=ping', 'GET ?action=prefetch', 'POST JSON trip', 'POST saveUiConfig/getUiConfig', 'POST saveUserSettings/getUserSettings (v5, passcodeHash SHA-256)']
   });
 }
 

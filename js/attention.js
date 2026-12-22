@@ -371,7 +371,7 @@
       x: gazeSmoothX,
       y: gazeSmoothY,
       hasFace: !!hasFace,
-      ts: typeof nowMs === 'number' ? nowMs : Date.now()
+      ts: Date.now() /* thống nhất thang Date.now(); nowMs của vòng phân tích là performance.now() */
     };
     if (typeof window !== 'undefined') {
       window.VF6Gaze = payload;

@@ -266,6 +266,9 @@
 
   /* Attention state */
   let attnLevel = 0;
+  let zeroFocusAlerting = false;
+  let zeroFocusTracker = null;
+  let zeroFocusTimer = null;
   let prevAttnLevel = 0;
   let alertActiveLevel = 0;
   let alertMood = 'suspicious';
@@ -1648,14 +1651,16 @@
     return false;
   }
 
-  function computeChatIntervalMs() {
+  function talkMode() {
     const st = getState();
-    const level = st.chatLevel || 'off';
-    const base = CHAT_INTERVALS[level] || CHAT_INTERVALS.medium;
-    let ms = base * (0.8 + Math.random() * 0.4);
-    if (isDrowsyTime()) ms *= 0.5;
-    if ((Number(st.movingSec) || 0) > 3600) ms *= 0.5;
-    return Math.max(35000, Math.round(ms));
+    return ['frequent', 'default', 'auto'].indexOf(st.talkMode) >= 0 ? st.talkMode : 'default';
+  }
+  function computeChatIntervalMs() {
+    /* v5: Thường xuyên 3–5 phút · Mặc định 11–15 phút (>10) · Auto: không tự nói. */
+    if (VF6.talkLogic && VF6.talkLogic.talkIntervalMs) {
+      return VF6.talkLogic.talkIntervalMs(talkMode(), Math.random());
+    }
+    return talkMode() === 'auto' ? null : (talkMode() === 'frequent' ? 4 * 60 * 1000 : 13 * 60 * 1000);
   }
 
   function scheduleNextChat(overrideMs) {
@@ -1665,7 +1670,9 @@
     }
     const st = getState();
     if (!st.started || !st.chatLevel || st.chatLevel === 'off') return;
+    if (talkMode() === 'auto') return; // Auto Mắt thần: im lặng, chỉ cảnh báo tập trung 0%
     const waitMs = typeof overrideMs === 'number' ? overrideMs : computeChatIntervalMs();
+    if (!waitMs) return;
     autoChatTimer = setTimeout(runAutoChatTurn, waitMs);
   }
 
@@ -1680,10 +1687,7 @@
       if (st.started && !speaking && attnLevel === 0 && alertActiveLevel === 0 && !inRiddleCountdown && !exerciseRunning) {
         const action = PLAYFUL_ACTIONS[Math.floor(Math.random() * PLAYFUL_ACTIONS.length)];
         setMood(action.mood, action.ms);
-        if (Math.random() < 0.22) {
-          const lines = ['Hí hí, Mochi vừa nháy mắt với bác tài đó!', 'Nhìn Mochi một giây thôi, rồi nhìn đường tiếp nha!', 'Bác tài còn tỉnh không? Mochi kiểm tra bất ngờ nè!', 'Mochi lém lỉnh canh đường, bác tài cứ lái thật êm nhé!'];
-          safeSpeak(lines[Math.floor(Math.random() * lines.length)], { priority: 1, mood: action.mood });
-        }
+        /* v5: biểu cảm vui không kèm giọng nói, tránh phá nhịp 3 chế độ tự nói. */
       }
       schedulePlayfulAction();
     }, 8000 + Math.random() * 9000);
@@ -1706,6 +1710,7 @@
     autoChatTimer = null;
     const st = getState();
     if (!st.started || !st.chatLevel || st.chatLevel === 'off') return;
+    if (talkMode() === 'auto') return;
 
     if (isBusyOrUnsafeForChat()) {
       scheduleNextChat(15000);
@@ -1753,6 +1758,7 @@
     }
     const st = getState();
     if (!st.started || !st.chatLevel || st.chatLevel === 'off') return;
+    if (talkMode() === 'auto') return;
     const waitMs = typeof overrideMs === 'number'
       ? overrideMs
       : Math.round((20 + Math.random() * 20) * 60 * 1000);
@@ -1843,6 +1849,8 @@
   }
 
   function dismissAlert(snoozeMs) {
+    zeroFocusAlerting = false;
+    if (zeroFocusTracker) zeroFocusTracker.reset();
     if (snoozeMs > 0) alertSnoozeUntil = Date.now() + snoozeMs;
     clearAlertUI();
     attnLevel = 0;
@@ -1880,6 +1888,28 @@
     }, 2500);
   }
 
+  function zeroFocusTick() {
+    if (talkMode() !== 'auto') {
+      zeroFocusAlerting = false;
+      if (zeroFocusTracker) zeroFocusTracker.reset();
+      return;
+    }
+    if (!zeroFocusTracker && VF6.talkLogic && VF6.talkLogic.createZeroFocusTracker) {
+      zeroFocusTracker = VF6.talkLogic.createZeroFocusTracker(3000);
+    }
+    if (!zeroFocusTracker) return;
+    const running = !!(VF6.attention && typeof VF6.attention.isRunning === 'function' && VF6.attention.isRunning());
+    const metrics = VF6.attention && VF6.attention.stats ? VF6.attention.stats.metrics : null;
+    const score = metrics && typeof metrics.score === 'number' ? metrics.score : null;
+    const snoozed = Date.now() < alertSnoozeUntil;
+    if (zeroFocusTracker.update(score, Date.now(), running && !snoozed)) {
+      zeroFocusAlerting = true;
+      handleAttention({ state: 'drowsy', level: 3, sec: 3 });
+    } else if (score !== null && score > 0 && alertActiveLevel === 0) {
+      zeroFocusAlerting = false;
+    }
+  }
+
   function handleAttention(ev) {
     const data = ev || {};
     const state = data.state || 'off';
@@ -1898,11 +1928,22 @@
       return;
     }
 
+    /* v5 Auto Mắt thần: không cảnh báo/nói ở các mức thường; chỉ phát cảnh
+       báo lv3 khi độ tập trung = 0% liên tục 3 giây (zeroFocusWatcher),
+       HOẶC ngoại lệ an toàn: buồn ngủ nặng (drowsy mức 3, vd nhắm mắt quá
+       lâu) thì cảnh báo ngay, không chờ điểm xuống đúng 0%. */
+    const severeDrowsy = state === 'drowsy' && level >= 3;
+    if (talkMode() === 'auto' && !zeroFocusAlerting && !severeDrowsy) {
+      if (level <= 0) { attnLevel = 0; prevAttnLevel = 0; setEdgeGlow(0); }
+      else { attnLevel = level; prevAttnLevel = Math.max(prevAttnLevel, level); }
+      return;
+    }
+
     if (level <= 0) {
       if (prevAttnLevel >= 2) {
         clearAlertUI();
         setMood('love', 2000);
-        if (now - lastFocusBackSpeakTs >= 30000) {
+        if (talkMode() === 'frequent' && now - lastFocusBackSpeakTs >= 30000) {
           lastFocusBackSpeakTs = now;
           say('focusBack', { priority: 2, mood: 'love', ms: 2000 });
         }
@@ -2393,6 +2434,15 @@
     }
     if (dom.btnChat) {
       dom.btnChat.addEventListener('click', function () {
+        /* v5: chạm nút này để xoay vòng 3 chế độ tự nói. */
+        if (VF6.v5 && typeof VF6.v5.cycleTalkMode === 'function') {
+          playSfx('pop');
+          VF6.v5.cycleTalkMode();
+          syncChatButton();
+          scheduleNextChat();
+          scheduleNextExercise();
+          return;
+        }
         const st = getState();
         const cur = st.chatLevel || 'off';
         if (cur === 'off') {
@@ -2439,6 +2489,8 @@
 
     if (baseMoodTimer) clearInterval(baseMoodTimer);
     baseMoodTimer = setInterval(refreshBaseMood, 15000);
+    if (zeroFocusTimer) clearInterval(zeroFocusTimer);
+    zeroFocusTimer = setInterval(zeroFocusTick, 250);
 
     if (getState().started) {
       scheduleNextChat();

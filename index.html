@@ -2,18 +2,19 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="apple-mobile-web-app-capable" content="yes">
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="VF6 Copilot">
   <meta name="theme-color" content="#000000">
-  <meta name="description" content="VF6 Copilot v4 — Mochi AI, Mắt thần, Cockpit, Chill, Tử vi, LED neon theo nhạc và Flip Clock cho iPhone 12 Pro.">
+  <meta name="description" content="VF6 Copilot v5 — giao diện dọc mới, Mochi AI, Mắt thần, Lái xe, Xe &amp; Sạc, Chill, Tử vi, LED neon và Flip Clock cho iPhone 12 Pro.">
   <title>VF6 Copilot</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/png" href="icons/icon-192.png">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/v5.css">
 </head>
 <body>
   <div id="start-overlay" class="open" role="dialog" aria-modal="true" aria-labelledby="start-title">
@@ -97,7 +98,7 @@
       </div>
     </section>
 
-    <section id="scr-1" data-screen-id="cockpit" class="screen" aria-label="Cockpit">
+    <section id="scr-1" data-screen-id="cockpit" class="screen" aria-label="Lái xe">
       <div class="screen-col cockpit-left">
         <div class="speed-cluster">
           <div id="ck-speed">0</div>
@@ -182,6 +183,68 @@
       </div>
     </section>
 
+<section id="scr-garage" data-screen-id="garage" class="screen" aria-label="Xe và Sạc">
+      <div class="screen-col">
+        <div class="card">
+          <h2>Checklist trước chuyến</h2>
+          <p class="card-subtitle" id="v5-check-progress">Kiểm tra nhanh trước khi lăn bánh, tự reset mỗi ngày.</p>
+          <div id="v5-check-list" class="v5-check-list"></div>
+        </div>
+        <div class="card">
+          <h2>Pin &amp; tầm chạy dự kiến</h2>
+          <p class="card-subtitle">Nhập theo xe của bạn — số liệu chỉ để ước lượng, hãy theo đồng hồ xe là chính.</p>
+          <div class="v5-grid2">
+            <div class="v5-field"><label for="v5-battery-pct">Pin hiện tại (%)</label>
+              <input id="v5-battery-pct" type="number" inputmode="decimal" min="0" max="100" step="1"></div>
+            <div class="v5-field"><label for="v5-capacity">Dung lượng khả dụng (kWh)</label>
+              <input id="v5-capacity" type="number" inputmode="decimal" min="0" step="0.1"></div>
+            <div class="v5-field"><label for="v5-consumption">Tiêu thụ (kWh/100km)</label>
+              <input id="v5-consumption" type="number" inputmode="decimal" min="1" step="0.1"></div>
+            <div class="v5-field"><label for="v5-price">Giá điện (đ/kWh)</label>
+              <input id="v5-price" type="number" inputmode="numeric" min="0" step="100"></div>
+          </div>
+          <div class="v5-result">
+            <div><span>Tầm chạy còn lại</span><strong id="v5-range-km">-- km</strong></div>
+            <div><span>Điện còn trong pin</span><strong id="v5-energy-left">-- kWh</strong></div>
+            <div><span>Sạc đầy từ mức này</span><strong id="v5-topup-cost">-- đ</strong></div>
+            <div><span>Sạc đầy từ 0%</span><strong id="v5-full-cost">-- đ</strong></div>
+          </div>
+        </div>
+        <div class="card">
+          <h2>Nhật ký sạc</h2>
+          <p class="card-subtitle" id="v5-charge-summary">Theo dõi kWh và chi phí sạc theo tháng.</p>
+          <div class="v5-grid2">
+            <div class="v5-field"><label for="v5-charge-kwh">Số kWh đã sạc</label>
+              <input id="v5-charge-kwh" type="number" inputmode="decimal" min="0" step="0.1" placeholder="Ví dụ: 32.5"></div>
+            <div class="v5-field"><label for="v5-charge-cost">Số tiền (đ, để trống tự tính)</label>
+              <input id="v5-charge-cost" type="number" inputmode="numeric" min="0" step="1000" placeholder="Ví dụ: 120000"></div>
+          </div>
+          <button id="v5-charge-add" type="button" class="btn-primary v5-wide">Ghi lần sạc này</button>
+          <div id="v5-charge-log" class="v5-log"></div>
+        </div>
+        <div class="card">
+          <h2>Bảo dưỡng</h2>
+          <div class="v5-grid2">
+            <div class="v5-field"><label for="v5-odo">ODO hiện tại (km)</label>
+              <input id="v5-odo" type="number" inputmode="numeric" min="0" step="1"></div>
+            <div class="v5-field"><label for="v5-next-service">Mốc bảo dưỡng tới (km)</label>
+              <input id="v5-next-service" type="number" inputmode="numeric" min="0" step="1"></div>
+          </div>
+          <p class="card-subtitle" id="v5-service-status" style="margin-top:12px"></p>
+        </div>
+        <div class="card">
+          <h2>Khẩn cấp &amp; tiện ích</h2>
+          <p class="card-subtitle">Chỉ dùng khi đã dừng xe an toàn. Số khẩn cấp tại Việt Nam:</p>
+          <div class="v5-emergency">
+            <a href="tel:113">113<small>Công an</small></a>
+            <a href="tel:114">114<small>Cứu hỏa</small></a>
+            <a href="tel:115">115<small>Cấp cứu</small></a>
+          </div>
+          <button id="v5-share-location" type="button" class="btn-secondary v5-wide">Chia sẻ vị trí xe</button>
+        </div>
+      </div>
+    </section>
+
     <section id="scr-3" data-screen-id="trip" class="screen" aria-label="Hành trình">
       <div class="screen-col trip-left">
         <div class="card trip-card">
@@ -246,19 +309,15 @@
       </div>
     </section>
 
-    <section id="scr-4" data-screen-id="daily" class="screen" aria-label="Daily">
+    <section id="scr-4" data-screen-id="daily" class="screen" aria-label="Hôm nay">
       <div class="screen-col daily-left">
         <div class="card calendar-card">
           <div id="week-calendar"></div>
         </div>
         <div class="card profile-card">
-          <h2>Hồ sơ tử vi của bạn</h2>
-          <p class="card-subtitle">Nhập một lần, app tự lưu trên máy và cá nhân hóa lời chúc mỗi ngày.</p>
-          <label for="profile-name">Họ và tên</label>
-          <input id="profile-name" type="text" placeholder="Ví dụ: Nguyễn Văn Cường" autocomplete="name" maxlength="60">
-          <label for="profile-dob">Ngày tháng năm sinh</label>
-          <input id="profile-dob" type="date">
-          <div id="profile-summary" class="profile-summary">Chưa có hồ sơ — nhập họ tên và ngày sinh để Mochi chúc riêng cho bạn.</div>
+          <h2>Hồ sơ của bạn</h2>
+          <div id="profile-summary" class="profile-summary">Chưa có hồ sơ — mở màn Tử vi để nhập họ tên và ngày sinh, Mochi sẽ chúc riêng cho bạn.</div>
+          <button type="button" class="btn-secondary v5-wide" data-go-screen="horoscope">Nhập hồ sơ ở màn Tử vi</button>
         </div>
         <div class="card horoscope-card">
           <h2 id="daily-horoscope-title">Thông điệp hôm nay</h2>
@@ -271,12 +330,13 @@
       </div>
       <div class="screen-col daily-right">
         <div class="card v4-shortcut-card">
-          <h2>Màn hình mới v4</h2>
-          <p class="card-subtitle">Tử vi riêng, LED neon theo nhạc và Flip Clock đã có màn hình riêng. Vuốt ngang hoặc bấm thanh điều hướng dưới cùng.</p>
+          <h2>Tiện ích nhanh</h2>
+          <p class="card-subtitle">Đi nhanh tới các màn hay dùng. Thanh dưới cùng có 5 tab chính, nút Thêm chứa mọi màn hình.</p>
           <div class="v4-shortcut-grid">
             <button type="button" class="action-btn" data-go-screen="horoscope"><span class="ic" data-icon="moon"></span><span class="lbl">Tử vi</span></button>
             <button type="button" class="action-btn" data-go-screen="led"><span class="ic" data-icon="led"></span><span class="lbl">LED neon</span></button>
-            <button type="button" class="action-btn" data-go-screen="flip"><span class="ic" data-icon="flip"></span><span class="lbl">Flip Clock</span></button>
+            <button type="button" class="action-btn" data-go-screen="flip"><span class="ic" data-icon="flip"></span><span class="lbl">Đồng hồ</span></button>
+            <button type="button" class="action-btn" data-go-screen="garage"><span class="ic" data-icon="led"></span><span class="lbl">Xe &amp; Sạc</span></button>
           </div>
         </div>
         <div class="daily-actions">
@@ -535,7 +595,7 @@
         <p class="setting-help">Tối đa 4 câu/giờ, mỗi lần 1 câu ngắn, không nói khi Mắt thần đang cảnh báo.</p>
       </div>
       <div class="setting-group v4-setting-group">
-        <label>Tiện ích lái xe v4</label>
+        <label>Tiện ích lái xe</label>
         <div class="setting-check v4-inline-check">
           <label for="v4-fav-only">Chỉ lướt qua màn yêu thích ★</label>
           <input id="v4-fav-only" type="checkbox">
@@ -627,5 +687,6 @@
   <script src="js/chill.js"></script>
   <script src="js/upgrade.js"></script>
   <script src="js/v4.js"></script>
+  <script src="js/v5.js"></script>
 </body>
 </html>

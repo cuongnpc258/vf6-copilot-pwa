@@ -749,9 +749,20 @@
         currentUtterance = u; // Giữ tham chiếu tránh GC trên iOS Safari
 
         const fallbackMs = Math.max(2000, Math.round((text.length * 85) / rate + 1500));
-        speakFallbackTimer = window.setTimeout(function () {
+        const fallbackDeadline = Date.now() + fallbackMs + 30000;
+        const fallbackCheck = function () {
+          if (settled) return;
+          const synth = window.speechSynthesis;
+          const stillSpeaking = !!(synth && (synth.speaking || synth.pending));
+          if (stillSpeaking && Date.now() < fallbackDeadline) {
+            /* Utterance thật còn đang phát: chưa coi là xong, tránh bơm câu
+               tiếp theo gây nói chồng/xếp chồng trên iOS. */
+            speakFallbackTimer = window.setTimeout(fallbackCheck, 1000);
+            return;
+          }
           finish(false);
-        }, fallbackMs);
+        };
+        speakFallbackTimer = window.setTimeout(fallbackCheck, fallbackMs);
 
         window.speechSynthesis.speak(u);
       } catch (_) {
@@ -819,7 +830,8 @@
     attention: null,
     mochi: null,
     chill: null,
-    stopSpeaking: function () { clearSpeakQueue(); stopSpeakingNow(); }
+    stopSpeaking: function () { clearSpeakQueue(); stopSpeakingNow(); },
+    saveProfile: function (profile) { saveProfile(profile); renderDailyHoroscope(); }
   };
   window.VF6 = VF6;
 

@@ -1,4 +1,4 @@
-/* VF6 Copilot v4.0.0 — Tử vi offline, LED neon nhạc, Mochi nhìn theo gaze,
+/* VF6 Copilot v5.0.0 (nền v4) — Tử vi offline, LED neon nhạc, Mochi nhìn theo gaze,
    Flip Clock, yêu thích/sắp xếp màn hình + Admin + đồng bộ cấu hình UI.
    Không thêm thư viện; mọi nội dung tử vi sinh offline theo seed. */
 (function () {
@@ -8,10 +8,11 @@
 
   var SCREEN_REGISTRY = [
     { id: 'mochi', name: 'Mochi', short: 'Mochi', icon: 'sparkles' },
-    { id: 'cockpit', name: 'Cockpit', short: 'Cockpit', icon: 'gauge' },
-    { id: 'chill', name: 'Chill', short: 'Chill', icon: 'music' },
+    { id: 'cockpit', name: 'Lái xe', short: 'Lái xe', icon: 'gauge' },
+    { id: 'garage', name: 'Xe & Sạc', short: 'Xe & Sạc', icon: 'led' },
     { id: 'trip', name: 'Hành trình', short: 'Hành trình', icon: 'route' },
-    { id: 'daily', name: 'Daily', short: 'Daily', icon: 'calendar' },
+    { id: 'chill', name: 'Chill', short: 'Chill', icon: 'music' },
+    { id: 'daily', name: 'Hôm nay', short: 'Hôm nay', icon: 'calendar' },
     { id: 'horoscope', name: 'Tử vi', short: 'Tử vi', icon: 'moon' },
     { id: 'led', name: 'LED', short: 'LED', icon: 'led' },
     { id: 'flip', name: 'Flip Clock', short: 'Đồng hồ', icon: 'flip' }
@@ -327,7 +328,7 @@
   var adminUnlocked = false;
   var adminCodeMemory = ''; // chỉ giữ trong RAM phiên này để gửi GAS, không lưu local
   var viewMode = settings.favOnly ? 'fav' : 'all'; // all | fav | focus
-  var FOCUS_IDS = ['mochi', 'cockpit', 'led'];
+  var FOCUS_IDS = ['mochi', 'cockpit', 'garage'];
 
   function saveUiConfig() {
     uiConfig.updatedAt = new Date().toISOString();
@@ -519,7 +520,7 @@
     try {
       var result = await VF6.sync.pushUiConfig(
         { order: uiConfig.order.slice(), favorites: uiConfig.favorites.slice(), updatedAt: uiConfig.updatedAt || new Date().toISOString() },
-        adminCodeMemory
+        hashAdminCode(adminCodeMemory)
       );
       if (result && result.ok) {
         setAdminStatus('Đã đẩy cấu hình lên Sheet thành công lúc ' + new Date().toLocaleTimeString('vi-VN') + '.');
@@ -538,7 +539,7 @@
     if (!navigator.onLine) { setAdminStatus('Đang offline, chưa tải được cấu hình từ Sheet.'); return; }
     setAdminStatus('Đang tải cấu hình từ Google Sheet…');
     try {
-      var result = await VF6.sync.pullUiConfig(adminCodeMemory);
+      var result = await VF6.sync.pullUiConfig(hashAdminCode(adminCodeMemory));
       if (result && result.ok && result.config) {
         uiConfig = normalizeUiConfig(result.config);
         saveUiConfig();
@@ -670,7 +671,11 @@
       // Kích hoạt handler gốc của core.js để lưu + cập nhật màn Daily
       if (dailyName) dailyName.dispatchEvent(new Event('input', { bubbles: true }));
       if (dailyDob) dailyDob.dispatchEvent(new Event('change', { bubbles: true }));
-      if (!dailyName) writeJSON('vf6_profile', { name: nameInput ? nameInput.value.trim() : '', dob: dobInput ? dobInput.value : '' });
+      if (!dailyName) {
+        var prof = { name: nameInput ? nameInput.value.trim() : '', dob: dobInput ? dobInput.value : '' };
+        if (typeof VF6.saveProfile === 'function') VF6.saveProfile(prof);
+        else writeJSON('vf6_profile', prof);
+      }
       renderHoroscope();
     };
     if (nameInput) nameInput.addEventListener('input', onProfile);
@@ -729,15 +734,26 @@
     return line;
   }
 
+  function talkMode() {
+    return (VF6.state && VF6.state.talkMode) || 'default';
+  }
+  function horoIntervalMin() {
+    var base = Number(settings.horoFreqMin) || 0;
+    if (base <= 0) return 0;
+    /* v5: Auto Mắt thần không tự nói tử vi; Mặc định giữ >10 phút. */
+    if (talkMode() === 'auto') return 0;
+    if (talkMode() === 'default') return Math.max(12, base);
+    return Math.max(5, base);
+  }
   function horoSchedulerTick() {
-    if (!settings.horoVoice || settings.horoFreqMin <= 0) {
+    if (!settings.horoVoice || horoIntervalMin() <= 0) {
       setHoroStatus('Mochi tự nói tử vi đang tắt. Bật trong Cài đặt hoặc màn Tử vi khi bạn muốn nghe thưa thỉnh thoảng.');
       return;
     }
     var st = VF6.state || {};
     if (!st.started) return;
     var now = Date.now();
-    if (!horoNextDueAt) horoNextDueAt = now + Math.min(settings.horoFreqMin, 4) * 60 * 1000;
+    if (!horoNextDueAt) horoNextDueAt = now + horoIntervalMin() * 60 * 1000;
     if (now < horoNextDueAt) return;
     // Hoãn thay vì bỏ: kiểm tra lại sau 1 phút khi điều kiện chưa hợp
     var defer = function (reason) {
@@ -755,10 +771,10 @@
     var lowFocus = focus !== null && focus < 60;
     if (!moving && !lowFocus) return defer('xe chưa chạy, Mochi chờ lúc lăn bánh mới kể');
     speakHoroscope(false);
-    horoNextDueAt = now + settings.horoFreqMin * 60 * 1000;
+    horoNextDueAt = now + horoIntervalMin() * 60 * 1000;
   }
   function initHoroScheduler() {
-    horoNextDueAt = Date.now() + Math.min(settings.horoFreqMin || 15, 4) * 60 * 1000;
+    horoNextDueAt = Date.now() + (horoIntervalMin() || 15) * 60 * 1000;
     if (horoSpeakTimer) window.clearInterval(horoSpeakTimer);
     horoSpeakTimer = window.setInterval(horoSchedulerTick, 30000);
     if (settings.horoVoice && settings.horoFreqMin > 0) {
@@ -1312,7 +1328,7 @@
       breakRemindedAt = Date.now();
       var mins = Math.round(driveAccumSec / 60);
       toast('Đã lái liên tục khoảng ' + mins + ' phút. Nghỉ ngắn, uống nước, duỗi chân nhé!');
-      if (typeof VF6.speak === 'function') {
+      if (typeof VF6.speak === 'function' && talkMode() !== 'auto') {
         VF6.speak('Bác tài đã lái liên tục khoảng ' + mins + ' phút rồi. Mình tìm chỗ an toàn nghỉ ngắn, uống nước và duỗi chân một chút nhé.', { priority: 1, mood: 'chill' });
       }
     }
@@ -1363,7 +1379,7 @@
     applyOrderAndVisibility(currentScreenId());
     toast(mode === 'fav' ? 'Đang chỉ lướt qua các màn yêu thích ★'
       : mode === 'focus' ? 'Preset Tập trung lái: chỉ Mochi · Cockpit · LED'
-      : 'Đang hiển thị tất cả 8 màn hình');
+      : 'Đang hiển thị tất cả màn hình');
   }
 
   function initUtilityUI() {
@@ -1473,7 +1489,7 @@
     applyAutoDim();
     window.setInterval(function () { breakReminderTick(); applyAutoDim(); }, 30000);
     VF6.v4 = {
-      version: '4.0.0',
+      version: '5.0.0',
       goToScreenId: goToScreenId,
       getUiConfig: function () { return JSON.parse(JSON.stringify(uiConfig)); },
       horoscope: function (period) { return seededHoroscope(readProfile(), period || horoPeriod, new Date()); },

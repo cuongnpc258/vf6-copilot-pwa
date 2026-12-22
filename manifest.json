@@ -1,13 +1,13 @@
 {
   "name": "VF6 Copilot — Mochi AI",
   "short_name": "VF6 Copilot",
-  "description": "Trợ lý lái xe Mochi AI v4: Mắt thần chống buồn ngủ, Cockpit, Chill, Tử vi, LED neon theo nhạc và Flip Clock cho iPhone 12 Pro.",
+  "description": "Trợ lý lái xe Mochi AI v5: giao diện dọc mới, Mắt thần, Lái xe, Xe & Sạc, Chill, Tử vi, LED neon và Flip Clock cho iPhone 12 Pro.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
-  "background_color": "#000000",
-  "theme_color": "#000000",
+  "orientation": "portrait",
+  "background_color": "#0F172A",
+  "theme_color": "#0F172A",
   "lang": "vi",
   "categories": [
     "navigation",
